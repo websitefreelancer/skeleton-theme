@@ -1,6 +1,29 @@
 <header>
   <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
+    {% if settings.logo != blank %}
+      {%- assign logo_w = settings.logo_width | default: 140 -%}
+      {%- assign logo_h = logo_w | divided_by: settings.logo.aspect_ratio | round -%}
+      {%- assign logo_sizes = logo_w | append: 'px' -%}
+      <a href="{{ routes.root_url }}" class="header__logo-link" style="max-width: {{ logo_w }}px;">
+        {% render 'spand-image',
+          image: settings.logo,
+          ratio: 'auto',
+          fit: 'contain',
+          position: 'center',
+          widths: '120, 200, 320, 480',
+          sizes: logo_sizes,
+          max_width: 480,
+          width: logo_w,
+          height: logo_h,
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: shop.name,
+          class: 'header__logo'
+        %}
+      </a>
+    {% else %}
+      {{ shop.name | link_to: routes.root_url }}
+    {% endif %}
   </h2>
 
   <div class="header__menu">
@@ -35,6 +58,9 @@
     position: relative;
     text-decoration: none;
     color: var(--color-foreground);
+  }
+  header .header__logo-link {
+    display: block;
   }
   header a sup {
     position: absolute;

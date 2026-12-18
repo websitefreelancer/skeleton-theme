@@ -2,6 +2,16 @@
   "accessibility": {
     "skip_to_content": "Skip to content"
   },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "close": "Close",
+      "gallery_thumbnail": "Load media {{ index }} in gallery",
+      "quick_view": "Quick view",
+      "sold_out": "Sold out",
+      "view_full_details": "View full details"
+    }
+  },
   "sections": {
     "spand_editorial_hero": {
       "name": "SPAND Editorial Hero"

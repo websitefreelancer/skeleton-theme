@@ -5,43 +5,185 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
-<h1>{{ collection.title }}</h1>
+<div class="spand-section">
+  <h1 class="spand-h1">{{ collection.title | escape }}</h1>
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
+  <div class="collection-products spand-grid spand-grid--4">
+    {% paginate collection.products by 20 %}
+      {% for product in collection.products %}
+        {%- liquid
+          if forloop.index <= 4
+            assign card_loading = 'eager'
+          else
+            assign card_loading = settings.image_loading_default | default: 'lazy'
+          endif
+        -%}
+        {% render 'spand-product-card',
+          product: product,
+          section_id: section.id,
+          ratio: section.settings.desktop_image_ratio,
+          mobile_ratio: section.settings.mobile_image_ratio,
+          custom_width: section.settings.custom_ratio_width,
+          custom_height: section.settings.custom_ratio_height,
+          mobile_custom_width: section.settings.mobile_custom_ratio_width,
+          mobile_custom_height: section.settings.mobile_custom_ratio_height,
+          fit: section.settings.image_fit,
+          position: section.settings.image_position,
+          enable_hover_media: section.settings.enable_hover_media,
+          enable_quick_view: section.settings.enable_quick_view,
+          loading: card_loading
+        %}
+      {% endfor %}
+
+      <div class="spand-collection__pagination">
+        {{ paginate | default_pagination }}
       </div>
-    {% endfor %}
-
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
+    {% endpaginate %}
+  </div>
 </div>
 
 {% stylesheet %}
   .collection-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    margin-top: 2rem;
+  }
+
+  .spand-collection__pagination {
+    grid-column: 1 / -1;
+    margin-top: 2rem;
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.collection",
-  "settings": []
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.product_cards"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "info": "t:info.image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+        { "value": "auto", "label": "t:options.image_ratio.auto" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "2/3", "label": "t:options.image_ratio.portrait_2_3" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "3/2", "label": "t:options.image_ratio.landscape_3_2" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
+        { "value": "custom", "label": "t:options.image_ratio.custom" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_width",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_width",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_height",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_height",
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "info": "t:info.mobile_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+        { "value": "auto", "label": "t:options.image_ratio.auto" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "2/3", "label": "t:options.image_ratio.portrait_2_3" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "3/2", "label": "t:options.image_ratio.landscape_3_2" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
+        { "value": "custom", "label": "t:options.image_ratio.custom" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "range",
+      "id": "mobile_custom_ratio_width",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.mobile_custom_ratio_width",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "mobile_custom_ratio_height",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.mobile_custom_ratio_height",
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:labels.image_fit",
+      "info": "t:info.image_fit",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_fit.inherit" },
+        { "value": "cover", "label": "t:options.image_fit.cover" },
+        { "value": "contain", "label": "t:options.image_fit.contain" },
+        { "value": "natural", "label": "t:options.image_fit.natural" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "info": "t:info.image_position",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_position.inherit" },
+        { "value": "focal", "label": "t:options.image_position.focal" },
+        { "value": "center", "label": "t:options.image_position.center" },
+        { "value": "top", "label": "t:options.image_position.top" },
+        { "value": "bottom", "label": "t:options.image_position.bottom" },
+        { "value": "left", "label": "t:options.image_position.left" },
+        { "value": "right", "label": "t:options.image_position.right" },
+        { "value": "top_left", "label": "t:options.image_position.top_left" },
+        { "value": "top_right", "label": "t:options.image_position.top_right" },
+        { "value": "bottom_left", "label": "t:options.image_position.bottom_left" },
+        { "value": "bottom_right", "label": "t:options.image_position.bottom_right" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_hover_media",
+      "label": "t:labels.enable_hover_media",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_view",
+      "label": "t:labels.enable_quick_view",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

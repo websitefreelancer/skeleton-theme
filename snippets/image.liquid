@@ -1,11 +1,5 @@
 {% doc %}
-  Renders a responsive image that might be wrapped in a link.
-
-  When `width`, `height` and `crop` are provided, the image will be rendered
-  with a fixed aspect ratio.
-
-  Serves as an example of how to use the `image_url` filter and `image_tag` filter
-  as well as how you can use LiquidDoc to document your code.
+  Backwards-compatible Skeleton image wrapper delegating to `snippets/spand-image.liquid`.
 
   @param {image} image - The image to be rendered
   @param {string} [url] - An optional destination URL for the image
@@ -13,52 +7,42 @@
   @param {number} [width] - The highest resolution width of the image to be rendered
   @param {number} [height] - The highest resolution height of the image to be rendered
   @param {string} [crop] - The crop position of the image
-
-  @example
-  {% render 'image', image: product.featured_image %}
-  {% render 'image', image: product.featured_image, url: product.url %}
-  {% render 'image',
-    class: 'product__image',
-    image: product.featured_image,
-    url: product.url,
-    width: 1200,
-    height: 800,
-    crop: 'center',
-  %}
+  @param {string} [ratio] - Optional ratio override
+  @param {string} [fit] - Optional fit override ('cover', 'contain', 'natural')
+  @param {string} [alt] - Optional alt text override
 {% enddoc %}
 
-{% liquid
-  unless height
-    assign width = width | default: image.width
-  endunless
-
-  if url
-    assign wrapper = 'a'
-  else
-    assign wrapper = 'div'
+{%- liquid
+  assign resolved_ratio = ratio | default: 'adapt'
+  if ratio == blank and width != blank and height != blank
+    assign resolved_ratio = 'custom'
   endif
+
+  assign resolved_fit = fit | default: 'inherit'
+  if fit == blank and crop != blank
+    assign resolved_fit = 'cover'
+  endif
+
+  assign resolved_pos = 'inherit'
+  if crop != blank
+    assign resolved_pos = crop
+  endif
+
+  assign wrapper_class = 'image'
+  if class != blank
+    assign wrapper_class = wrapper_class | append: ' ' | append: class
+  endif
+-%}
+
+{% render 'spand-image',
+  image: image,
+  url: url,
+  class: wrapper_class,
+  ratio: resolved_ratio,
+  custom_width: width,
+  custom_height: height,
+  fit: resolved_fit,
+  position: resolved_pos,
+  max_width: width,
+  alt: alt
 %}
-
-<{{ wrapper }}
-  class="image {{ class }}"
-  {% if url %}
-    href="{{ url }}"
-  {% endif %}
->
-  {{ image | image_url: width: width, height: height, crop: crop | image_tag }}
-</{{ wrapper }}>
-
-{% stylesheet %}
-  .image {
-    display: block;
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    height: auto;
-  }
-
-  .image > img {
-    width: 100%;
-    height: auto;
-  }
-{% endstylesheet %}

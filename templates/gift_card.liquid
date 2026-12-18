@@ -42,7 +42,13 @@
 
         <p>
           {% if settings.logo %}
-            {{ settings.logo | image_url: width: 300 | image_tag: alt: shop.name }}
+            {% render 'image',
+              image: settings.logo,
+              width: 300,
+              ratio: 'auto',
+              fit: 'contain',
+              alt: shop.name
+            %}
           {% else %}
             <img
               src="{{ 'gift-card/card.svg' | shopify_asset_url }}"

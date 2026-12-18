@@ -248,10 +248,11 @@ h4,
 }
 
 /* ==========================================================================
-   6. Media & Image Wrappers
+   6. Global Image Ratio, Fitting & Media System
    ========================================================================== */
 
-.spand-media {
+.spand-media,
+.spand-image {
   position: relative;
   display: block;
   overflow: hidden;
@@ -260,29 +261,382 @@ h4,
   border-radius: var(--spand-radius-media, 0px);
 }
 
+.spand-image__picture {
+  display: contents;
+}
+
 .spand-media > img,
 .spand-media > picture > img,
-.spand-media > svg {
+.spand-media > svg,
+.spand-image__img,
+.spand-image__placeholder,
+.spand-image > video,
+.spand-image > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--spand-image-position-mobile, 50% 50%);
+}
+
+.spand-image__placeholder {
+  fill: var(--spand-color-taupe);
+  background-color: var(--spand-color-sand);
+}
+
+@media (min-width: 48rem) {
+  .spand-image__img,
+  .spand-image > video,
+  .spand-image > iframe {
+    object-position: var(--spand-image-position-desktop, 50% 50%);
+  }
+}
+
+/* Reusable single-breakpoint ratio utilities */
+.spand-ratio--adapt,
+.spand-media--adapt {
+  aspect-ratio: var(--spand-image-aspect-desktop, auto);
+}
+
+.spand-ratio--auto,
+.spand-ratio--natural,
+.spand-media--natural {
+  aspect-ratio: auto;
+}
+
+.spand-ratio--square,
+.spand-media--1-1 {
+  aspect-ratio: 1 / 1;
+}
+
+.spand-ratio--portrait-2-3 {
+  aspect-ratio: 2 / 3;
+}
+
+.spand-ratio--portrait-3-4,
+.spand-media--3-4 {
+  aspect-ratio: 3 / 4;
+}
+
+.spand-ratio--portrait-4-5,
+.spand-media--4-5 {
+  aspect-ratio: 4 / 5;
+}
+
+.spand-ratio--landscape-3-2 {
+  aspect-ratio: 3 / 2;
+}
+
+.spand-ratio--landscape-4-3 {
+  aspect-ratio: 4 / 3;
+}
+
+.spand-ratio--wide-16-9,
+.spand-media--16-9 {
+  aspect-ratio: 16 / 9;
+}
+
+.spand-ratio--ultra-wide-21-9 {
+  aspect-ratio: 21 / 9;
+}
+
+.spand-ratio--custom {
+  aspect-ratio: var(--spand-custom-ratio-desktop, 4 / 5);
+}
+
+/* Responsive mobile ratios (< 48rem) */
+.spand-ratio-mobile--adapt {
+  aspect-ratio: var(--spand-image-aspect-mobile, auto);
+}
+
+.spand-ratio-mobile--natural {
+  aspect-ratio: auto;
+}
+
+.spand-ratio-mobile--square {
+  aspect-ratio: 1 / 1;
+}
+
+.spand-ratio-mobile--portrait-2-3 {
+  aspect-ratio: 2 / 3;
+}
+
+.spand-ratio-mobile--portrait-3-4 {
+  aspect-ratio: 3 / 4;
+}
+
+.spand-ratio-mobile--portrait-4-5 {
+  aspect-ratio: 4 / 5;
+}
+
+.spand-ratio-mobile--landscape-3-2 {
+  aspect-ratio: 3 / 2;
+}
+
+.spand-ratio-mobile--landscape-4-3 {
+  aspect-ratio: 4 / 3;
+}
+
+.spand-ratio-mobile--wide-16-9 {
+  aspect-ratio: 16 / 9;
+}
+
+.spand-ratio-mobile--ultra-wide-21-9 {
+  aspect-ratio: 21 / 9;
+}
+
+.spand-ratio-mobile--custom {
+  aspect-ratio: var(--spand-custom-ratio-mobile, 4 / 5);
+}
+
+/* Responsive desktop ratios (>= 48rem) */
+@media (min-width: 48rem) {
+  .spand-ratio-desktop--adapt {
+    aspect-ratio: var(--spand-image-aspect-desktop, auto);
+  }
+
+  .spand-ratio-desktop--natural {
+    aspect-ratio: auto;
+  }
+
+  .spand-ratio-desktop--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .spand-ratio-desktop--portrait-2-3 {
+    aspect-ratio: 2 / 3;
+  }
+
+  .spand-ratio-desktop--portrait-3-4 {
+    aspect-ratio: 3 / 4;
+  }
+
+  .spand-ratio-desktop--portrait-4-5 {
+    aspect-ratio: 4 / 5;
+  }
+
+  .spand-ratio-desktop--landscape-3-2 {
+    aspect-ratio: 3 / 2;
+  }
+
+  .spand-ratio-desktop--landscape-4-3 {
+    aspect-ratio: 4 / 3;
+  }
+
+  .spand-ratio-desktop--wide-16-9 {
+    aspect-ratio: 16 / 9;
+  }
+
+  .spand-ratio-desktop--ultra-wide-21-9 {
+    aspect-ratio: 21 / 9;
+  }
+
+  .spand-ratio-desktop--custom {
+    aspect-ratio: var(--spand-custom-ratio-desktop, 4 / 5);
+  }
+}
+
+/* Optional explicit height overrides */
+@media (max-width: 47.99rem) {
+  .spand-image--height-mobile {
+    aspect-ratio: auto;
+    height: var(--spand-image-height-mobile);
+  }
+}
+
+@media (min-width: 48rem) {
+  .spand-image--height-desktop {
+    aspect-ratio: auto;
+    height: var(--spand-image-height-desktop);
+  }
+}
+
+/* Image fitting modes (never distort) */
+.spand-fit--cover .spand-image__img,
+.spand-fit--cover > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spand-fit--contain {
+  background-color: transparent;
+}
+
+.spand-fit--contain .spand-image__img,
+.spand-fit--contain > video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.spand-fit--natural {
+  display: grid;
+  place-items: center;
+  background-color: transparent;
+}
+
+.spand-fit--natural .spand-image__img,
+.spand-fit--natural > video {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Natural ratio retains original proportions cleanly without stretching */
+.spand-ratio-mobile--natural.spand-fit--cover .spand-image__img {
+  height: auto;
+}
+
+@media (min-width: 48rem) {
+  .spand-ratio-desktop--natural.spand-fit--cover .spand-image__img {
+    height: auto;
+  }
+}
+
+/* ==========================================================================
+   6b. Product Card & Quick View Shared Styles
+   ========================================================================== */
+
+.spand-product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.spand-product-card__media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--spand-radius-media, 0px);
+}
+
+.spand-product-card__secondary {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms var(--spand-motion-ease);
+  pointer-events: none;
+}
+
+.spand-product-card__secondary .spand-image {
+  height: 100%;
+}
+
+.spand-product-card__video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.spand-media--16-9 {
-  aspect-ratio: 16 / 9;
+.spand-product-card__media:hover .spand-product-card__secondary,
+.spand-product-card__media:focus-within .spand-product-card__secondary {
+  opacity: 1;
 }
 
-.spand-media--4-5 {
-  aspect-ratio: 4 / 5;
+.spand-product-card__quick-view-btn {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 220ms var(--spand-motion-ease),
+    transform 220ms var(--spand-motion-ease);
 }
 
-.spand-media--3-4 {
-  aspect-ratio: 3 / 4;
+.spand-product-card__media:hover .spand-product-card__quick-view-btn,
+.spand-product-card__media:focus-within .spand-product-card__quick-view-btn {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.spand-media--1-1 {
-  aspect-ratio: 1 / 1;
+@media (hover: none) {
+  .spand-product-card__quick-view-btn {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.spand-product-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.spand-product-card__title {
+  font-family: var(--spand-font-heading);
+  font-weight: var(--spand-heading-weight, 400);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--spand-color-fg);
+  text-decoration: none;
+}
+
+.spand-product-card__title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.spand-product-card__price {
+  font-size: 0.9375rem;
+  color: var(--spand-color-muted);
+}
+
+.spand-quick-view-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--spand-color-border);
+  border-radius: var(--spand-radius-media, 0px);
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: 90svh;
+  overflow: auto;
+  background-color: var(--spand-color-surface);
+  color: var(--spand-color-fg);
+}
+
+.spand-quick-view-dialog::backdrop {
+  background-color: rgb(34 34 34 / 55%);
+}
+
+.spand-quick-view-dialog__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .spand-quick-view-dialog__body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    padding: 2rem;
+  }
+}
+
+.spand-quick-view-dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--spand-color-border);
+  background: var(--spand-color-surface);
+  color: var(--spand-color-fg);
+  cursor: pointer;
+}
+
+.spand-quick-view-dialog__details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
 }
 
 /* ==========================================================================

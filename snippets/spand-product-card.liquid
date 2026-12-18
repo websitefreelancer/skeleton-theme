@@ -1,0 +1,263 @@
+{% doc %}
+  SPAND Product Card with consistent ratio, hover media, and Quick View support.
+
+  @param {product} product - Shopify product object
+  @param {string} [section_id] - Parent section ID for unique dialog IDs
+  @param {string} [ratio] - Desktop ratio override or 'inherit'
+  @param {string} [mobile_ratio] - Mobile ratio override or 'inherit'
+  @param {number} [custom_width] - Custom ratio width
+  @param {number} [custom_height] - Custom ratio height
+  @param {number} [mobile_custom_width] - Mobile custom ratio width
+  @param {number} [mobile_custom_height] - Mobile custom ratio height
+  @param {string} [fit] - 'inherit' | 'cover' | 'contain' | 'natural'
+  @param {string} [position] - Image position / focal point override
+  @param {boolean} [enable_hover_media] - Show second product media on hover
+  @param {boolean} [enable_quick_view] - Enable Quick View modal trigger
+  @param {string} [sizes] - Responsive sizes attribute
+  @param {string} [loading] - 'lazy' | 'eager'
+{% enddoc %}
+
+{%- if product != blank -%}
+  {%- liquid
+    assign primary_image = product.featured_media.preview_image | default: product.featured_image
+    assign secondary_media = blank
+    if enable_hover_media and product.media.size > 1
+      assign secondary_media = product.media[1]
+    endif
+
+    assign card_sizes = sizes | default: '(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw'
+    assign card_widths = '240, 360, 540, 720, 900'
+    assign dialog_id = 'SpandQuickView-' | append: section_id | default: 'global' | append: '-' | append: product.id
+
+    assign resolved_desktop_ratio = ratio | default: 'inherit'
+    if resolved_desktop_ratio == 'inherit' or resolved_desktop_ratio == blank
+      assign resolved_desktop_ratio = settings.product_card_image_ratio | default: 'inherit'
+    endif
+    if resolved_desktop_ratio == 'inherit' or resolved_desktop_ratio == blank
+      assign resolved_desktop_ratio = settings.default_image_ratio | default: 'adapt'
+    endif
+
+    assign resolved_mobile_ratio = mobile_ratio | default: 'inherit'
+    if resolved_mobile_ratio == 'inherit' or resolved_mobile_ratio == blank
+      assign resolved_mobile_ratio = resolved_desktop_ratio
+    endif
+
+    assign resolved_fit = fit | default: 'inherit'
+    if resolved_fit == 'inherit' or resolved_fit == blank
+      assign resolved_fit = settings.default_image_fit | default: 'cover'
+    endif
+
+    assign desktop_slug = 'adapt'
+    case resolved_desktop_ratio
+      when '1/1'
+        assign desktop_slug = 'square'
+      when '2/3'
+        assign desktop_slug = 'portrait-2-3'
+      when '3/4'
+        assign desktop_slug = 'portrait-3-4'
+      when '4/5'
+        assign desktop_slug = 'portrait-4-5'
+      when '3/2'
+        assign desktop_slug = 'landscape-3-2'
+      when '4/3'
+        assign desktop_slug = 'landscape-4-3'
+      when '16/9'
+        assign desktop_slug = 'wide-16-9'
+      when '21/9'
+        assign desktop_slug = 'ultra-wide-21-9'
+      when 'auto'
+        assign desktop_slug = 'natural'
+      when 'custom'
+        assign desktop_slug = 'custom'
+    endcase
+
+    assign mobile_slug = 'adapt'
+    case resolved_mobile_ratio
+      when '1/1'
+        assign mobile_slug = 'square'
+      when '2/3'
+        assign mobile_slug = 'portrait-2-3'
+      when '3/4'
+        assign mobile_slug = 'portrait-3-4'
+      when '4/5'
+        assign mobile_slug = 'portrait-4-5'
+      when '3/2'
+        assign mobile_slug = 'landscape-3-2'
+      when '4/3'
+        assign mobile_slug = 'landscape-4-3'
+      when '16/9'
+        assign mobile_slug = 'wide-16-9'
+      when '21/9'
+        assign mobile_slug = 'ultra-wide-21-9'
+      when 'auto'
+        assign mobile_slug = 'natural'
+      when 'custom'
+        assign mobile_slug = 'custom'
+    endcase
+
+    assign resolved_custom_w = custom_width | default: settings.default_custom_ratio_width | default: 4
+    assign resolved_custom_h = custom_height | default: settings.default_custom_ratio_height | default: 5
+    assign resolved_mobile_custom_w = mobile_custom_width | default: resolved_custom_w
+    assign resolved_mobile_custom_h = mobile_custom_height | default: resolved_custom_h
+  -%}
+
+  <article class="spand-product-card" data-spand-product-card>
+    <div class="spand-product-card__media">
+      {% render 'spand-image',
+        image: primary_image,
+        context: 'product',
+        ratio: ratio,
+        mobile_ratio: mobile_ratio,
+        custom_width: custom_width,
+        custom_height: custom_height,
+        mobile_custom_width: mobile_custom_width,
+        mobile_custom_height: mobile_custom_height,
+        fit: fit,
+        position: position,
+        widths: card_widths,
+        sizes: card_sizes,
+        max_width: 900,
+        loading: loading,
+        url: product.url,
+        alt: product.title,
+        placeholder: 'product-1'
+      %}
+
+      {%- if secondary_media != blank -%}
+        <div class="spand-product-card__secondary" aria-hidden="true">
+          {%- if secondary_media.media_type == 'video' -%}
+            <div
+              class="spand-image spand-ratio-mobile--{{ mobile_slug }} spand-ratio-desktop--{{ desktop_slug }} spand-fit--{{ resolved_fit }}"
+              style="
+                --spand-image-aspect-desktop: {{ secondary_media.aspect_ratio | default: 1 }};
+                --spand-image-aspect-mobile: {{ secondary_media.aspect_ratio | default: 1 }};
+                --spand-custom-ratio-desktop: {{ resolved_custom_w }} / {{ resolved_custom_h }};
+                --spand-custom-ratio-mobile: {{ resolved_mobile_custom_w }} / {{ resolved_mobile_custom_h }};
+              "
+            >
+              {{
+                secondary_media
+                | video_tag:
+                  class: 'spand-product-card__video',
+                  muted: true,
+                  loop: true,
+                  playsinline: true,
+                  preload: 'none',
+                  image_size: '720x'
+              }}
+            </div>
+          {%- elsif secondary_media.preview_image != blank -%}
+            {% render 'spand-image',
+              image: secondary_media.preview_image,
+              context: 'product',
+              ratio: ratio,
+              mobile_ratio: mobile_ratio,
+              custom_width: custom_width,
+              custom_height: custom_height,
+              mobile_custom_width: mobile_custom_width,
+              mobile_custom_height: mobile_custom_height,
+              fit: fit,
+              position: position,
+              widths: card_widths,
+              sizes: card_sizes,
+              max_width: 900,
+              loading: 'lazy',
+              alt: ''
+            %}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if enable_quick_view -%}
+        <button
+          type="button"
+          class="spand-btn spand-btn--light-solid spand-product-card__quick-view-btn"
+          data-spand-quick-view-trigger="{{ dialog_id }}"
+        >
+          {{ 'products.product.quick_view' | t }}
+        </button>
+      {%- endif -%}
+    </div>
+
+    <div class="spand-product-card__info">
+      <a class="spand-product-card__title" href="{{ product.url }}">
+        {{ product.title | escape }}
+      </a>
+      <span class="spand-product-card__price">
+        {{ product.price | money }}
+      </span>
+    </div>
+
+    {%- if enable_quick_view -%}
+      <dialog
+        id="{{ dialog_id }}"
+        class="spand-quick-view-dialog"
+        aria-labelledby="{{ dialog_id }}-Title"
+      >
+        <button
+          type="button"
+          class="spand-quick-view-dialog__close"
+          data-spand-quick-view-close
+          aria-label="{{ 'products.product.close' | t }}"
+        >
+          &times;
+        </button>
+        <div class="spand-quick-view-dialog__body">
+          <div>
+            {% render 'spand-image',
+              image: primary_image,
+              context: 'product',
+              ratio: ratio,
+              mobile_ratio: mobile_ratio,
+              custom_width: custom_width,
+              custom_height: custom_height,
+              mobile_custom_width: mobile_custom_width,
+              mobile_custom_height: mobile_custom_height,
+              fit: fit,
+              position: position,
+              widths: '360, 540, 720, 900',
+              sizes: '(min-width: 48rem) 26rem, 90vw',
+              max_width: 900,
+              loading: 'lazy',
+              alt: product.title,
+              placeholder: 'product-1'
+            %}
+          </div>
+          <div class="spand-quick-view-dialog__details">
+            <h2 id="{{ dialog_id }}-Title" class="spand-h3">
+              {{ product.title | escape }}
+            </h2>
+            <p class="spand-product-card__price">{{ product.price | money }}</p>
+            {%- if product.description != blank -%}
+              <p class="spand-rte">
+                {{ product.description | strip_html | truncatewords: 28 }}
+              </p>
+            {%- endif -%}
+
+            {%- assign first_variant = product.selected_or_first_available_variant -%}
+            {%- form 'product', product, id: blank -%}
+              <input type="hidden" name="id" value="{{ first_variant.id }}">
+              <button
+                type="submit"
+                class="spand-btn spand-btn--solid"
+                {% unless first_variant.available %}
+                  disabled
+                {% endunless %}
+              >
+                {%- if first_variant.available -%}
+                  {{ 'products.product.add_to_cart' | t }}
+                {%- else -%}
+                  {{ 'products.product.sold_out' | t }}
+                {%- endif -%}
+              </button>
+            {%- endform -%}
+
+            <a href="{{ product.url }}" class="spand-btn spand-btn--underline">
+              {{ 'products.product.view_full_details' | t }}
+            </a>
+          </div>
+        </div>
+      </dialog>
+    {%- endif -%}
+  </article>
+{%- endif -%}
