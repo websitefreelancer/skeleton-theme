@@ -9,12 +9,27 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
-      "settings": {}
+    "editorial_hero": {
+      "type": "spand-editorial-hero",
+      "settings": {
+        "eyebrow": "Autumn / Winter Collection",
+        "heading": "Quiet Tailoring & Tactile Essentials",
+        "heading_tag": "h1",
+        "description": "<p>Architectural silhouettes crafted in natural linen, brushed wool, and vegetable-tanned leather.</p>",
+        "cta_label": "Explore Collection",
+        "cta_url": "/collections/all",
+        "cta_style": "light_solid",
+        "hero_height": "large",
+        "horizontal_alignment": "left",
+        "vertical_alignment": "bottom",
+        "text_color": "#FFFFFF",
+        "overlay_color": "#222222",
+        "overlay_opacity": 25,
+        "eager_load": true
+      }
     }
   },
   "order": [
-    "main"
+    "editorial_hero"
   ]
 }

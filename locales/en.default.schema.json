@@ -1,9 +1,14 @@
 {
   "general": {
     "404": "Not found",
+    "accessibility": "Accessibility",
+    "animations": "Motion & animations",
     "article": "Article",
     "block": "Block",
     "blog": "Blog",
+    "borders": "Border radius",
+    "brand": "Brand identity",
+    "buttons": "Buttons",
     "cart": "Cart",
     "collection": "Collection",
     "collections": "Collections",
@@ -12,13 +17,17 @@
     "colors": "Colors",
     "column": "Column",
     "content": "Content",
+    "custom_code": "Custom code",
     "custom_section": "Custom section",
     "fonts": "Fonts",
     "footer": "Footer",
     "group": "Group",
     "header": "Header",
+    "heading_typography": "Headings",
+    "images": "Image loading",
     "layout": "Layout",
     "main": "Main",
+    "media": "Media",
     "page": "Page",
     "password": "Password",
     "primary": "Primary",
@@ -29,25 +38,89 @@
     "section": "Section",
     "settings": "Settings",
     "sidebar": "Sidebar",
+    "social_media": "Social media",
+    "spacing": "Spacing",
     "text": "Text",
     "theme": "Theme",
     "typography": "Typography"
   },
   "labels": {
+    "accent": "Accent",
     "alignment": "Alignment",
+    "animation_duration": "Reveal duration",
     "background": "Background",
+    "body_font_size": "Base body font size",
+    "button_corner_radius": "Button corner radius",
+    "button_letter_spacing": "Button letter spacing",
+    "button_padding_x": "Button horizontal padding",
+    "button_padding_y": "Button vertical padding",
+    "button_style": "Button style",
+    "button_text_transform": "Button text case",
+    "cta_label": "Button label",
+    "cta_style": "Button style",
+    "cta_url": "Button link",
+    "custom_body_end_scripts": "Body end scripts",
+    "custom_body_start_scripts": "Body start scripts",
+    "custom_css": "Custom CSS",
+    "custom_head_scripts": "Head scripts",
+    "description": "Description",
+    "desktop_image": "Desktop image",
+    "desktop_page_margin": "Desktop page gutter",
+    "eager_load": "Prioritize above-the-fold loading (LCP)",
+    "enable_animations": "Enable scroll reveal animations",
+    "enhanced_focus_indicators": "Enhanced keyboard focus indicators",
+    "eyebrow": "Eyebrow",
+    "favicon": "Favicon",
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
+    "heading": "Heading",
+    "heading_font": "Custom heading font",
+    "heading_font_weight": "Heading weight",
+    "heading_letter_spacing": "Heading letter spacing",
+    "heading_scale": "Heading scale",
+    "heading_tag": "Heading element",
+    "hero_height": "Hero height",
+    "horizontal_alignment": "Horizontal alignment",
+    "image_loading_default": "Default image loading",
     "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
+    "logo": "Logo",
+    "logo_width": "Logo width",
+    "media_corner_radius": "Media corner radius",
     "menu": "Menu",
+    "mobile_image": "Mobile image (optional)",
+    "overlay_color": "Overlay color",
+    "overlay_opacity": "Overlay opacity",
     "padding": "Padding",
-    "page_margin": "Page margin",
-    "page_width": "Page width",
+    "page_margin": "Mobile page gutter",
+    "page_width": "Maximum content width",
+    "reduce_motion": "Force reduced motion",
+    "sand": "Sand",
+    "section_spacing_desktop": "Desktop section spacing",
+    "section_spacing_mobile": "Mobile section spacing",
     "show_payment_icons": "Show payment icons",
+    "social_facebook_link": "Facebook URL",
+    "social_instagram_link": "Instagram URL",
+    "social_pinterest_link": "Pinterest URL",
+    "social_tiktok_link": "TikTok URL",
+    "social_x_link": "X (Twitter) URL",
+    "social_youtube_link": "YouTube URL",
+    "surface": "Surface",
+    "taupe": "Taupe",
+    "text": "Text",
+    "text_color": "Text color",
     "text_style": "Text style",
-    "text": "Text"
+    "use_editorial_serif_headings": "Use Georgia editorial serif for headings",
+    "vertical_alignment": "Vertical alignment"
+  },
+  "info": {
+    "custom_css": "Applied after core SPAND styles. Avoid invalid CSS syntax.",
+    "custom_scripts": "Optional third-party snippets or verification tags. Use with care to preserve storefront performance.",
+    "eager_load": "Enable for the primary above-the-fold hero to load eagerly with high fetch priority.",
+    "favicon": "Recommended 32x32px PNG.",
+    "heading_font_source": "When enabled, headings use Georgia with an editorial serif fallback. Disable to use the custom Shopify heading font picker below.",
+    "reduce_motion": "Disables reveal transitions for all visitors in addition to respecting OS reduced-motion preferences."
   },
   "options": {
     "alignment": {
@@ -55,9 +128,25 @@
       "center": "Center",
       "right": "Right"
     },
+    "button_style": {
+      "outline": "Outline",
+      "solid": "Solid",
+      "underline": "Editorial underline"
+    },
     "direction": {
       "horizontal": "Horizontal",
       "vertical": "Vertical"
+    },
+    "hero_height": {
+      "adapt": "Adapt to image",
+      "full": "Full viewport",
+      "large": "Large",
+      "medium": "Medium",
+      "small": "Small"
+    },
+    "image_loading": {
+      "eager": "Eager",
+      "lazy": "Lazy (recommended)"
     },
     "page_width": {
       "narrow": "Narrow",
@@ -72,5 +161,20 @@
       "subtitle": "Subtitle",
       "normal": "Normal text"
     },
+    "text_transform": {
+      "none": "Default",
+      "uppercase": "Uppercase"
+    },
+    "vertical_alignment": {
+      "bottom": "Bottom",
+      "center": "Center",
+      "top": "Top"
+    }
+  },
+  "sections": {
+    "spand_editorial_hero": {
+      "name": "SPAND Editorial Hero",
+      "category": "Editorial"
+    }
   }
 }

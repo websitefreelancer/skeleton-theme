@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html
+  lang="{{ request.locale.iso_code }}"
+  data-spand-animations="{{ settings.enable_animations }}"
+  data-spand-reduce-motion="{{ settings.reduce_motion }}"
+  data-spand-enhanced-focus="{{ settings.enhanced_focus_indicators }}"
+>
   <head>
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
@@ -7,17 +12,46 @@
     {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
 
-    {% # Social, title, etc. %}
+    {% # Load primary SPAND stylesheet %}
+    {{ 'spand.css' | asset_url | stylesheet_tag }}
+
+    {% # Social, title, favicon, and SEO metadata %}
     {% render 'meta-tags' %}
 
+    {% if settings.custom_css != blank %}
+      <style id="spand-custom-css">
+        {{ settings.custom_css }}
+      </style>
+    {% endif %}
+
+    {% if settings.custom_head_scripts != blank %}
+      {{ settings.custom_head_scripts }}
+    {% endif %}
+
     {{ content_for_header }}
+
+    <script src="{{ 'spand.js' | asset_url }}" defer></script>
   </head>
 
   <body>
+    {% if settings.custom_body_start_scripts != blank %}
+      {{ settings.custom_body_start_scripts }}
+    {% endif %}
+
+    <a class="skip-to-content-link visually-hidden" href="#MainContent">
+      {{ 'accessibility.skip_to_content' | t }}
+    </a>
+
     {% sections 'header-group' %}
 
-    {{ content_for_layout }}
+    <main id="MainContent" class="spand-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
+
+    {% if settings.custom_body_end_scripts != blank %}
+      {{ settings.custom_body_end_scripts }}
+    {% endif %}
   </body>
 </html>

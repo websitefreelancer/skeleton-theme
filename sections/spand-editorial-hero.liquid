@@ -1,0 +1,460 @@
+{%- liquid
+  assign hero_image = section.settings.image
+  assign mobile_image = section.settings.mobile_image
+  assign hero_height = section.settings.hero_height | default: 'large'
+  assign overlay_opacity = section.settings.overlay_opacity | default: 25 | times: 0.01
+  assign overlay_color = section.settings.overlay_color | default: '#222222'
+  assign text_color = section.settings.text_color | default: '#FFFFFF'
+  assign h_align = section.settings.horizontal_alignment | default: 'left'
+  assign v_align = section.settings.vertical_alignment | default: 'bottom'
+  assign heading_tag = section.settings.heading_tag | default: 'h1'
+  assign heading_id = 'SpandHeroHeading-' | append: section.id
+
+  if section.settings.eager_load or section.index == 1
+    assign img_loading = 'eager'
+    assign img_fetchpriority = 'high'
+    assign img_decoding = 'sync'
+  else
+    assign img_loading = settings.image_loading_default | default: 'lazy'
+    assign img_fetchpriority = blank
+    assign img_decoding = 'async'
+  endif
+
+  assign desktop_aspect = blank
+  if hero_height == 'adapt' and hero_image != blank
+    assign desktop_aspect = hero_image.aspect_ratio
+  endif
+
+  assign cta_class = 'spand-btn--light-solid'
+  case section.settings.cta_style
+    when 'outline'
+      assign cta_class = 'spand-btn--outline'
+    when 'underline'
+      assign cta_class = 'spand-btn--underline'
+  endcase
+-%}
+
+<section
+  id="SpandHero-{{ section.id }}"
+  class="spand-hero spand-hero--{{ hero_height }} spand-hero--h-{{ h_align }} spand-hero--v-{{ v_align }} full-width"
+  style="
+    --spand-hero-overlay-color: {{ overlay_color }};
+    --spand-hero-overlay-opacity: {{ overlay_opacity }};
+    --spand-hero-text-color: {{ text_color }};
+    {% if desktop_aspect != blank %}--spand-hero-aspect: {{ desktop_aspect }};{% endif %}
+  "
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% else %}
+    aria-label="{{ 'sections.spand_editorial_hero.name' | t }}"
+  {% endif %}
+>
+  <div class="spand-hero__media">
+    {%- if hero_image != blank -%}
+      {%- if mobile_image != blank -%}
+        {%- liquid
+          assign mobile_widths_array = '375, 550, 750, 1100' | split: ', '
+          assign desktop_widths = '750, 1100, 1500, 1780, 2000, 3000'
+          assign mobile_alt = mobile_image.alt | default: hero_image.alt | default: '' | escape
+        -%}
+        <picture class="spand-hero__picture">
+          <source
+            media="(max-width: 47.99rem)"
+            srcset="
+              {%- for w in mobile_widths_array -%}
+                {{ mobile_image | image_url: width: w }} {{ w }}w{% unless forloop.last %}, {% endunless %}
+              {%- endfor -%}
+            "
+            sizes="100vw"
+            width="{{ mobile_image.width }}"
+            height="{{ mobile_image.height }}"
+          >
+          {% render 'spand-responsive-image',
+            image: hero_image,
+            widths: desktop_widths,
+            sizes: '100vw',
+            alt: mobile_alt,
+            loading: img_loading,
+            fetchpriority: img_fetchpriority,
+            decoding: img_decoding,
+            class: 'spand-hero__img'
+          %}
+        </picture>
+      {%- else -%}
+        {% render 'spand-responsive-image',
+          image: hero_image,
+          widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000',
+          sizes: '100vw',
+          loading: img_loading,
+          fetchpriority: img_fetchpriority,
+          decoding: img_decoding,
+          class: 'spand-hero__img'
+        %}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'spand-hero__placeholder' }}
+    {%- endif -%}
+
+    <div class="spand-hero__overlay" aria-hidden="true"></div>
+  </div>
+
+  <div class="spand-hero__inner spand-container">
+    <div class="spand-hero__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="spand-hero__eyebrow spand-eyebrow">
+          {{ section.settings.eyebrow | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ heading_tag }} id="{{ heading_id }}" class="spand-hero__heading spand-h1">
+          {{ section.settings.heading }}
+        </{{ heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <div class="spand-hero__description spand-lead spand-rte">
+          {{ section.settings.description }}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+        <div class="spand-hero__actions">
+          <a href="{{ section.settings.cta_url }}" class="spand-btn {{ cta_class }}">
+            {{ section.settings.cta_label | escape }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-hero {
+    position: relative;
+    display: grid;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    color: var(--spand-hero-text-color, #ffffff);
+  }
+
+  .spand-hero--small {
+    min-height: clamp(24rem, 52svh, 36rem);
+  }
+
+  .spand-hero--medium {
+    min-height: clamp(28rem, 66svh, 44rem);
+  }
+
+  .spand-hero--large {
+    min-height: clamp(32rem, 80svh, 56rem);
+  }
+
+  .spand-hero--full {
+    min-height: clamp(34rem, 92svh, 64rem);
+  }
+
+  .spand-hero--adapt {
+    aspect-ratio: var(--spand-hero-aspect, 16 / 9);
+    min-height: 24rem;
+  }
+
+  .spand-hero__media,
+  .spand-hero__inner {
+    grid-area: 1 / 1;
+  }
+
+  .spand-hero__media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .spand-hero__picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .spand-hero__img,
+  .spand-hero__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .spand-hero__placeholder {
+    fill: var(--spand-color-taupe);
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: var(--spand-hero-overlay-color, #222222);
+    opacity: var(--spand-hero-overlay-opacity, 0.25);
+    pointer-events: none;
+  }
+
+  .spand-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+  }
+
+  .spand-hero--v-top .spand-hero__inner {
+    align-items: flex-start;
+  }
+
+  .spand-hero--v-center .spand-hero__inner {
+    align-items: center;
+  }
+
+  .spand-hero--v-bottom .spand-hero__inner {
+    align-items: flex-end;
+  }
+
+  .spand-hero--h-left .spand-hero__inner {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .spand-hero--h-center .spand-hero__inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .spand-hero--h-right .spand-hero__inner {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .spand-hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 42rem;
+  }
+
+  .spand-hero--h-center .spand-hero__content {
+    align-items: center;
+  }
+
+  .spand-hero--h-right .spand-hero__content {
+    align-items: flex-end;
+  }
+
+  .spand-hero__description {
+    opacity: 0.92;
+  }
+
+  .spand-hero__actions {
+    margin-top: 0.5rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_editorial_hero.name",
+  "tag": "div",
+  "class": "spand-section-hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.desktop_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:labels.mobile_image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "New Collection"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Quiet Tailoring & Tactile Essentials"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:labels.description",
+      "default": "<p>Architectural silhouettes crafted in natural linen, brushed wool, and vegetable-tanned leather.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:labels.cta_label",
+      "default": "Explore Collection"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "t:labels.cta_url"
+    },
+    {
+      "type": "select",
+      "id": "cta_style",
+      "label": "t:labels.cta_style",
+      "options": [
+        {
+          "value": "light_solid",
+          "label": "t:options.button_style.solid"
+        },
+        {
+          "value": "outline",
+          "label": "t:options.button_style.outline"
+        },
+        {
+          "value": "underline",
+          "label": "t:options.button_style.underline"
+        }
+      ],
+      "default": "light_solid"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "hero_height",
+      "label": "t:labels.hero_height",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:options.hero_height.adapt"
+        },
+        {
+          "value": "small",
+          "label": "t:options.hero_height.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.hero_height.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.hero_height.large"
+        },
+        {
+          "value": "full",
+          "label": "t:options.hero_height.full"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "horizontal_alignment",
+      "label": "t:labels.horizontal_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "t:labels.vertical_alignment",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:options.vertical_alignment.top"
+        },
+        {
+          "value": "center",
+          "label": "t:options.vertical_alignment.center"
+        },
+        {
+          "value": "bottom",
+          "label": "t:options.vertical_alignment.bottom"
+        }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:labels.overlay_color",
+      "default": "#222222"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:labels.overlay_opacity",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "t:general.images"
+    },
+    {
+      "type": "checkbox",
+      "id": "eager_load",
+      "label": "t:labels.eager_load",
+      "info": "t:info.eager_load",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_editorial_hero.name",
+      "category": "t:sections.spand_editorial_hero.category"
+    }
+  ]
+}
+{% endschema %}

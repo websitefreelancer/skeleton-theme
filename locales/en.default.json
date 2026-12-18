@@ -1,4 +1,12 @@
 {
+  "accessibility": {
+    "skip_to_content": "Skip to content"
+  },
+  "sections": {
+    "spand_editorial_hero": {
+      "name": "SPAND Editorial Hero"
+    }
+  },
   "404": {
     "title": "404",
     "not_found": "Page not found.",

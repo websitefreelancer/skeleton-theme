@@ -1,18 +1,86 @@
+{% liquid
+  assign page_width_setting = settings.max_page_width | default: 1440 | append: ''
+  if page_width_setting contains 'px' or page_width_setting contains 'rem'
+    assign resolved_page_width = page_width_setting
+  else
+    assign resolved_page_width = page_width_setting | append: 'px'
+  endif
+
+  assign heading_scale_factor = settings.heading_scale | default: 100 | times: 0.01
+  assign heading_letter_spacing_em = settings.heading_letter_spacing | default: 1 | times: 0.01
+  assign button_letter_spacing_em = settings.button_letter_spacing | default: 8 | times: 0.01
+%}
+
 {% style %}
-  {% # Loads all font variantions with display: swap %}
+  {% # Load primary body font variations with display: swap %}
   {{ settings.type_primary_font | font_face: font_display: 'swap' }}
   {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
   {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
   {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
 
+  {% # Load custom heading font only when editorial Georgia serif is disabled %}
+  {% unless settings.use_editorial_serif_headings %}
+    {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+    {{ settings.type_heading_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {% endunless %}
+
   :root {
+    /* Skeleton base tokens (preserved for full compatibility) */
     --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
     --font-primary--style: {{ settings.type_primary_font.style }};
     --font-primary--weight: {{ settings.type_primary_font.weight }};
-    --page-width: {{ settings.max_page_width }};
-    --page-margin: {{ settings.min_page_margin }}px;
-    --color-background: {{ settings.background_color }};
-    --color-foreground: {{ settings.foreground_color }};
-    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --page-width: {{ resolved_page_width }};
+    --page-margin: {{ settings.min_page_margin | default: 18 }}px;
+    --color-background: {{ settings.background_color | default: '#F8F6F1' }};
+    --color-foreground: {{ settings.foreground_color | default: '#222222' }};
+    --style-border-radius-inputs: {{ settings.input_corner_radius | default: 0 }}px;
+
+    /* SPAND Color Tokens */
+    --spand-color-bg: {{ settings.background_color | default: '#F8F6F1' }};
+    --spand-color-fg: {{ settings.foreground_color | default: '#222222' }};
+    --spand-color-surface: {{ settings.surface_color | default: '#FFFFFF' }};
+    --spand-color-sand: {{ settings.sand_color | default: '#E8E0D4' }};
+    --spand-color-taupe: {{ settings.taupe_color | default: '#A99B8B' }};
+    --spand-color-accent: {{ settings.accent_color | default: '#777B68' }};
+    --spand-color-border: color-mix(in srgb, var(--spand-color-fg) 14%, transparent);
+    --spand-color-muted: color-mix(in srgb, var(--spand-color-fg) 68%, transparent);
+
+    /* SPAND Typography Tokens */
+    --spand-font-body: var(--font-primary--family);
+    {% if settings.use_editorial_serif_headings %}
+      --spand-font-heading: Georgia, 'Times New Roman', Times, serif;
+    {% else %}
+      --spand-font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    {% endif %}
+    --spand-body-size: {{ settings.body_font_size | default: 16 }}px;
+    --spand-heading-weight: {{ settings.heading_font_weight | default: 400 }};
+    --spand-heading-scale: {{ heading_scale_factor }};
+    --spand-heading-letter-spacing: {{ heading_letter_spacing_em }}em;
+
+    /* SPAND Layout & Spacing Tokens */
+    --spand-page-width: var(--page-width);
+    --spand-gutter-mobile: {{ settings.min_page_margin | default: 18 }}px;
+    --spand-gutter-desktop: {{ settings.desktop_page_margin | default: 64 }}px;
+    --spand-section-spacing: {{ settings.section_spacing_mobile | default: 56 }}px;
+
+    /* SPAND Button & Radius Tokens */
+    --spand-btn-padding-x: {{ settings.button_padding_x | default: 28 }}px;
+    --spand-btn-padding-y: {{ settings.button_padding_y | default: 14 }}px;
+    --spand-btn-letter-spacing: {{ button_letter_spacing_em }}em;
+    --spand-btn-text-transform: {{ settings.button_text_transform | default: 'uppercase' }};
+    --spand-radius-button: {{ settings.button_corner_radius | default: 0 }}px;
+    --spand-radius-input: {{ settings.input_corner_radius | default: 0 }}px;
+    --spand-radius-media: {{ settings.media_corner_radius | default: 0 }}px;
+
+    /* SPAND Motion Tokens */
+    --spand-motion-duration: {{ settings.animation_duration | default: 600 }}ms;
+    --spand-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 64rem) {
+    :root {
+      --page-margin: var(--spand-gutter-desktop);
+      --spand-section-spacing: {{ settings.section_spacing_desktop | default: 96 }}px;
+    }
   }
 {% endstyle %}
