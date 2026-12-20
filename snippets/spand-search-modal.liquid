@@ -1,0 +1,183 @@
+{% doc %}
+  SPAND Top Slide-Down Search Modal with Shopify Predictive Search Autocomplete.
+  @param {section} section - Header section object
+{% enddoc %}
+
+{%- liquid
+  assign modal_id = 'SpandSearchModal-' | append: section.id
+  assign input_id = 'SpandSearchInput-' | append: section.id
+  assign featured_col = collections['all']
+  assign nav_handles = 'outerwear|knitwear|tailoring|leather-goods' | split: '|'
+  assign popular_terms = 'Trench|Cashmere|Blazer|Leather Tote|Trouser|Silk Skirt' | split: '|'
+-%}
+
+<dialog
+  id="{{ modal_id }}"
+  class="spand-search-modal"
+  data-spand-search-modal
+  data-predictive-url="{{ routes.predictive_search_url }}.json"
+  data-search-url="{{ routes.search_url }}"
+  data-money-format="{{ shop.money_format | escape }}"
+  data-view-all-label="{{ 'search.view_all' | t | escape }}"
+  data-no-results-text="No matches found in the atelier archive."
+  aria-labelledby="{{ modal_id }}-Title"
+>
+  <div class="spand-search-modal__surface">
+    <div class="spand-container spand-search-modal__head">
+      <h2 id="{{ modal_id }}-Title" class="visually-hidden">{{ 'search.title' | t }}</h2>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="spand-search-modal__form" data-spand-search-form>
+        <span class="spand-search-modal__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.8-3.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <label for="{{ input_id }}" class="visually-hidden">{{ 'search.title' | t }}</label>
+        <input
+          id="{{ input_id }}"
+          type="search"
+          name="q"
+          class="spand-search-modal__input"
+          placeholder="{{ 'search.placeholder' | t }}"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-spand-predictive-input
+        >
+        <button
+          type="button"
+          class="spand-search-modal__clear"
+          data-spand-search-clear
+          aria-label="{{ 'search.clear' | t }}"
+          hidden
+        >
+          {{ 'search.clear' | t }}
+        </button>
+        <button type="submit" class="spand-btn spand-btn--solid spand-search-modal__submit">
+          {{ 'search.submit' | t }}
+        </button>
+      </form>
+
+      <button
+        type="button"
+        class="spand-search-modal__close"
+        data-spand-search-close
+        aria-label="{{ 'search.close' | t }}"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="spand-container spand-search-modal__body">
+      <div class="spand-search-modal__default" data-spand-search-default>
+        <div class="spand-search-modal__discovery-grid">
+          <div class="spand-search-modal__rail">
+            <div class="spand-search-modal__group">
+              <p class="spand-eyebrow">{{ 'search.popular_heading' | t }}</p>
+              <div class="spand-search-modal__pills">
+                {%- for term in popular_terms -%}
+                  <button
+                    type="button"
+                    class="spand-search-modal__pill"
+                    data-spand-search-term="{{ term | escape }}"
+                  >
+                    {{ term | escape }}
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+
+            <div class="spand-search-modal__group">
+              <p class="spand-eyebrow">{{ 'search.collections_heading' | t }}</p>
+              <ul class="spand-search-modal__links">
+                {%- for cat_handle in nav_handles -%}
+                  {%- assign cat_col = collections[cat_handle] -%}
+                  {%- if cat_col != blank -%}
+                    <li>
+                      <a href="{{ cat_col.url }}" class="spand-search-modal__link">
+                        <span>{{ cat_col.title | escape }}</span>
+                        <span>({{ cat_col.products_count }})</span>
+                      </a>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          </div>
+
+          {%- if featured_col != blank and featured_col.products_count > 0 -%}
+            <div class="spand-search-modal__showcase">
+              <p class="spand-eyebrow">{{ 'search.featured_heading' | t }}</p>
+              <div class="spand-search-modal__products">
+                {%- for prod in featured_col.products limit: 4 -%}
+                  {%- assign prod_img = prod.featured_media.preview_image | default: prod.featured_image -%}
+                  <a href="{{ prod.url }}" class="spand-search-card">
+                    <div class="spand-search-card__media">
+                      {% render 'spand-image',
+                        image: prod_img,
+                        context: 'product',
+                        ratio: '4/5',
+                        mobile_ratio: '4/5',
+                        widths: '200, 360',
+                        sizes: '(min-width: 64rem) 14vw, 44vw',
+                        max_width: 360,
+                        loading: 'lazy',
+                        alt: prod.title,
+                        fallback_asset: 'spand-look-1.jpg',
+                        fallback_width: 900,
+                        fallback_height: 1200
+                      %}
+                    </div>
+                    {%- if prod.vendor != blank -%}
+                      <span class="spand-search-card__vendor">{{ prod.vendor | escape }}</span>
+                    {%- endif -%}
+                    <span class="spand-search-card__title">{{ prod.title | escape }}</span>
+                    <span class="spand-search-card__price">{{ prod.price | money }}</span>
+                  </a>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="spand-search-modal__results" data-spand-search-results hidden aria-live="polite">
+        <p class="spand-search-modal__status spand-eyebrow" data-spand-search-status hidden>
+          {{ 'search.loading' | t }}
+        </p>
+
+        <div class="spand-search-modal__results-layout" data-spand-results-grid hidden>
+          <div class="spand-search-modal__rail">
+            <div class="spand-search-modal__group" data-spand-res-queries-wrap hidden>
+              <p class="spand-eyebrow">{{ 'search.suggestions_heading' | t }}</p>
+              <div class="spand-search-modal__pills" data-spand-res-queries></div>
+            </div>
+
+            <div class="spand-search-modal__group" data-spand-res-collections-wrap hidden>
+              <p class="spand-eyebrow">{{ 'search.collections_heading' | t }}</p>
+              <ul class="spand-search-modal__links" data-spand-res-collections></ul>
+            </div>
+
+            <div class="spand-search-modal__group" data-spand-res-pages-wrap hidden>
+              <p class="spand-eyebrow">{{ 'search.editorial_heading' | t }}</p>
+              <ul class="spand-search-modal__links" data-spand-res-pages></ul>
+            </div>
+          </div>
+
+          <div class="spand-search-modal__showcase">
+            <div class="spand-search-modal__showcase-head">
+              <p class="spand-eyebrow">{{ 'search.products_heading' | t }}</p>
+              <a href="{{ routes.search_url }}" class="spand-btn spand-btn--underline" data-spand-res-viewall>
+                {{ 'search.view_all' | t }} &rarr;
+              </a>
+            </div>
+            <div class="spand-search-modal__products" data-spand-res-products></div>
+          </div>
+        </div>
+
+        <p class="spand-search-modal__empty" data-spand-search-empty hidden></p>
+      </div>
+    </div>
+  </div>
+</dialog>

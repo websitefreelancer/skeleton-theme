@@ -1,19 +1,28 @@
 {% comment %}
-  This section is used in the 404 template to render page shown when customers
-  enter an invalid store URL.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/404
+  SPAND 404 Page
 {% endcomment %}
 
-<h1>{{ '404.title' | t }}</h1>
+<section class="spand-section spand-404">
+  <div class="spand-container spand-container--narrow spand-404__inner">
+    <p class="spand-eyebrow">{{ '404.title' | t }}</p>
+    <h1 class="spand-h1">{{ '404.not_found' | t }}</h1>
+    <p class="spand-lead">{{ '404.subtitle' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
+      {{ '404.back_to_shopping' | t }}
+    </a>
+  </div>
+</section>
 
-<p>
-  {{ '404.not_found' | t }}
-</p>
-
-<a href="{{ routes.all_products_collection_url }}">
-  {{ '404.back_to_shopping' | t }}
-</a>
+{% stylesheet %}
+  .spand-404__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.25rem;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

@@ -538,6 +538,18 @@
     ]
   },
   {
+    "name": "t:general.color_swatches",
+    "settings": [
+      {
+        "type": "textarea",
+        "id": "custom_color_swatches",
+        "label": "t:labels.custom_color_swatches",
+        "info": "t:info.custom_color_swatches",
+        "default": "Oatmeal Sand: #E8E0D4\nOlive Sage: #777B68\nWarm Taupe: #A99B8B\nCharcoal: #222222\nIvory: #F8F6F1\nEspresso: #3A2E28"
+      }
+    ]
+  },
+  {
     "name": "t:general.custom_code",
     "settings": [
       {

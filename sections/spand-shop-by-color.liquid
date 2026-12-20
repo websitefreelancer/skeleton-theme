@@ -1,0 +1,476 @@
+{%- liquid
+  assign source_collection = section.settings.collection
+  if source_collection == blank
+    assign source_collection = collections['all']
+  endif
+  assign limit = section.settings.products_to_show | default: 8
+  assign cols = section.settings.columns_desktop | default: '4'
+  assign grid_class = 'spand-grid--' | append: cols
+  assign heading_id = 'SpandShopColor-' | append: section.id
+  assign surface_tone = section.settings.surface_tone | default: 'background'
+-%}
+
+<section
+  id="SpandShopColor-{{ section.id }}"
+  class="spand-section spand-shop-color spand-surface--{{ surface_tone }} full-width"
+  data-spand-shop-by-color
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-container">
+    <div class="spand-shop-color__header" data-spand-reveal>
+      <div class="spand-shop-color__titles">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="{{ heading_id }}" class="spand-h2">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <div class="spand-lead spand-rte">{{ section.settings.description }}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="spand-shop-color__status-wrap">
+        <span class="spand-eyebrow spand-shop-color__status" data-spand-color-status>
+          All Shades
+        </span>
+        <button
+          type="button"
+          class="spand-btn spand-btn--underline spand-shop-color__reset"
+          data-spand-color-filter="all"
+          hidden
+        >
+          Show all
+        </button>
+      </div>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="spand-shop-color__swatches" role="tablist" aria-label="{{ section.settings.heading | escape }}">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="spand-color-chip is-active"
+          data-spand-color-filter="all"
+          data-color-label="All Shades"
+        >
+          <span class="spand-color-chip__dot spand-color-chip__dot--all" aria-hidden="true"></span>
+          <span class="spand-color-chip__meta">
+            <span class="spand-color-chip__name">All Shades</span>
+            {%- if source_collection != blank -%}
+              <span class="spand-color-chip__sub">{{ source_collection.products_count }} pieces</span>
+            {%- endif -%}
+          </span>
+        </button>
+
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign c_name = block.settings.color_name | default: 'Oatmeal Sand'
+            assign c_keyword = block.settings.match_keyword | default: c_name | strip | downcase
+            assign c_hex = block.settings.color_code | default: '#E8E0D4'
+            assign c_hex_2 = block.settings.color_code_secondary | default: '#777B68'
+            assign chip_bg = c_hex
+            if block.settings.use_split_swatch
+              assign chip_bg = 'linear-gradient(135deg, ' | append: c_hex | append: ' 50%, ' | append: c_hex_2 | append: ' 50%)'
+            endif
+
+            assign match_count = 0
+            if source_collection != blank
+              for p in source_collection.products limit: 48
+                assign p_matched = false
+                for opt in p.options_with_values
+                  assign o_down = opt.name | downcase
+                  if o_down == 'color' or o_down == 'colour' or o_down == 'colorway' or o_down == 'shade'
+                    for v in opt.values
+                      assign v_down = v | downcase
+                      if v_down contains c_keyword
+                        assign p_matched = true
+                        break
+                      endif
+                    endfor
+                  endif
+                  if p_matched
+                    break
+                  endif
+                endfor
+                if p_matched
+                  assign match_count = match_count | plus: 1
+                endif
+              endfor
+            endif
+          -%}
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="spand-color-chip"
+            data-spand-color-filter="{{ c_keyword | escape }}"
+            data-color-label="{{ c_name | escape }}"
+            {{ block.shopify_attributes }}
+          >
+            <span class="spand-color-chip__dot" style="background: {{ chip_bg }};" aria-hidden="true"></span>
+            <span class="spand-color-chip__meta">
+              <span class="spand-color-chip__name">{{ c_name | escape }}</span>
+              <span class="spand-color-chip__sub">{{ match_count }} pieces</span>
+            </span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if source_collection != blank and source_collection.products_count > 0 -%}
+      <div class="spand-grid {{ grid_class }} spand-shop-color__grid" data-spand-color-grid>
+        {%- for product in source_collection.products limit: limit -%}
+          {%- liquid
+            assign color_tokens = '|'
+            for opt in product.options_with_values
+              assign o_down = opt.name | downcase
+              if o_down == 'color' or o_down == 'colour' or o_down == 'colorway' or o_down == 'shade'
+                for v in opt.values
+                  assign v_down = v | downcase
+                  assign color_tokens = color_tokens | append: v_down | append: '|'
+                endfor
+              endif
+            endfor
+            assign card_loading = settings.image_loading_default | default: 'lazy'
+          -%}
+          <div class="spand-shop-color__item" data-spand-color-tokens="{{ color_tokens | escape }}">
+            {% render 'spand-product-card',
+              product: product,
+              section_id: section.id,
+              ratio: section.settings.desktop_image_ratio,
+              mobile_ratio: section.settings.mobile_image_ratio,
+              custom_width: section.settings.custom_ratio_width,
+              custom_height: section.settings.custom_ratio_height,
+              fit: section.settings.image_fit,
+              position: section.settings.image_position,
+              enable_hover_media: section.settings.enable_hover_media,
+              enable_card_video: section.settings.enable_card_video,
+              video_mode: section.settings.video_mode,
+              enable_quick_view: section.settings.enable_quick_view,
+              enable_quick_add: section.settings.enable_quick_add,
+              loading: card_loading
+            %}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-shop-color__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .spand-shop-color__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    max-width: 40rem;
+  }
+
+  .spand-shop-color__status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .spand-shop-color__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .spand-color-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem 0.625rem 0.75rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+
+  .spand-color-chip:hover {
+    border-color: var(--spand-color-taupe);
+    transform: translateY(-1px);
+  }
+
+  .spand-color-chip.is-active {
+    border-color: var(--spand-color-fg);
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-color-chip__dot {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    border: 1px solid rgb(34 34 34 / 20%);
+    flex-shrink: 0;
+  }
+
+  .spand-color-chip__dot--all {
+    background: conic-gradient(#e8e0d4 0deg 90deg, #777b68 90deg 180deg, #a99b8b 180deg 270deg, #222222 270deg 360deg);
+  }
+
+  .spand-color-chip__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .spand-color-chip__name {
+    font-family: var(--spand-font-heading);
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  .spand-color-chip__sub {
+    font-size: 0.75rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-shop-color__item[hidden] {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_shop_by_color.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Color Palette Archive"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Shop by Color"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:labels.description",
+      "default": "<p>Explore silhouettes across our signature earth, botanical, and monochrome color codes.</p>"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:general.collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 4,
+      "label": "t:labels.products_to_show",
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "options": [
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "surface", "label": "t:labels.surface" },
+        { "value": "sand", "label": "t:labels.sand" }
+      ],
+      "default": "surface"
+    },
+    {
+      "type": "header",
+      "content": "t:general.image_display"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "custom", "label": "t:options.image_ratio.custom" }
+      ],
+      "default": "4/5"
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_width",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_width",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_height",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_height",
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:labels.image_fit",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_fit.inherit" },
+        { "value": "cover", "label": "t:options.image_fit.cover" },
+        { "value": "contain", "label": "t:options.image_fit.contain" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_position.inherit" },
+        { "value": "focal", "label": "t:options.image_position.focal" },
+        { "value": "center", "label": "t:options.image_position.center" },
+        { "value": "top", "label": "t:options.image_position.top" }
+      ],
+      "default": "focal"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_hover_media",
+      "label": "t:labels.enable_hover_media",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_card_video",
+      "label": "t:labels.enable_card_video",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "video_mode",
+      "label": "t:labels.video_mode",
+      "options": [
+        { "value": "hover", "label": "t:options.video_mode.hover" },
+        { "value": "autoplay", "label": "t:options.video_mode.autoplay" }
+      ],
+      "default": "hover"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_view",
+      "label": "t:labels.enable_quick_view",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:labels.enable_quick_add",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "color_swatch",
+      "name": "t:sections.spand_shop_by_color.blocks.swatch",
+      "settings": [
+        {
+          "type": "text",
+          "id": "color_name",
+          "label": "t:labels.heading",
+          "default": "Oatmeal Sand"
+        },
+        {
+          "type": "text",
+          "id": "match_keyword",
+          "label": "t:labels.text",
+          "default": "oatmeal"
+        },
+        {
+          "type": "color",
+          "id": "color_code",
+          "label": "t:general.colors",
+          "default": "#E8E0D4"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_split_swatch",
+          "label": "t:labels.swatch_style",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "color_code_secondary",
+          "label": "t:general.secondary",
+          "default": "#777B68"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by Color",
+      "blocks": [
+        {
+          "type": "color_swatch",
+          "settings": { "color_name": "Oatmeal Sand", "match_keyword": "oatmeal", "color_code": "#E8E0D4" }
+        },
+        {
+          "type": "color_swatch",
+          "settings": { "color_name": "Olive Sage", "match_keyword": "olive", "color_code": "#777B68" }
+        },
+        {
+          "type": "color_swatch",
+          "settings": { "color_name": "Warm Taupe", "match_keyword": "taupe", "color_code": "#A99B8B" }
+        },
+        {
+          "type": "color_swatch",
+          "settings": { "color_name": "Charcoal", "match_keyword": "charcoal", "color_code": "#222222" }
+        },
+        {
+          "type": "color_swatch",
+          "settings": { "color_name": "Ivory", "match_keyword": "ivory", "color_code": "#F8F6F1" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

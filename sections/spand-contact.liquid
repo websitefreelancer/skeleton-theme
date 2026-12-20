@@ -1,0 +1,384 @@
+{%- liquid
+  assign heading_id = 'SpandContact-' | append: section.id
+  assign contact_form_id = 'SpandContactForm-' | append: section.id
+-%}
+
+<section
+  id="SpandContact-{{ section.id }}"
+  class="spand-section spand-contact"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-contact__grid">
+    <div class="spand-contact__info">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      <h1 id="{{ heading_id }}" class="spand-h1">
+        {{ section.settings.heading | default: page.title | escape }}
+      </h1>
+
+      {%- if section.settings.description != blank -%}
+        <div class="spand-lead spand-rte">
+          {{ section.settings.description }}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_image -%}
+        <div class="spand-contact__media">
+          {%- assign contact_alt = section.settings.heading | default: shop.name -%}
+          {% render 'spand-image',
+            image: section.settings.image,
+            context: 'editorial',
+            ratio: section.settings.desktop_image_ratio,
+            mobile_ratio: section.settings.mobile_image_ratio,
+            custom_width: section.settings.custom_ratio_width,
+            custom_height: section.settings.custom_ratio_height,
+            fit: section.settings.image_fit,
+            position: section.settings.image_position,
+            widths: '375, 550, 750, 1100',
+            sizes: '(min-width: 64rem) 45vw, 100vw',
+            max_width: 1100,
+            loading: 'eager',
+            alt: contact_alt,
+            fallback_asset: 'spand-banner.jpg',
+            fallback_width: 1600,
+            fallback_height: 900
+          %}
+        </div>
+      {%- endif -%}
+
+      <div class="spand-contact__details">
+        {%- if section.settings.atelier_address != blank -%}
+          <div class="spand-contact__detail-item">
+            <h2 class="spand-eyebrow">{{ 'sections.spand_contact.flagship_label' | t }}</h2>
+            <div class="spand-rte">{{ section.settings.atelier_address }}</div>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.atelier_hours != blank -%}
+          <div class="spand-contact__detail-item">
+            <h2 class="spand-eyebrow">{{ 'sections.spand_contact.hours_label' | t }}</h2>
+            <div class="spand-rte">{{ section.settings.atelier_hours }}</div>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.atelier_email != blank -%}
+          <div class="spand-contact__detail-item">
+            <h2 class="spand-eyebrow">{{ 'sections.spand_contact.email_label' | t }}</h2>
+            <p><a href="mailto:{{ section.settings.atelier_email | escape }}">{{ section.settings.atelier_email | escape }}</a></p>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="spand-contact__form-card">
+      <h2 class="spand-h3">{{ section.settings.form_heading | escape }}</h2>
+
+      {%- form 'contact', id: contact_form_id, class: 'spand-contact__form' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="spand-contact__notice spand-contact__notice--success" role="status">
+            {{ 'sections.spand_contact.success_message' | t }}
+          </div>
+        {%- elsif form.errors -%}
+          <div class="spand-contact__notice spand-contact__notice--error" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        <div class="spand-contact__fields">
+          <div class="spand-field">
+            <label for="{{ contact_form_id }}-Name" class="spand-eyebrow">{{ 'sections.spand_contact.name' | t }}</label>
+            <input
+              id="{{ contact_form_id }}-Name"
+              type="text"
+              name="contact[name]"
+              autocomplete="name"
+              value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+              required
+            >
+          </div>
+
+          <div class="spand-field">
+            <label for="{{ contact_form_id }}-Email" class="spand-eyebrow">{{ 'sections.spand_contact.email' | t }}</label>
+            <input
+              id="{{ contact_form_id }}-Email"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              required
+            >
+          </div>
+
+          <div class="spand-field">
+            <label for="{{ contact_form_id }}-Phone" class="spand-eyebrow">{{ 'sections.spand_contact.phone' | t }}</label>
+            <input
+              id="{{ contact_form_id }}-Phone"
+              type="tel"
+              name="contact[phone]"
+              autocomplete="tel"
+              value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+            >
+          </div>
+
+          <div class="spand-field">
+            <label for="{{ contact_form_id }}-Body" class="spand-eyebrow">{{ 'sections.spand_contact.message' | t }}</label>
+            <textarea
+              id="{{ contact_form_id }}-Body"
+              name="contact[body]"
+              rows="5"
+              required
+            >{{ form.body }}</textarea>
+          </div>
+
+          <button type="submit" class="spand-btn spand-btn--solid">
+            {{ section.settings.submit_label | default: 'Send Message' | escape }}
+          </button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-contact__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-contact__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .spand-contact__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .spand-contact__details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-contact__detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+  }
+
+  .spand-contact__detail-item a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .spand-contact__form-card {
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    background-color: var(--spand-color-surface);
+    border: 1px solid var(--spand-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .spand-contact__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .spand-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spand-field input,
+  .spand-field textarea {
+    width: 100%;
+  }
+
+  .spand-contact__notice {
+    padding: 0.875rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-sand);
+    font-size: 0.9375rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_contact.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Client Concierge"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Contact & Atelier Appointments"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:labels.description",
+      "default": "<p>For sizing advice, private studio fittings, press inquiries, or order assistance, connect with our client care team.</p>"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "t:labels.form_heading",
+      "default": "Send an Inquiry"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "t:labels.cta_label",
+      "default": "Send Message"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.spand_contact.atelier_header"
+    },
+    {
+      "type": "richtext",
+      "id": "atelier_address",
+      "label": "t:labels.atelier_address",
+      "default": "<p>48 Mercer Gallery Row<br>New York, NY 10013</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "atelier_hours",
+      "label": "t:labels.atelier_hours",
+      "default": "<p>Mon – Sat: 10:00 – 19:00<br>Sun: By Appointment</p>"
+    },
+    {
+      "type": "text",
+      "id": "atelier_email",
+      "label": "t:labels.atelier_email",
+      "default": "concierge@spand-atelier.example"
+    },
+    {
+      "type": "header",
+      "content": "t:general.image_display"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:labels.show_image",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.desktop_image"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+        { "value": "auto", "label": "t:options.image_ratio.auto" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "2/3", "label": "t:options.image_ratio.portrait_2_3" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "3/2", "label": "t:options.image_ratio.landscape_3_2" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
+        { "value": "custom", "label": "t:options.image_ratio.custom" }
+      ],
+      "default": "16/9"
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_width",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_width",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_height",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_height",
+      "default": 9
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+        { "value": "auto", "label": "t:options.image_ratio.auto" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "2/3", "label": "t:options.image_ratio.portrait_2_3" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "3/2", "label": "t:options.image_ratio.landscape_3_2" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
+        { "value": "custom", "label": "t:options.image_ratio.custom" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:labels.image_fit",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_fit.inherit" },
+        { "value": "cover", "label": "t:options.image_fit.cover" },
+        { "value": "contain", "label": "t:options.image_fit.contain" },
+        { "value": "natural", "label": "t:options.image_fit.natural" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_position.inherit" },
+        { "value": "focal", "label": "t:options.image_position.focal" },
+        { "value": "center", "label": "t:options.image_position.center" },
+        { "value": "top", "label": "t:options.image_position.top" },
+        { "value": "bottom", "label": "t:options.image_position.bottom" },
+        { "value": "left", "label": "t:options.image_position.left" },
+        { "value": "right", "label": "t:options.image_position.right" },
+        { "value": "top_left", "label": "t:options.image_position.top_left" },
+        { "value": "top_right", "label": "t:options.image_position.top_right" },
+        { "value": "bottom_left", "label": "t:options.image_position.bottom_left" },
+        { "value": "bottom_right", "label": "t:options.image_position.bottom_right" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_contact.name"
+    }
+  ]
+}
+{% endschema %}

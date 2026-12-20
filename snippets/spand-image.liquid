@@ -31,6 +31,9 @@
   @param {string} [decoding] - 'async' | 'sync' | 'auto'
   @param {string} [url] - Optional link URL wrapping the image
   @param {string} [placeholder] - Optional placeholder SVG name when image is blank
+  @param {string} [fallback_asset] - Optional theme asset filename fallback when image is blank
+  @param {number} [fallback_width] - Intrinsic width of fallback asset
+  @param {number} [fallback_height] - Intrinsic height of fallback asset
 {% enddoc %}
 
 {%- liquid
@@ -140,6 +143,10 @@
 
   assign desktop_pos_css = '50% 50%'
   assign mobile_pos_css = '50% 50%'
+  if resolved_context == 'product'
+    assign desktop_pos_css = '50% 15%'
+    assign mobile_pos_css = '50% 15%'
+  endif
   case resolved_position
     when 'focal'
       if image != blank and image.presentation.focal_point != blank
@@ -211,6 +218,9 @@
   assign desktop_aspect_css = 'auto'
   if image != blank and image.aspect_ratio != blank and image.aspect_ratio > 0
     assign desktop_aspect_css = image.aspect_ratio
+  elsif fallback_asset != blank and fallback_width != blank and fallback_height != blank and fallback_height > 0
+    assign fw_float = fallback_width | times: 1.0
+    assign desktop_aspect_css = fw_float | divided_by: fallback_height
   endif
 
   assign mobile_aspect_css = desktop_aspect_css
@@ -354,6 +364,22 @@
         }}
       {%- endif -%}
     {%- endif -%}
+  {%- elsif fallback_asset != blank -%}
+    {%- liquid
+      assign fb_w = fallback_width | default: 1200
+      assign fb_h = fallback_height | default: 1500
+      assign fb_alt = alt | default: '' | escape
+    -%}
+    <img
+      src="{{ fallback_asset | asset_url }}"
+      alt="{{ fb_alt }}"
+      width="{{ fb_w }}"
+      height="{{ fb_h }}"
+      class="{{ final_img_class }}"
+      loading="{{ resolved_loading }}"
+      decoding="{{ resolved_decoding }}"
+      {% if fetchpriority != blank %}fetchpriority="{{ fetchpriority }}"{% endif %}
+    >
   {%- elsif placeholder != blank -%}
     {{ placeholder | placeholder_svg_tag: 'spand-image__placeholder' }}
   {%- endif -%}

@@ -1,0 +1,121 @@
+{%- liquid
+  assign surface_tone = section.settings.surface_tone | default: 'sand'
+-%}
+
+<div class="spand-marquee spand-surface--{{ surface_tone }} full-width" aria-label="{{ 'sections.spand_marquee.name' | t }}">
+  <div class="spand-marquee__track">
+    {%- for repeat in (1..2) -%}
+      <div class="spand-marquee__group" {% if repeat == 2 %}aria-hidden="true"{% endif %}>
+        {%- for block in section.blocks -%}
+          <span class="spand-marquee__item" {{ block.shopify_attributes }}>
+            <span aria-hidden="true">&loz;</span>
+            <span>{{ block.settings.text | escape }}</span>
+          </span>
+        {%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .spand-marquee {
+    overflow: hidden;
+    border-block: 1px solid var(--spand-color-border);
+    padding-block: 1.125rem;
+  }
+
+  .spand-marquee__track {
+    display: flex;
+    width: max-content;
+    animation: spand-marquee-scroll 34s linear infinite;
+  }
+
+  .spand-marquee:hover .spand-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .spand-marquee__group {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .spand-marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-family: var(--spand-font-heading);
+    font-size: clamp(1rem, 1.8vw, 1.375rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @keyframes spand-marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spand-marquee__track {
+      animation: none;
+      flex-wrap: wrap;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .spand-marquee__group[aria-hidden="true"] {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_marquee.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "sand", "label": "t:labels.sand" },
+        { "value": "surface", "label": "t:labels.surface" }
+      ],
+      "default": "sand"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:sections.spand_marquee.blocks.item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Traceable Natural Fibers"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_marquee.name",
+      "category": "t:sections.spand_editorial_hero.category",
+      "blocks": [
+        { "type": "item", "settings": { "text": "Autumn / Winter '26 Edition" } },
+        { "type": "item", "settings": { "text": "Belgian Flax & Virgin Wool" } },
+        { "type": "item", "settings": { "text": "Small-Batch Atelier Tailoring" } },
+        { "type": "item", "settings": { "text": "Complimentary Express Shipping" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,340 @@
+{% doc %}
+  SPAND Full-Width Dynamic Editorial Mega Menu panel.
+  Clean 1-row architecture: dynamic nav columns + single "Shop by Color" column on the left,
+  paired with ONE visual showcase on the right (alternating Editorial Promos and "In Focus" products).
+
+  @param {link} [link] - Parent link object from `linklists`
+  @param {string} [override_title] - Optional custom label when triggered by a block
+  @param {string} [override_url] - Optional custom URL when triggered by a block
+  @param {linklist} [override_menu] - Optional dynamic linklist when triggered by a block
+  @param {number} [mega_slot] - 1-based Mega Menu index to alternate visual showcase sections
+  @param {section} section - Header section object containing promo blocks
+{% enddoc %}
+
+{%- liquid
+  assign fallback_shop_label = 'sections.header.fallback_shop' | t
+  assign link_title = override_title | default: link.title | default: fallback_shop_label
+  assign link_title_down = link_title | strip | downcase
+  assign link_url = override_url | default: link.url | default: routes.all_products_collection_url
+  assign link_handle = link_title | handle
+  assign active_links = override_menu.links | default: link.links
+  assign slot_num = mega_slot | default: 1
+  assign slot_mod = slot_num | modulo: 2
+
+  assign has_direct_children = false
+  if active_links != blank and active_links.size > 0
+    for child in active_links
+      if child.links.size == 0
+        assign has_direct_children = true
+        break
+      endif
+    endfor
+  endif
+
+  assign exact_promo_count = 0
+  assign promo_spotlight_collection = blank
+  for block in section.blocks
+    if block.type == 'mega_menu_promo'
+      assign target_down = block.settings.menu_item | strip | downcase
+      if target_down == link_title_down
+        assign exact_promo_count = exact_promo_count | plus: 1
+        if promo_spotlight_collection == blank
+          assign p_col = block.settings.collection
+          if p_col == blank and block.settings.link contains '/collections/'
+            assign p_handle = block.settings.link | split: '/collections/' | last | split: '?' | first | split: '#' | first | strip
+            assign p_col = collections[p_handle]
+          endif
+          if p_col != blank and p_col.products_count > 0
+            assign promo_spotlight_collection = p_col
+          endif
+        endif
+      endif
+    endif
+  endfor
+
+  assign spotlight_collection = collections[link_handle]
+  if spotlight_collection == blank or spotlight_collection.products_count == 0
+    assign spotlight_collection = promo_spotlight_collection
+  endif
+  if spotlight_collection == blank or spotlight_collection.products_count == 0
+    if active_links != blank
+      for child in active_links
+        if child.type == 'collection_link' and child.object.products_count > 0
+          assign spotlight_collection = child.object
+          break
+        endif
+        for grand in child.links
+          if grand.type == 'collection_link' and grand.object.products_count > 0
+            assign spotlight_collection = grand.object
+            break
+          endif
+        endfor
+        if spotlight_collection != blank
+          break
+        endif
+      endfor
+    endif
+  endif
+  if spotlight_collection == blank or spotlight_collection.products_count == 0
+    assign spotlight_collection = collections['all']
+  endif
+
+  assign media_mode = 'promos'
+  if slot_mod == 0 and spotlight_collection != blank and spotlight_collection.products_count > 0
+    assign media_mode = 'spotlight'
+  endif
+-%}
+
+<div class="spand-megamenu">
+  <div class="spand-container spand-megamenu__inner">
+    <div class="spand-megamenu__columns">
+      {%- if active_links != blank and active_links.size > 0 -%}
+        {%- if has_direct_children -%}
+          <div class="spand-megamenu__col">
+            <a href="{{ link_url }}" class="spand-megamenu__heading spand-eyebrow">
+              {{ link_title | escape }}
+            </a>
+            <ul class="spand-megamenu__list">
+              {%- for child_link in active_links -%}
+                {%- if child_link.links.size == 0 -%}
+                  <li>
+                    <a
+                      href="{{ child_link.url }}"
+                      class="spand-megamenu__link"
+                      {% if child_link.current %}aria-current="page"{% endif %}
+                    >
+                      {{ child_link.title | escape }}
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- for child_link in active_links -%}
+          {%- if child_link.links.size > 0 -%}
+            <div class="spand-megamenu__col">
+              <a
+                href="{{ child_link.url }}"
+                class="spand-megamenu__heading spand-eyebrow"
+                {% if child_link.current %}aria-current="page"{% endif %}
+              >
+                {{ child_link.title | escape }}
+              </a>
+              <ul class="spand-megamenu__list">
+                {%- for grandchild_link in child_link.links -%}
+                  <li>
+                    <a
+                      href="{{ grandchild_link.url }}"
+                      class="spand-megamenu__link"
+                      {% if grandchild_link.current %}aria-current="page"{% endif %}
+                    >
+                      {{ grandchild_link.title | escape }}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <div class="spand-megamenu__col">
+          <a href="{{ link_url }}" class="spand-megamenu__heading spand-eyebrow">{{ link_title | escape }}</a>
+          <ul class="spand-megamenu__list">
+            <li><a href="{{ routes.all_products_collection_url }}" class="spand-megamenu__link">{{ 'sections.header.all_pieces' | t }}</a></li>
+            <li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending" class="spand-megamenu__link">{{ 'sections.header.new_arrivals' | t }}</a></li>
+            <li><a href="{{ routes.collections_url }}" class="spand-megamenu__link">{{ 'sections.header.fallback_collections' | t }}</a></li>
+          </ul>
+        </div>
+
+        {%- if collections.size > 0 -%}
+          <div class="spand-megamenu__col">
+            <span class="spand-megamenu__heading spand-eyebrow">{{ 'sections.header.by_category' | t }}</span>
+            <ul class="spand-megamenu__list">
+              {%- assign col_shown = 0 -%}
+              {%- for cat_col in collections -%}
+                {%- if cat_col.handle != 'frontpage' and cat_col.products_count > 0 and col_shown < 6 -%}
+                  {%- assign col_shown = col_shown | plus: 1 -%}
+                  <li>
+                    <a href="{{ cat_col.url }}" class="spand-megamenu__link">
+                      <span>{{ cat_col.title | escape }}</span>
+                      <span class="spand-megamenu__count">({{ cat_col.products_count }})</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- assign swatch_rules = settings.custom_color_swatches | default: '' | newline_to_br | split: '<br />' -%}
+      {%- if swatch_rules.size > 0 -%}
+        <div class="spand-megamenu__col spand-megamenu__col--colors">
+          <span class="spand-megamenu__heading spand-eyebrow">Shop by Color</span>
+          <ul class="spand-megamenu__list">
+            {%- assign color_links_shown = 0 -%}
+            {%- for rule in swatch_rules -%}
+              {%- assign clean_rule = rule | strip -%}
+              {%- if clean_rule contains ':' and color_links_shown < 6 -%}
+                {%- assign r_parts = clean_rule | split: ':' -%}
+                {%- assign r_name = r_parts[0] | strip -%}
+                {%- assign r_hex = r_parts[1] | strip -%}
+                {%- assign r_words = r_name | downcase | split: ' ' -%}
+                {%- assign r_query = r_words[0] | url_encode -%}
+                {%- if r_name != '' and r_hex != '' -%}
+                  {%- assign color_links_shown = color_links_shown | plus: 1 -%}
+                  <li>
+                    <a href="{{ routes.all_products_collection_url }}?color={{ r_query }}" class="spand-megamenu__link spand-megamenu__color-link">
+                      <span class="spand-megamenu__color-dot" style="background-color: {{ r_hex }};" aria-hidden="true"></span>
+                      <span>{{ r_name | escape }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="spand-megamenu__visual">
+      {%- if media_mode == 'spotlight' -%}
+        <div class="spand-megamenu__spotlight">
+          <span class="spand-megamenu__heading spand-eyebrow">{{ 'sections.header.featured_pieces' | t }} · {{ spotlight_collection.title | escape }}</span>
+          <div class="spand-megamenu__spotlight-grid">
+            {%- for prod in spotlight_collection.products limit: 2 -%}
+              {%- assign prod_img = prod.featured_media.preview_image | default: prod.featured_image -%}
+              <a href="{{ prod.url }}" class="spand-megamenu__spot-card">
+                <div class="spand-megamenu__spot-media">
+                  {% render 'spand-image',
+                    image: prod_img,
+                    context: 'product',
+                    ratio: '4/5',
+                    mobile_ratio: '4/5',
+                    widths: '200, 360',
+                    sizes: '200px',
+                    max_width: 360,
+                    loading: 'lazy',
+                    alt: prod.title,
+                    fallback_asset: 'spand-look-1.jpg',
+                    fallback_width: 900,
+                    fallback_height: 1200
+                  %}
+                </div>
+                <span class="spand-megamenu__spot-title">{{ prod.title | escape }}</span>
+                <span class="spand-megamenu__spot-price">{{ prod.price | money }}</span>
+              </a>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- else -%}
+        <div class="spand-megamenu__promos">
+          {%- assign promo_count = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign target_down = block.settings.menu_item | strip | downcase
+              assign block_matches = false
+              if block.type == 'mega_menu_promo'
+                if exact_promo_count > 0
+                  if target_down == link_title_down
+                    assign block_matches = true
+                  endif
+                elsif target_down == 'all' or target_down == ''
+                  assign block_matches = true
+                endif
+              endif
+            -%}
+            {%- if block_matches and promo_count < 2 -%}
+              {%- assign promo_count = promo_count | plus: 1 -%}
+              {%- liquid
+                assign promo_col = block.settings.collection
+                if promo_col == blank and block.settings.link contains '/collections/'
+                  assign promo_handle = block.settings.link | split: '/collections/' | last | split: '?' | first | split: '#' | first | strip
+                  assign promo_col = collections[promo_handle]
+                endif
+                assign promo_img = block.settings.image
+                if promo_img == blank and promo_col != blank
+                  assign promo_img = promo_col.image
+                endif
+                assign promo_url = block.settings.link | default: promo_col.url | default: link_url
+                assign promo_heading = block.settings.heading | default: promo_col.title | default: link_title
+                assign promo_fb = 'spand-look-1.jpg'
+                if promo_count == 2
+                  assign promo_fb = 'spand-look-2.jpg'
+                endif
+              -%}
+              <a href="{{ promo_url }}" class="spand-megamenu__promo" {{ block.shopify_attributes }}>
+                {% render 'spand-image',
+                  image: promo_img,
+                  context: 'editorial',
+                  ratio: '4/5',
+                  mobile_ratio: '4/5',
+                  widths: '240, 360, 480',
+                  sizes: '220px',
+                  max_width: 480,
+                  loading: 'lazy',
+                  alt: promo_heading,
+                  fallback_asset: promo_fb,
+                  fallback_width: 900,
+                  fallback_height: 1200
+                %}
+                <div class="spand-megamenu__promo-overlay">
+                  {%- if block.settings.eyebrow != blank -%}
+                    <span class="spand-megamenu__promo-eyebrow">{{ block.settings.eyebrow | escape }}</span>
+                  {%- endif -%}
+                  {%- if promo_heading != blank -%}
+                    <span class="spand-megamenu__promo-title">{{ promo_heading | escape }}</span>
+                  {%- endif -%}
+                </div>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if promo_count == 0 -%}
+            {%- assign auto_promos = 0 -%}
+            {%- for cat_col in collections -%}
+              {%- if cat_col.handle != 'frontpage' and cat_col.image != blank and auto_promos < 2 -%}
+                {%- assign auto_promos = auto_promos | plus: 1 -%}
+                <a href="{{ cat_col.url }}" class="spand-megamenu__promo">
+                  {% render 'spand-image',
+                    image: cat_col.image,
+                    context: 'editorial',
+                    ratio: '4/5',
+                    mobile_ratio: '4/5',
+                    alt: cat_col.title,
+                    fallback_asset: 'spand-look-1.jpg',
+                    fallback_width: 900,
+                    fallback_height: 1200
+                  %}
+                  <div class="spand-megamenu__promo-overlay">
+                    <span class="spand-megamenu__promo-eyebrow">0{{ auto_promos }}</span>
+                    <span class="spand-megamenu__promo-title">{{ cat_col.title | escape }}</span>
+                  </div>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="spand-megamenu__footer">
+    <div class="spand-container spand-megamenu__footer-inner">
+      <div class="spand-megamenu__footer-tags">
+        {%- assign pill_shown = 0 -%}
+        {%- for cat_col in collections -%}
+          {%- if cat_col.handle != 'frontpage' and cat_col.products_count > 0 and pill_shown < 5 -%}
+            {%- assign pill_shown = pill_shown | plus: 1 -%}
+            <a href="{{ cat_col.url }}" class="spand-megamenu__pill">{{ cat_col.title | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <a href="{{ link_url }}" class="spand-btn spand-btn--underline spand-megamenu__view-all">
+        {{ 'sections.header.all_pieces' | t }} &rarr;
+      </a>
+    </div>
+  </div>
+</div>

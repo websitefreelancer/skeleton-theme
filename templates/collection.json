@@ -11,7 +11,27 @@
   "sections": {
     "main": {
       "type": "collection",
-      "settings": {}
+      "settings": {
+        "show_banner": true,
+        "fallback_banner": true,
+        "enable_filtering": true,
+        "enable_sorting": true,
+        "columns_desktop": "4",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "enable_hover_media": true,
+        "enable_card_video": true,
+        "video_mode": "autoplay",
+        "enable_quick_view": true,
+        "enable_quick_add": true,
+        "show_editorial_card": true,
+        "promo_eyebrow": "Atelier Edit",
+        "promo_heading": "Wrapped in Quiet Proportion",
+        "promo_cta": "Explore Edit",
+        "promo_link": "/collections/all"
+      }
     }
   },
   "order": [

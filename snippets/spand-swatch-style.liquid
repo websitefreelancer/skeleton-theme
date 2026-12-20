@@ -1,0 +1,85 @@
+{% doc %}
+  Outputs a CSS background declaration value for single Color or dual-tone Colorway values.
+  Checks Theme Settings custom color code map (`settings.custom_color_swatches`) first.
+  @param {string} value - Option value string (e.g. "Olive Sage" or "Warm Oatmeal / Olive Sage")
+{% enddoc %}
+{%- liquid
+  assign raw_val = value | default: '' | strip
+  assign parts = raw_val | split: '/'
+  assign hex_list = ''
+  assign custom_rules = settings.custom_color_swatches | default: '' | newline_to_br | split: '<br />'
+
+  for part in parts limit: 2
+    assign part_down = part | strip | downcase
+    assign token = part | strip | handle | replace: '-', ''
+    assign resolved_hex = ''
+
+    for rule in custom_rules
+      assign clean_rule = rule | strip
+      if clean_rule contains ':'
+        assign rule_parts = clean_rule | split: ':'
+        assign r_name = rule_parts[0] | strip | downcase
+        assign r_hex = rule_parts[1] | strip
+        assign r_token = r_name | handle | replace: '-', ''
+        if r_name == part_down or r_token == token
+          assign resolved_hex = r_hex
+          break
+        endif
+      endif
+    endfor
+
+    if resolved_hex == ''
+      case token
+        when 'oatmeal', 'oatmealsand', 'warmoatmeal', 'sand', 'stone', 'ecru', 'cream', 'linen', 'limestone', 'wheat'
+          assign resolved_hex = '#E8E0D4'
+        when 'taupe', 'warmtaupe', 'mushroom', 'mocha', 'latte', 'greige'
+          assign resolved_hex = '#A99B8B'
+        when 'camel', 'chestnut', 'cognac', 'tan', 'saddle', 'caramel'
+          assign resolved_hex = '#B6916D'
+        when 'olive', 'olivesage', 'sage', 'moss', 'forest', 'khaki', 'celadon'
+          assign resolved_hex = '#777B68'
+        when 'ivory', 'alabaster', 'offwhite', 'bone', 'chalk', 'milk', 'white'
+          assign resolved_hex = '#F8F6F1'
+        when 'charcoal', 'midnightcharcoal', 'espresso', 'noir', 'black', 'onyx', 'ink', 'obsidian'
+          assign resolved_hex = '#222222'
+        when 'slate', 'pewter', 'ash', 'smoke', 'graphite'
+          assign resolved_hex = '#5E6264'
+        when 'brass', 'brushedbrass', 'gold', 'ochre'
+          assign resolved_hex = '#B89B5E'
+        when 'burgundy', 'oxblood', 'wine', 'fig'
+          assign resolved_hex = '#593335'
+        when 'navy', 'midnight', 'indigo'
+          assign resolved_hex = '#27303D'
+        else
+          if token contains 'oatmeal' or token contains 'sand' or token contains 'ecru' or token contains 'linen'
+            assign resolved_hex = '#E8E0D4'
+          elsif token contains 'olive' or token contains 'sage'
+            assign resolved_hex = '#777B68'
+          elsif token contains 'taupe' or token contains 'camel'
+            assign resolved_hex = '#A99B8B'
+          elsif token contains 'charcoal' or token contains 'espresso' or token contains 'noir' or token contains 'black'
+            assign resolved_hex = '#222222'
+          elsif token contains 'ivory' or token contains 'alabaster'
+            assign resolved_hex = '#F8F6F1'
+          elsif token contains 'brass' or token contains 'gold'
+            assign resolved_hex = '#B89B5E'
+          else
+            assign resolved_hex = '#CFC7BC'
+          endif
+      endcase
+    endif
+
+    if hex_list == ''
+      assign hex_list = resolved_hex
+    else
+      assign hex_list = hex_list | append: '|' | append: resolved_hex
+    endif
+  endfor
+
+  assign resolved_parts = hex_list | split: '|'
+  if resolved_parts.size > 1
+    echo 'linear-gradient(135deg, ' | append: resolved_parts[0] | append: ' 50%, ' | append: resolved_parts[1] | append: ' 50%)'
+  else
+    echo resolved_parts[0]
+  endif
+-%}

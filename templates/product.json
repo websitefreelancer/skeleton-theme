@@ -11,10 +11,200 @@
   "sections": {
     "main": {
       "type": "product",
-      "settings": {}
+      "blocks": {
+        "vendor": {
+          "type": "vendor",
+          "settings": {
+            "fallback_label": "Atelier Edition"
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "related_colors": {
+          "type": "related_colors",
+          "settings": {
+            "heading": "Colorway",
+            "swatch_style": "color",
+            "show_collection_fallback": true
+          }
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "quantity": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "fit_scale": {
+          "type": "fit_scale",
+          "settings": {
+            "heading": "Fit",
+            "fit_position": 3,
+            "label_small": "Runs small",
+            "label_true": "True to size",
+            "label_large": "Relaxed"
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "fallback_description": "<p>Tailored in an unhurried editorial silhouette from breathable European natural fibers, finished with horn buttons and clean French seams for lasting structure.</p>"
+          }
+        },
+        "tab_color_materials": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Color, Materials & Provenance",
+            "content": "<p><strong>Fabric:</strong> 100% traceable Belgian flax and double-faced virgin wool.<br><strong>Dye Process:</strong> Low-impact botanical mineral wash.<br><strong>Origin:</strong> Woven in Biella, Italy; tailored in Porto.</p>",
+            "include_color_options": true,
+            "open_by_default": true
+          }
+        },
+        "tab_fit_care": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Fit, Sizing & Care",
+            "content": "<p>Relaxed architectural cut designed to layer effortlessly over fine knitwear. Model is 178 cm / 5'10\" and wears size M.<br>Dry clean gently or steam between wears.</p>",
+            "include_color_options": false,
+            "open_by_default": false
+          }
+        },
+        "tab_shipping": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & Returns",
+            "content": "<p>Complimentary express courier shipping on orders over $250. Unworn garments with tags attached may be returned or exchanged within 30 days.</p>",
+            "include_color_options": false,
+            "open_by_default": false
+          }
+        },
+        "complementary_pairs": {
+          "type": "complementary_pairs",
+          "settings": {
+            "heading": "Pair With"
+          }
+        },
+        "trust_notes": {
+          "type": "trust_notes",
+          "settings": {
+            "item_1": "Complimentary express shipping on orders over $250",
+            "item_2": "30-day complimentary returns & exchanges",
+            "item_3": "Traceable European natural fibers"
+          }
+        }
+      },
+      "block_order": [
+        "vendor",
+        "title",
+        "price",
+        "related_colors",
+        "variant_picker",
+        "quantity",
+        "buy_buttons",
+        "fit_scale",
+        "description",
+        "tab_color_materials",
+        "tab_fit_care",
+        "tab_shipping",
+        "complementary_pairs",
+        "trust_notes"
+      ],
+      "settings": {
+        "show_breadcrumbs": true,
+        "show_size_guide": true,
+        "enable_sticky_atc": true,
+        "gallery_layout": "grid",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "thumbnail_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
+    "reviews": {
+      "type": "spand-testimonials",
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "show_image": false,
+            "title": "Architectural drape",
+            "quote": "True to size with a clean shoulder line. Layers cleanly over fine knitwear.",
+            "author": "Camille R.",
+            "meta": "Verified Client · Paris"
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "show_image": false,
+            "title": "Natural hand-feel",
+            "quote": "Substantial weave that holds structure while feeling breathable all day.",
+            "author": "Hannah K.",
+            "meta": "Verified Client · New York"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "show_image": false,
+            "title": "Elevated tailoring",
+            "quote": "Subtle horn buttons and impeccable interior seam finishing.",
+            "author": "Elena S.",
+            "meta": "Verified Client · Milan"
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "show_image": false,
+            "title": "Everyday staple",
+            "quote": "Effortless from studio meetings to evening travel.",
+            "author": "Naomi T.",
+            "meta": "Verified Client · Tokyo"
+          }
+        }
+      },
+      "block_order": ["r1", "r2", "r3", "r4"],
+      "settings": {
+        "eyebrow": "Client Reviews",
+        "heading": "Fit & Quality Impressions",
+        "surface_tone": "background",
+        "desktop_image_ratio": "4/5"
+      }
+    },
+    "recommendations": {
+      "type": "spand-product-recommendations",
+      "settings": {
+        "eyebrow": "Complete the Look",
+        "heading": "You May Also Pair With",
+        "products_to_show": 4,
+        "columns_desktop": "4",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "enable_hover_media": true,
+        "enable_quick_view": true
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "reviews",
+    "recommendations"
   ]
 }

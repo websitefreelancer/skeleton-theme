@@ -1,5 +1,6 @@
 {% doc %}
-  SPAND Product Card with consistent ratio, hover media, and Quick View support.
+  SPAND Product Card with ratio lock, video playback, clickable color swatches,
+  hover secondary media, Quick View dialog, and Quick Add support.
 
   @param {product} product - Shopify product object
   @param {string} [section_id] - Parent section ID for unique dialog IDs
@@ -12,7 +13,10 @@
   @param {string} [fit] - 'inherit' | 'cover' | 'contain' | 'natural'
   @param {string} [position] - Image position / focal point override
   @param {boolean} [enable_hover_media] - Show second product media on hover
+  @param {boolean} [enable_card_video] - Play product video in card when available
+  @param {string} [video_mode] - 'hover' | 'autoplay'
   @param {boolean} [enable_quick_view] - Enable Quick View modal trigger
+  @param {boolean} [enable_quick_add] - Show Add to Cart button on card
   @param {string} [sizes] - Responsive sizes attribute
   @param {string} [loading] - 'lazy' | 'eager'
 {% enddoc %}
@@ -20,14 +24,20 @@
 {%- if product != blank -%}
   {%- liquid
     assign primary_image = product.featured_media.preview_image | default: product.featured_image
+    assign product_video = product.media | where: 'media_type', 'video' | first
     assign secondary_media = blank
-    if enable_hover_media and product.media.size > 1
-      assign secondary_media = product.media[1]
+    if enable_hover_media
+      if product_video != blank
+        assign secondary_media = product_video
+      elsif product.media.size > 1
+        assign secondary_media = product.media[1]
+      endif
     endif
 
     assign card_sizes = sizes | default: '(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw'
     assign card_widths = '240, 360, 540, 720, 900'
     assign dialog_id = 'SpandQuickView-' | append: section_id | default: 'global' | append: '-' | append: product.id
+    assign first_variant = product.selected_or_first_available_variant
 
     assign resolved_desktop_ratio = ratio | default: 'inherit'
     if resolved_desktop_ratio == 'inherit' or resolved_desktop_ratio == blank
@@ -99,94 +109,299 @@
     assign resolved_custom_h = custom_height | default: settings.default_custom_ratio_height | default: 5
     assign resolved_mobile_custom_w = mobile_custom_width | default: resolved_custom_w
     assign resolved_mobile_custom_h = mobile_custom_height | default: resolved_custom_h
+
+    assign show_autoplay_video = false
+    if enable_card_video and video_mode == 'autoplay' and product_video != blank
+      assign show_autoplay_video = true
+    endif
   -%}
 
   <article class="spand-product-card" data-spand-product-card>
     <div class="spand-product-card__media">
-      {% render 'spand-image',
-        image: primary_image,
-        context: 'product',
-        ratio: ratio,
-        mobile_ratio: mobile_ratio,
-        custom_width: custom_width,
-        custom_height: custom_height,
-        mobile_custom_width: mobile_custom_width,
-        mobile_custom_height: mobile_custom_height,
-        fit: fit,
-        position: position,
-        widths: card_widths,
-        sizes: card_sizes,
-        max_width: 900,
-        loading: loading,
-        url: product.url,
-        alt: product.title,
-        placeholder: 'product-1'
-      %}
+      {%- if show_autoplay_video -%}
+        <a
+          href="{{ product.url }}"
+          class="spand-image spand-ratio-mobile--{{ mobile_slug }} spand-ratio-desktop--{{ desktop_slug }} spand-fit--{{ resolved_fit }}"
+          style="
+            --spand-image-aspect-desktop: {{ product_video.aspect_ratio | default: 0.8 }};
+            --spand-image-aspect-mobile: {{ product_video.aspect_ratio | default: 0.8 }};
+            --spand-custom-ratio-desktop: {{ resolved_custom_w }} / {{ resolved_custom_h }};
+            --spand-custom-ratio-mobile: {{ resolved_mobile_custom_w }} / {{ resolved_mobile_custom_h }};
+          "
+          aria-label="{{ product.title | escape }}"
+        >
+          {{
+            product_video
+            | video_tag:
+              class: 'spand-product-card__video spand-product-card__video--autoplay',
+              muted: true,
+              loop: true,
+              playsinline: true,
+              autoplay: true,
+              preload: 'metadata',
+              image_size: '720x'
+          }}
+        </a>
+      {%- else -%}
+        {% render 'spand-image',
+          image: primary_image,
+          context: 'product',
+          ratio: ratio,
+          mobile_ratio: mobile_ratio,
+          custom_width: custom_width,
+          custom_height: custom_height,
+          mobile_custom_width: mobile_custom_width,
+          mobile_custom_height: mobile_custom_height,
+          fit: fit,
+          position: position,
+          widths: card_widths,
+          sizes: card_sizes,
+          max_width: 900,
+          loading: loading,
+          url: product.url,
+          alt: product.title,
+          img_class: 'spand-product-card__primary-img',
+          placeholder: 'product-1'
+        %}
 
-      {%- if secondary_media != blank -%}
-        <div class="spand-product-card__secondary" aria-hidden="true">
-          {%- if secondary_media.media_type == 'video' -%}
-            <div
-              class="spand-image spand-ratio-mobile--{{ mobile_slug }} spand-ratio-desktop--{{ desktop_slug }} spand-fit--{{ resolved_fit }}"
-              style="
-                --spand-image-aspect-desktop: {{ secondary_media.aspect_ratio | default: 1 }};
-                --spand-image-aspect-mobile: {{ secondary_media.aspect_ratio | default: 1 }};
-                --spand-custom-ratio-desktop: {{ resolved_custom_w }} / {{ resolved_custom_h }};
-                --spand-custom-ratio-mobile: {{ resolved_mobile_custom_w }} / {{ resolved_mobile_custom_h }};
-              "
-            >
-              {{
-                secondary_media
-                | video_tag:
-                  class: 'spand-product-card__video',
-                  muted: true,
-                  loop: true,
-                  playsinline: true,
-                  preload: 'none',
-                  image_size: '720x'
-              }}
-            </div>
-          {%- elsif secondary_media.preview_image != blank -%}
-            {% render 'spand-image',
-              image: secondary_media.preview_image,
-              context: 'product',
-              ratio: ratio,
-              mobile_ratio: mobile_ratio,
-              custom_width: custom_width,
-              custom_height: custom_height,
-              mobile_custom_width: mobile_custom_width,
-              mobile_custom_height: mobile_custom_height,
-              fit: fit,
-              position: position,
-              widths: card_widths,
-              sizes: card_sizes,
-              max_width: 900,
-              loading: 'lazy',
-              alt: ''
-            %}
-          {%- endif -%}
-        </div>
+        {%- if secondary_media != blank -%}
+          <div class="spand-product-card__secondary" aria-hidden="true">
+            {%- if secondary_media.media_type == 'video' -%}
+              <div
+                class="spand-image spand-ratio-mobile--{{ mobile_slug }} spand-ratio-desktop--{{ desktop_slug }} spand-fit--{{ resolved_fit }}"
+                style="
+                  --spand-image-aspect-desktop: {{ secondary_media.aspect_ratio | default: 1 }};
+                  --spand-image-aspect-mobile: {{ secondary_media.aspect_ratio | default: 1 }};
+                  --spand-custom-ratio-desktop: {{ resolved_custom_w }} / {{ resolved_custom_h }};
+                  --spand-custom-ratio-mobile: {{ resolved_mobile_custom_w }} / {{ resolved_mobile_custom_h }};
+                "
+              >
+                {{
+                  secondary_media
+                  | video_tag:
+                    class: 'spand-product-card__video',
+                    muted: true,
+                    loop: true,
+                    playsinline: true,
+                    preload: 'none',
+                    image_size: '720x'
+                }}
+              </div>
+            {%- elsif secondary_media.preview_image != blank -%}
+              {% render 'spand-image',
+                image: secondary_media.preview_image,
+                context: 'product',
+                ratio: ratio,
+                mobile_ratio: mobile_ratio,
+                custom_width: custom_width,
+                custom_height: custom_height,
+                mobile_custom_width: mobile_custom_width,
+                mobile_custom_height: mobile_custom_height,
+                fit: fit,
+                position: position,
+                widths: card_widths,
+                sizes: card_sizes,
+                max_width: 900,
+                loading: 'lazy',
+                img_class: 'spand-product-card__secondary-img',
+                alt: ''
+              %}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
       {%- endif -%}
 
+      <div class="spand-product-card__badges">
+        <div class="spand-product-card__badge-group">
+          {%- unless product.available -%}
+            <span class="spand-badge spand-badge--dark">{{ 'products.product.sold_out' | t }}</span>
+          {%- elsif product.compare_at_price > product.price -%}
+            <span class="spand-badge spand-badge--accent">{{ 'products.product.sale' | t }}</span>
+          {%- elsif product.tags contains 'new' or product.tags contains 'New' -%}
+            <span class="spand-badge">{{ 'products.product.new_badge' | t }}</span>
+          {%- endunless -%}
+        </div>
+        {%- if product_video != blank -%}
+          <div class="spand-product-card__badge-group">
+            <span class="spand-badge spand-badge--video" aria-label="{{ 'products.product.has_video' | t }}">&#9654;</span>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- assign card_size_option = product.options_by_name['Size'] | default: product.options_by_name['size'] -%}
+      {%- assign has_multi_sizes = false -%}
+      {%- if card_size_option != blank and card_size_option.values.size > 1 -%}
+        {%- assign has_multi_sizes = true -%}
+      {%- endif -%}
       {%- if enable_quick_view -%}
-        <button
-          type="button"
-          class="spand-btn spand-btn--light-solid spand-product-card__quick-view-btn"
-          data-spand-quick-view-trigger="{{ dialog_id }}"
-        >
-          {{ 'products.product.quick_view' | t }}
-        </button>
+        <div class="spand-product-card__hover-dock">
+          <button
+            type="button"
+            class="spand-btn spand-btn--light-solid spand-product-card__quick-view-btn"
+            data-spand-quick-view-trigger="{{ dialog_id }}"
+          >
+            {{ 'products.product.quick_view' | t }}
+          </button>
+        </div>
       {%- endif -%}
     </div>
 
     <div class="spand-product-card__info">
-      <a class="spand-product-card__title" href="{{ product.url }}">
-        {{ product.title | escape }}
-      </a>
-      <span class="spand-product-card__price">
-        {{ product.price | money }}
-      </span>
+      {%- if product.vendor != blank -%}
+        <span class="spand-product-card__vendor">{{ product.vendor | escape }}</span>
+      {%- endif -%}
+
+      <div class="spand-product-card__title-row">
+        <a class="spand-product-card__title" href="{{ product.url }}" data-spand-card-link>
+          {{ product.title | escape }}
+        </a>
+        <div class="spand-product-card__prices">
+          <span class="spand-product-card__price">{{ product.price | money }}</span>
+          {%- if product.compare_at_price > product.price -%}
+            <s class="spand-product-card__compare">{{ product.compare_at_price | money }}</s>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- assign color_opt_pos = blank -%}
+      {%- for option in product.options_with_values -%}
+        {%- assign opt_name_down = option.name | downcase -%}
+        {%- if opt_name_down == 'color' or opt_name_down == 'colour' or opt_name_down == 'colorway' or opt_name_down == 'shade' -%}
+          {%- assign color_opt_pos = option.position | minus: 1 -%}
+          <div class="spand-product-card__swatch-row">
+            <div class="spand-product-card__swatches" role="group" aria-label="{{ option.name | escape }}">
+              {%- for value in option.values limit: 6 -%}
+                {%- liquid
+                  assign value_down = value | downcase
+                  assign value_parts = value_down | split: '/'
+                  assign first_token = value_parts[0] | strip
+                  assign matched_variant = blank
+                  for v in product.variants
+                    if v.options[color_opt_pos] == value
+                      assign matched_variant = v
+                      break
+                    endif
+                  endfor
+
+                  assign swatch_img = blank
+                  assign swatch_img_2 = blank
+                  for m in product.media
+                    if m.media_type == 'image'
+                      assign m_alt_down = m.alt | downcase
+                      assign swatch_alt_match = false
+                      if m_alt_down contains value_down
+                        assign swatch_alt_match = true
+                      elsif first_token != '' and m_alt_down contains first_token
+                        assign swatch_alt_match = true
+                      endif
+                      if swatch_alt_match
+                        if swatch_img == blank
+                          assign swatch_img = m.preview_image
+                        elsif swatch_img_2 == blank
+                          assign swatch_img_2 = m.preview_image
+                        endif
+                      endif
+                    endif
+                  endfor
+
+                  if swatch_img == blank and matched_variant != blank and matched_variant.featured_image != blank
+                    assign swatch_img = matched_variant.featured_image
+                  endif
+
+                  assign swatch_url = product.url
+                  assign swatch_vid = first_variant.id
+                  if matched_variant != blank
+                    assign swatch_url = matched_variant.url
+                    assign swatch_vid = matched_variant.id
+                  endif
+                -%}
+                {%- capture swatch_bg -%}{% render 'spand-swatch-style', value: value %}{%- endcapture -%}
+                {%- assign swatch_bg = swatch_bg | strip -%}
+                <button
+                  type="button"
+                  class="spand-product-card__swatch{% if value contains '/' %} spand-product-card__swatch--duo{% endif %}{% if forloop.first %} is-active{% endif %}"
+                  style="background: {{ swatch_bg }};"
+                  title="{{ option.name | escape }}: {{ value | escape }}"
+                  aria-label="{{ option.name | escape }}: {{ value | escape }}"
+                  data-spand-card-swatch
+                  data-swatch-value="{{ value | escape }}"
+                  data-swatch-url="{{ swatch_url }}"
+                  data-swatch-variant-id="{{ swatch_vid }}"
+                  {% if swatch_img != blank %}
+                    data-swatch-src="{{ swatch_img | image_url: width: 900 }}"
+                  {% endif %}
+                  {% if swatch_img_2 != blank %}
+                    data-swatch-secondary-src="{{ swatch_img_2 | image_url: width: 900 }}"
+                  {% endif %}
+                ></button>
+              {%- endfor -%}
+            </div>
+            <span class="spand-product-card__swatch-label" data-spand-card-color-label>
+              {%- if opt_name_down == 'colorway' -%}Colorway: {% endif %}{{ option.values.first | escape }}
+            </span>
+          </div>
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if enable_quick_add -%}
+        {%- form 'product', product, id: blank, class: 'spand-product-card__quick-add-form' -%}
+          <input type="hidden" name="id" value="{{ first_variant.id }}" data-spand-card-variant-input>
+          {%- if has_multi_sizes and first_variant.available -%}
+            <button
+              type="button"
+              class="spand-btn spand-btn--outline spand-product-card__quick-add-btn"
+              data-spand-ask-size-trigger
+            >
+              {{ 'products.product.add_to_cart' | t }}
+            </button>
+            <div class="spand-product-card__size-ask" data-spand-size-ask hidden>
+              <div class="spand-product-card__size-ask-head">
+                <span>Select Size</span>
+                <button type="button" class="spand-product-card__size-ask-close" data-spand-size-ask-close aria-label="{{ 'products.product.close' | t }}">&times;</button>
+              </div>
+              <div class="spand-product-card__size-ask-grid" role="group" aria-label="Select size">
+                {%- for size_val in card_size_option.values limit: 6 -%}
+                  <button
+                    type="button"
+                    class="spand-product-card__size-ask-btn"
+                    data-spand-pick-size="{{ size_val | escape }}"
+                  >
+                    {{ size_val | escape }}
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- else -%}
+            <button
+              type="submit"
+              class="spand-btn spand-btn--outline spand-product-card__quick-add-btn"
+              {% unless first_variant.available %}disabled{% endunless %}
+            >
+              {%- if first_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </button>
+          {%- endif -%}
+        {%- endform -%}
+      {%- endif -%}
     </div>
+
+    {%- if product.variants.size > 0 -%}
+      <script type="application/json" data-spand-card-variants data-color-option-pos="{{ color_opt_pos }}" data-size-option-pos="{%- if card_size_option != blank -%}{{ card_size_option.position | minus: 1 }}{%- endif -%}">
+        [
+          {%- for v in product.variants -%}
+            {
+              "id": {{ v.id }},
+              "available": {{ v.available }},
+              "options": {{ v.options | json }}
+            }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      </script>
+    {%- endif -%}
 
     {%- if enable_quick_view -%}
       <dialog
@@ -234,7 +449,6 @@
               </p>
             {%- endif -%}
 
-            {%- assign first_variant = product.selected_or_first_available_variant -%}
             {%- form 'product', product, id: blank -%}
               <input type="hidden" name="id" value="{{ first_variant.id }}">
               <button

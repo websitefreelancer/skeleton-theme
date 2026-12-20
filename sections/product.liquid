@@ -1,11 +1,16 @@
 {% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
+  SPAND Product Detail Page (PDP)
+  Supports thumbnails or 2-column editorial grid, color-filtered media gallery,
+  clickable color sibling products, size guide modal, fit scale, accordions,
+  complementary "Pair With" items, and sticky Add-to-Cart bar.
 {% endcomment %}
 
 {%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_form_id = 'SpandProductForm-' | append: section.id
+  assign size_guide_id = 'SpandSizeGuide-' | append: section.id
+  assign zoom_modal_id = 'SpandZoomModal-' | append: section.id
+  assign gallery_layout = section.settings.gallery_layout | default: 'grid'
   assign desktop_ratio = section.settings.desktop_image_ratio | default: 'inherit'
   assign mobile_ratio = section.settings.mobile_image_ratio | default: 'inherit'
   assign resolved_fit = section.settings.image_fit | default: 'inherit'
@@ -73,177 +78,771 @@
     when 'custom'
       assign main_mobile_slug = 'custom'
   endcase
+
+  assign color_option = product.options_by_name['Color'] | default: product.options_by_name['Colour'] | default: product.options_by_name['Colorway'] | default: product.options_by_name['Shade']
+  assign color_opt_index = blank
+  assign active_color_handle = blank
+  if color_option != blank
+    assign color_opt_index = color_option.position | minus: 1
+    assign active_color_handle = color_option.selected_value | handle
+  endif
 -%}
 
-<div class="spand-product spand-section">
-  <div class="product-images spand-product__gallery" data-spand-product-gallery>
-    <div class="spand-product__main-media">
-      {%- for media in product.media -%}
-        {%- assign is_first = forloop.first -%}
-        <div
-          class="spand-product__media-slide"
-          data-spand-media-id="{{ media.id }}"
-          {% unless is_first %}
-            hidden
-          {% endunless %}
-        >
-          {%- case media.media_type -%}
-            {%- when 'image' -%}
-              {%- liquid
-                if is_first
-                  assign media_loading = 'eager'
-                  assign media_priority = 'high'
-                else
-                  assign media_loading = 'lazy'
-                  assign media_priority = blank
+<section
+  id="SpandProduct-{{ section.id }}"
+  class="spand-product-section spand-section"
+  data-spand-product-section
+  data-gallery-layout="{{ gallery_layout }}"
+  data-color-option-index="{{ color_opt_index }}"
+  data-active-color="{{ active_color_handle }}"
+  data-money-format="{{ shop.money_format | escape }}"
+>
+  {%- if section.settings.show_breadcrumbs -%}
+    <nav class="spand-breadcrumbs" aria-label="{{ 'products.product.breadcrumbs' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'products.product.home' | t }}</a>
+      <span aria-hidden="true">/</span>
+      {%- if collection != blank -%}
+        <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+        <span aria-hidden="true">/</span>
+      {%- elsif product.collections.first != blank -%}
+        <a href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a>
+        <span aria-hidden="true">/</span>
+      {%- endif -%}
+      <span aria-current="page">{{ product.title | escape }}</span>
+    </nav>
+  {%- endif -%}
+
+  <div class="spand-product">
+    <div class="product-images spand-product__gallery spand-product__gallery--{{ gallery_layout }}" data-spand-product-gallery>
+      <div class="spand-product__main-media spand-product__main-media--{{ gallery_layout }}">
+        {%- assign current_group_color = blank -%}
+        {%- for media in product.media -%}
+          {%- liquid
+            assign is_first = forloop.first
+            assign media_color = blank
+
+            if color_option != blank
+              assign alt_down = media.alt | downcase
+              for c_val in color_option.values
+                assign c_down = c_val | downcase
+                assign c_parts = c_down | split: '/'
+                assign c_first = c_parts[0] | strip
+                assign alt_matches = false
+                if alt_down contains c_down
+                  assign alt_matches = true
+                elsif c_first != '' and alt_down contains c_first
+                  assign alt_matches = true
                 endif
-              -%}
+                if alt_matches
+                  assign media_color = c_val | handle
+                  break
+                endif
+              endfor
+
+              if media_color == blank
+                for v in product.variants
+                  if v.featured_media != blank and v.featured_media.id == media.id
+                    assign current_group_color = v.options[color_opt_index] | handle
+                    break
+                  endif
+                endfor
+                assign media_color = current_group_color
+              else
+                assign current_group_color = media_color
+              endif
+            endif
+
+            assign slide_hidden = false
+            if gallery_layout == 'thumbnails'
+              unless is_first
+                assign slide_hidden = true
+              endunless
+            endif
+          -%}
+          <div
+            class="spand-product__media-slide"
+            data-spand-media-id="{{ media.id }}"
+            data-spand-media-color="{{ media_color }}"
+            {% if slide_hidden %}
+              hidden
+            {% endif %}
+          >
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {%- liquid
+                  if is_first
+                    assign media_loading = 'eager'
+                    assign media_priority = 'high'
+                  else
+                    assign media_loading = 'lazy'
+                    assign media_priority = blank
+                  endif
+                  assign zoom_src = media.preview_image | image_url: width: 1800
+                -%}
+                {% render 'spand-image',
+                  image: media.preview_image,
+                  context: 'product',
+                  ratio: section.settings.desktop_image_ratio,
+                  mobile_ratio: section.settings.mobile_image_ratio,
+                  custom_width: section.settings.custom_ratio_width,
+                  custom_height: section.settings.custom_ratio_height,
+                  mobile_custom_width: section.settings.mobile_custom_ratio_width,
+                  mobile_custom_height: section.settings.mobile_custom_ratio_height,
+                  fit: section.settings.image_fit,
+                  position: section.settings.image_position,
+                  widths: '375, 550, 750, 1100, 1500',
+                  sizes: '(min-width: 64rem) 50vw, 100vw',
+                  max_width: 1500,
+                  loading: media_loading,
+                  fetchpriority: media_priority,
+                  class: 'product-image'
+                %}
+                <button
+                  type="button"
+                  class="spand-product__zoom-btn"
+                  data-spand-zoom-trigger="{{ zoom_modal_id }}"
+                  data-zoom-src="{{ zoom_src }}"
+                  data-zoom-alt="{{ media.alt | default: product.title | escape }}"
+                  aria-label="Enlarge {{ media.alt | default: product.title | escape }}"
+                >
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="9" cy="9" r="6"/>
+                    <path d="M13.5 13.5L17.5 17.5M9 6.5v5M6.5 9h5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              {%- when 'video' -%}
+                <div
+                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }}"
+                  style="
+                    --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1 }};
+                    --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1 }};
+                    --spand-custom-ratio-desktop: {{ section.settings.custom_ratio_width | default: 4 }} / {{ section.settings.custom_ratio_height | default: 5 }};
+                    --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
+                  "
+                >
+                  {{ media | video_tag: controls: true, autoplay: true, loop: true, muted: true, playsinline: true, image_size: '1100x' }}
+                </div>
+              {%- when 'external_video' -%}
+                <div
+                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }}"
+                  style="
+                    --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1.77 }};
+                    --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1.77 }};
+                    --spand-custom-ratio-desktop: {{ section.settings.custom_ratio_width | default: 4 }} / {{ section.settings.custom_ratio_height | default: 5 }};
+                    --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
+                  "
+                >
+                  {{ media | external_video_tag }}
+                </div>
+              {%- when 'model' -%}
+                <div
+                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--contain"
+                  style="
+                    --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1 }};
+                    --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1 }};
+                    --spand-custom-ratio-desktop: {{ section.settings.custom_ratio_width | default: 4 }} / {{ section.settings.custom_ratio_height | default: 5 }};
+                    --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
+                  "
+                >
+                  {{ media | model_viewer_tag }}
+                </div>
+            {%- endcase -%}
+          </div>
+        {%- else -%}
+          {% render 'spand-image',
+            context: 'product',
+            ratio: section.settings.desktop_image_ratio,
+            mobile_ratio: section.settings.mobile_image_ratio,
+            custom_width: section.settings.custom_ratio_width,
+            custom_height: section.settings.custom_ratio_height,
+            fit: section.settings.image_fit,
+            alt: product.title,
+            fallback_asset: 'spand-look-1.jpg',
+            fallback_width: 900,
+            fallback_height: 1200,
+            loading: 'eager',
+            fetchpriority: 'high',
+            placeholder: 'product-1',
+            class: 'product-image'
+          %}
+        {%- endfor -%}
+      </div>
+
+      {%- if product.media.size > 1 and gallery_layout == 'thumbnails' -%}
+        <div class="spand-product__thumbnails">
+          {%- assign current_thumb_color = blank -%}
+          {%- for media in product.media -%}
+            {%- liquid
+              assign thumb_color = blank
+              if color_option != blank
+                assign alt_down = media.alt | downcase
+                for c_val in color_option.values
+                  assign c_down = c_val | downcase
+                  assign c_parts = c_down | split: '/'
+                  assign c_first = c_parts[0] | strip
+                  assign thumb_matches = false
+                  if alt_down contains c_down
+                    assign thumb_matches = true
+                  elsif c_first != '' and alt_down contains c_first
+                    assign thumb_matches = true
+                  endif
+                  if thumb_matches
+                    assign thumb_color = c_val | handle
+                    break
+                  endif
+                endfor
+                if thumb_color == blank
+                  for v in product.variants
+                    if v.featured_media != blank and v.featured_media.id == media.id
+                      assign current_thumb_color = v.options[color_opt_index] | handle
+                      break
+                    endif
+                  endfor
+                  assign thumb_color = current_thumb_color
+                else
+                  assign current_thumb_color = thumb_color
+                endif
+              endif
+            -%}
+            <button
+              type="button"
+              class="spand-product__thumb-btn"
+              data-spand-thumb-target="{{ media.id }}"
+              data-spand-media-color="{{ thumb_color }}"
+              aria-label="{{ 'products.product.gallery_thumbnail' | t: index: forloop.index }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+            >
               {% render 'spand-image',
                 image: media.preview_image,
                 context: 'product',
-                ratio: section.settings.desktop_image_ratio,
-                mobile_ratio: section.settings.mobile_image_ratio,
-                custom_width: section.settings.custom_ratio_width,
-                custom_height: section.settings.custom_ratio_height,
-                mobile_custom_width: section.settings.mobile_custom_ratio_width,
-                mobile_custom_height: section.settings.mobile_custom_ratio_height,
+                ratio: section.settings.thumbnail_image_ratio,
+                mobile_ratio: section.settings.thumbnail_image_ratio,
+                custom_width: section.settings.thumbnail_custom_width,
+                custom_height: section.settings.thumbnail_custom_height,
                 fit: section.settings.image_fit,
                 position: section.settings.image_position,
-                widths: '375, 550, 750, 1100, 1500',
-                sizes: '(min-width: 64rem) 50vw, 100vw',
-                max_width: 1500,
-                loading: media_loading,
-                fetchpriority: media_priority,
-                class: 'product-image'
+                widths: '120, 180, 240',
+                sizes: '96px',
+                max_width: 240,
+                loading: 'lazy',
+                alt: media.alt
               %}
-            {%- when 'video' -%}
-              <div
-                class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }}"
-                style="
-                  --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1 }};
-                  --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1 }};
-                  --spand-custom-ratio-desktop: {{ section.settings.custom_ratio_width | default: 4 }} / {{ section.settings.custom_ratio_height | default: 5 }};
-                  --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
-                "
-              >
-                {{ media | video_tag: controls: true, image_size: '1100x' }}
-              </div>
-            {%- when 'external_video' -%}
-              <div
-                class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }}"
-                style="
-                  --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1.77 }};
-                  --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1.77 }};
-                  --spand-custom-ratio-desktop: {{ section.settings.custom_ratio_width | default: 4 }} / {{ section.settings.custom_ratio_height | default: 5 }};
-                  --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
-                "
-              >
-                {{ media | external_video_tag }}
-              </div>
-            {%- when 'model' -%}
-              <div
-                class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--contain"
-                style="
-                  --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1 }};
-                  --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1 }};
-                  --spand-custom-ratio-desktop: {{ section.settings.custom_ratio_width | default: 4 }} / {{ section.settings.custom_ratio_height | default: 5 }};
-                  --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
-                "
-              >
-                {{ media | model_viewer_tag }}
-              </div>
-          {%- endcase -%}
+            </button>
+          {%- endfor -%}
         </div>
-      {%- else -%}
-        {% render 'spand-image',
-          context: 'product',
-          ratio: section.settings.desktop_image_ratio,
-          mobile_ratio: section.settings.mobile_image_ratio,
-          custom_width: section.settings.custom_ratio_width,
-          custom_height: section.settings.custom_ratio_height,
-          fit: section.settings.image_fit,
-          placeholder: 'product-1',
-          class: 'product-image'
-        %}
+      {%- endif -%}
+    </div>
+
+    <div class="spand-product__summary">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'vendor' -%}
+            {%- assign vendor_label = product.vendor | default: block.settings.fallback_label -%}
+            {%- if vendor_label != blank -%}
+              <p class="spand-eyebrow spand-product__vendor" {{ block.shopify_attributes }}>
+                {{ vendor_label | escape }}
+              </p>
+            {%- endif -%}
+
+          {%- when 'title' -%}
+            <h1 class="spand-h2 spand-product__title" {{ block.shopify_attributes }}>
+              {{ product.title | escape }}
+            </h1>
+
+          {%- when 'price' -%}
+            <div class="spand-product__price-row" data-spand-price-box {{ block.shopify_attributes }}>
+              <span class="spand-product__price" data-spand-price>
+                {{ current_variant.price | money }}
+              </span>
+              {%- if current_variant.compare_at_price > current_variant.price -%}
+                <s class="spand-product__compare-price" data-spand-compare-price>
+                  {{ current_variant.compare_at_price | money }}
+                </s>
+              {%- else -%}
+                <s class="spand-product__compare-price" data-spand-compare-price hidden></s>
+              {%- endif -%}
+
+              <span class="spand-product__stock" data-spand-stock-badge>
+                {%- if current_variant.available -%}
+                  {{ 'products.product.in_stock' | t }}
+                {%- else -%}
+                  {{ 'products.product.sold_out' | t }}
+                {%- endif -%}
+              </span>
+            </div>
+
+          {%- when 'related_colors' -%}
+            {%- liquid
+              assign color_products = block.settings.products
+              if color_products == blank and product.metafields.custom.related_colors.value != blank
+                assign color_products = product.metafields.custom.related_colors.value
+              endif
+              if color_products == blank and block.settings.show_collection_fallback
+                if product.collections.first != blank and product.collections.first.products_count > 1
+                  assign color_products = product.collections.first.products
+                elsif collections['all'] != blank and collections['all'].products_count > 0
+                  assign color_products = collections['all'].products
+                endif
+              endif
+              assign fallback_palette = '#E8E0D4|#777B68|#A99B8B|#222222|#C7B8A5|#5E6254|#D8CFC2|#3A3A38' | split: '|'
+              assign active_color_title = product.options_by_name['Color'].selected_value | default: product.options_by_name['Colour'].selected_value | default: product.options_by_name['Colorway'].selected_value | default: product.title
+            -%}
+            {%- if color_products != blank -%}
+              <div class="spand-product__related-colors" {{ block.shopify_attributes }}>
+                <span class="spand-product__option-label">
+                  <span>{{ block.settings.heading | default: 'Related Styles' | escape }}:</span>
+                  <strong>{{ active_color_title | escape }}</strong>
+                </span>
+                <div class="spand-product__color-links" role="list">
+                  {%- for sibling in color_products limit: 8 -%}
+                    {%- liquid
+                      assign palette_idx = forloop.index0 | modulo: 8
+                      assign dot_bg = fallback_palette[palette_idx]
+                      assign sibling_color_opt = sibling.options_by_name['Color'].values.first | default: sibling.options_by_name['Colour'].values.first | default: sibling.options_by_name['Colorway'].values.first
+                      if sibling.metafields.custom.swatch_color.value != blank
+                        assign dot_bg = sibling.metafields.custom.swatch_color.value
+                      elsif sibling_color_opt != blank
+                        capture captured_bg
+                          render 'spand-swatch-style', value: sibling_color_opt
+                        endcapture
+                        assign dot_bg = captured_bg | strip
+                      endif
+                      assign is_current = false
+                      if sibling.id == product.id
+                        assign is_current = true
+                      endif
+                    -%}
+                    <a
+                      href="{{ sibling.url }}"
+                      role="listitem"
+                      class="spand-color-link{% if is_current %} is-active{% endif %}{% if block.settings.swatch_style == 'image' %} spand-color-link--image{% endif %}"
+                      title="{{ sibling.title | escape }}"
+                      aria-label="{{ sibling.title | escape }}"
+                      {% if is_current %}aria-current="page"{% endif %}
+                    >
+                      {%- if block.settings.swatch_style == 'image' and sibling.featured_image != blank -%}
+                        {{
+                          sibling.featured_image
+                          | image_url: width: 96, height: 96, crop: 'center'
+                          | image_tag:
+                            width: 40,
+                            height: 40,
+                            alt: sibling.title,
+                            loading: 'lazy',
+                            class: 'spand-color-link__img'
+                        }}
+                      {%- else -%}
+                        <span class="spand-color-link__dot" style="background: {{ dot_bg }};"></span>
+                      {%- endif -%}
+                    </a>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
+
+          {%- when 'variant_picker' -%}
+            <div class="spand-product__variants" data-spand-variant-picker {{ block.shopify_attributes }}>
+              {%- unless product.has_only_default_variant -%}
+                {%- for option in product.options_with_values -%}
+                  {%- liquid
+                    assign opt_down = option.name | downcase
+                    assign is_color = false
+                    assign is_colorway = false
+                    assign is_size = false
+                    if opt_down == 'colorway' or opt_down == 'shade'
+                      assign is_color = true
+                      assign is_colorway = true
+                    elsif opt_down == 'color' or opt_down == 'colour'
+                      assign is_color = true
+                    elsif opt_down == 'size'
+                      assign is_size = true
+                    endif
+                  -%}
+                  <fieldset class="spand-product__option" data-option-index="{{ forloop.index0 }}" data-is-color="{{ is_color }}">
+                    <div class="spand-product__option-head">
+                      <legend class="spand-product__option-label">
+                        <span>{{ option.name | escape }}:</span>
+                        <strong data-spand-option-value>{{ option.selected_value | escape }}</strong>
+                      </legend>
+                      {%- if is_size and section.settings.show_size_guide -%}
+                        <button
+                          type="button"
+                          class="spand-product__size-guide-btn"
+                          data-spand-modal-open="{{ size_guide_id }}"
+                        >
+                          {{ 'products.product.size_guide' | t }}
+                        </button>
+                      {%- endif -%}
+                    </div>
+                    <div class="spand-product__option-values{% if is_color and is_colorway == false %} spand-product__option-values--swatches{% endif %}">
+                      {%- for value in option.values -%}
+                        {%- liquid
+                          assign input_id = 'Option-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index0
+                        -%}
+                        {%- capture swatch_bg -%}{% render 'spand-swatch-style', value: value %}{%- endcapture -%}
+                        {%- assign swatch_bg = swatch_bg | strip -%}
+                        <label
+                          for="{{ input_id }}"
+                          class="{% if is_colorway %}spand-colorway-pill{% elsif is_color %}spand-swatch-btn{% else %}spand-pill-btn{% endif %}"
+                          title="{{ value | escape }}"
+                        >
+                          <input
+                            type="radio"
+                            id="{{ input_id }}"
+                            name="options[{{ option.name | escape }}]"
+                            value="{{ value | escape }}"
+                            data-spand-option-input
+                            data-color-handle="{{ value | handle }}"
+                            {% if option.selected_value == value %}
+                              checked
+                            {% endif %}
+                          >
+                          {%- if is_colorway -%}
+                            <span class="spand-colorway-pill__inner">
+                              <span class="spand-colorway-pill__dot" style="background: {{ swatch_bg }};"></span>
+                              <span class="spand-colorway-pill__name">{{ value | escape }}</span>
+                            </span>
+                          {%- elsif is_color -%}
+                            <span class="spand-swatch-btn__dot" style="background: {{ swatch_bg }};"></span>
+                            <span class="visually-hidden">{{ value | escape }}</span>
+                          {%- else -%}
+                            <span>{{ value | escape }}</span>
+                          {%- endif -%}
+                        </label>
+                      {%- endfor -%}
+                    </div>
+                  </fieldset>
+                {%- endfor -%}
+              {%- endunless -%}
+            </div>
+
+          {%- when 'quantity_selector' -%}
+            <div class="spand-product__quantity" data-spand-qty-wrap {{ block.shopify_attributes }}>
+              <label for="SpandQty-{{ section.id }}" class="spand-product__option-label">
+                {{ 'products.product.quantity' | t }}
+              </label>
+              <div class="spand-qty-stepper">
+                <button type="button" class="spand-qty-stepper__btn" data-spand-qty-dec aria-label="{{ 'products.product.decrease_quantity' | t }}">&minus;</button>
+                <input
+                  id="SpandQty-{{ section.id }}"
+                  type="number"
+                  name="quantity"
+                  form="{{ product_form_id }}"
+                  min="1"
+                  value="1"
+                  class="spand-qty-stepper__input"
+                >
+                <button type="button" class="spand-qty-stepper__btn" data-spand-qty-inc aria-label="{{ 'products.product.increase_quantity' | t }}">+</button>
+              </div>
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <div class="product-form spand-product__buy" data-spand-main-buy {{ block.shopify_attributes }}>
+              {% form 'product', product, id: product_form_id %}
+                <input
+                  type="hidden"
+                  name="id"
+                  value="{{ current_variant.id }}"
+                  data-spand-variant-id-input
+                >
+                <div class="spand-product__buy-actions">
+                  <button
+                    type="submit"
+                    class="spand-btn spand-btn--solid spand-product__atc"
+                    data-spand-atc-btn
+                    {% unless current_variant.available %}
+                      disabled
+                    {% endunless %}
+                  >
+                    {%- if current_variant.available -%}
+                      {{ 'products.product.add_to_cart' | t }} &middot; {{ current_variant.price | money }}
+                    {%- else -%}
+                      {{ 'products.product.sold_out' | t }}
+                    {%- endif -%}
+                  </button>
+                  {%- if block.settings.show_dynamic_checkout -%}
+                    {{ form | payment_button }}
+                  {%- endif -%}
+                </div>
+              {% endform %}
+            </div>
+
+          {%- when 'fit_scale' -%}
+            {%- assign fit_pos = block.settings.fit_position | default: 3 -%}
+            <div class="spand-fit-scale" {{ block.shopify_attributes }}>
+              <span class="spand-eyebrow">{{ block.settings.heading | default: 'Fit' | escape }}</span>
+              <div class="spand-fit-scale__track" aria-hidden="true">
+                {%- for step in (1..5) -%}
+                  <span class="spand-fit-scale__segment{% if step == fit_pos %} is-active{% endif %}"></span>
+                {%- endfor -%}
+              </div>
+              <div class="spand-fit-scale__labels">
+                <span>{{ block.settings.label_small | escape }}</span>
+                <span>{{ block.settings.label_true | escape }}</span>
+                <span>{{ block.settings.label_large | escape }}</span>
+              </div>
+            </div>
+
+          {%- when 'description' -%}
+            <div class="spand-product__description spand-rte" {{ block.shopify_attributes }}>
+              {%- if product.description != blank -%}
+                {{ product.description }}
+              {%- elsif block.settings.fallback_description != blank -%}
+                {{ block.settings.fallback_description }}
+              {%- endif -%}
+            </div>
+
+          {%- when 'collapsible_tab' -%}
+            <details
+              class="spand-accordion"
+              {% if block.settings.open_by_default %}open{% endif %}
+              {{ block.shopify_attributes }}
+            >
+              <summary class="spand-accordion__summary">
+                <span>{{ block.settings.heading | escape }}</span>
+                <span class="spand-accordion__icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="spand-accordion__content spand-rte">
+                {%- if block.settings.include_color_options -%}
+                  {%- assign color_opt = product.options_by_name['Color'] | default: product.options_by_name['Colour'] | default: product.options_by_name['Colorway'] | default: product.options_by_name['Shade'] -%}
+                  {%- if color_opt != blank -%}
+                    <p><strong>{{ color_opt.name | escape }}:</strong> {{ color_opt.values | join: ', ' | escape }}</p>
+                  {%- endif -%}
+                {%- endif -%}
+                {{ block.settings.content }}
+              </div>
+            </details>
+
+          {%- when 'complementary_pairs' -%}
+            {%- liquid
+              assign pair_products = block.settings.products
+              if pair_products == blank and product.collections.first != blank
+                assign pair_products = product.collections.first.products
+              elsif pair_products == blank and collections['all'] != blank
+                assign pair_products = collections['all'].products
+              endif
+            -%}
+            <div class="spand-product__pairs" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}
+                <h2 class="spand-eyebrow spand-product__pairs-heading">{{ block.settings.heading | escape }}</h2>
+              {%- endif -%}
+
+              <div class="spand-product__pairs-list">
+                {%- assign rendered_pairs = 0 -%}
+                {%- if pair_products != blank -%}
+                  {%- for pair in pair_products -%}
+                    {%- if pair.id != product.id and rendered_pairs < 2 -%}
+                      {%- assign rendered_pairs = rendered_pairs | plus: 1 -%}
+                      {%- assign pair_image = pair.featured_media.preview_image | default: pair.featured_image -%}
+                      {%- assign pair_variant = pair.selected_or_first_available_variant -%}
+                      <div class="spand-pair-card">
+                        <a href="{{ pair.url }}" class="spand-pair-card__media">
+                          {% render 'spand-image',
+                            image: pair_image,
+                            context: 'product',
+                            ratio: section.settings.desktop_image_ratio,
+                            mobile_ratio: section.settings.desktop_image_ratio,
+                            widths: '120, 180, 240',
+                            sizes: '72px',
+                            max_width: 240,
+                            loading: 'lazy',
+                            alt: pair.title,
+                            fallback_asset: 'spand-look-2.jpg',
+                            fallback_width: 900,
+                            fallback_height: 1200
+                          %}
+                        </a>
+                        <div class="spand-pair-card__info">
+                          <a href="{{ pair.url }}" class="spand-pair-card__title">{{ pair.title | escape }}</a>
+                          <div class="spand-pair-card__meta">
+                            <span class="spand-pair-card__price">{{ pair.price | money }}</span>
+                            {%- if pair_variant != blank and pair_variant.available -%}
+                              {%- form 'product', pair, id: blank -%}
+                                <input type="hidden" name="id" value="{{ pair_variant.id }}">
+                                <button type="submit" class="spand-pair-card__add">+ {{ 'products.product.add_to_cart' | t }}</button>
+                              {%- endform -%}
+                            {%- endif -%}
+                          </div>
+                        </div>
+                      </div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+
+                {%- if rendered_pairs == 0 -%}
+                  <div class="spand-pair-card">
+                    <div class="spand-pair-card__media">
+                      {% render 'spand-image',
+                        context: 'product',
+                        ratio: section.settings.desktop_image_ratio,
+                        mobile_ratio: section.settings.desktop_image_ratio,
+                        alt: 'Sculpted Leather Tote',
+                        fallback_asset: 'spand-look-2.jpg',
+                        fallback_width: 900,
+                        fallback_height: 1200
+                      %}
+                    </div>
+                    <div class="spand-pair-card__info">
+                      <span class="spand-pair-card__title">{{ 'products.product.demo_pair_one_title' | t }}</span>
+                      <span class="spand-pair-card__price">{{ 36000 | money }}</span>
+                    </div>
+                  </div>
+                  <div class="spand-pair-card">
+                    <div class="spand-pair-card__media">
+                      {% render 'spand-image',
+                        context: 'product',
+                        ratio: section.settings.desktop_image_ratio,
+                        mobile_ratio: section.settings.desktop_image_ratio,
+                        alt: 'Cashmere Ribbed Knit',
+                        fallback_asset: 'spand-look-3.jpg',
+                        fallback_width: 900,
+                        fallback_height: 1200
+                      %}
+                    </div>
+                    <div class="spand-pair-card__info">
+                      <span class="spand-pair-card__title">{{ 'products.product.demo_pair_two_title' | t }}</span>
+                      <span class="spand-pair-card__price">{{ 29500 | money }}</span>
+                    </div>
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+
+          {%- when 'trust_notes' -%}
+            <ul class="spand-product__trust" {{ block.shopify_attributes }}>
+              {%- if block.settings.item_1 != blank -%}<li>{{ block.settings.item_1 | escape }}</li>{%- endif -%}
+              {%- if block.settings.item_2 != blank -%}<li>{{ block.settings.item_2 | escape }}</li>{%- endif -%}
+              {%- if block.settings.item_3 != blank -%}<li>{{ block.settings.item_3 | escape }}</li>{%- endif -%}
+            </ul>
+        {%- endcase -%}
       {%- endfor -%}
     </div>
+  </div>
 
-    {%- if product.media.size > 1 -%}
-      <div class="spand-product__thumbnails">
-        {%- for media in product.media -%}
-          <button
-            type="button"
-            class="spand-product__thumb-btn"
-            data-spand-thumb-target="{{ media.id }}"
-            aria-label="{{ 'products.product.gallery_thumbnail' | t: index: forloop.index }}"
-            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
-          >
-            {% render 'spand-image',
-              image: media.preview_image,
-              context: 'product',
-              ratio: section.settings.thumbnail_image_ratio,
-              mobile_ratio: section.settings.thumbnail_image_ratio,
-              custom_width: section.settings.thumbnail_custom_width,
-              custom_height: section.settings.thumbnail_custom_height,
-              fit: section.settings.image_fit,
-              position: section.settings.image_position,
-              widths: '120, 180, 240',
-              sizes: '96px',
-              max_width: 240,
-              loading: 'lazy',
-              alt: media.alt
-            %}
-          </button>
-        {%- endfor -%}
+  {%- if section.settings.show_size_guide -%}
+    <dialog id="{{ size_guide_id }}" class="spand-modal" aria-labelledby="{{ size_guide_id }}-Title">
+      <div class="spand-modal__panel">
+        <div class="spand-modal__head">
+          <h2 id="{{ size_guide_id }}-Title" class="spand-h3">{{ 'products.product.size_guide' | t }}</h2>
+          <button type="button" class="spand-drawer__close" data-spand-modal-close aria-label="{{ 'products.product.close' | t }}">&times;</button>
+        </div>
+        <table class="spand-size-table">
+          <thead>
+            <tr>
+              <th>Size</th>
+              <th>Chest (cm)</th>
+              <th>Waist (cm)</th>
+              <th>Hip (cm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>XS</td><td>82–86</td><td>64–68</td><td>88–92</td></tr>
+            <tr><td>S</td><td>86–90</td><td>68–72</td><td>92–96</td></tr>
+            <tr><td>M</td><td>90–94</td><td>72–76</td><td>96–100</td></tr>
+            <tr><td>L</td><td>94–100</td><td>76–82</td><td>100–106</td></tr>
+          </tbody>
+        </table>
       </div>
-    {%- endif -%}
-  </div>
+    </dialog>
+  {%- endif -%}
 
-  <div class="spand-product__summary">
-    <div class="product-info">
-      <h1 class="spand-h2">{{ product.title | escape }}</h1>
-      <p class="spand-product__price">{{ product.price | money }}</p>
-      <div class="spand-rte">{{ product.description }}</div>
+  {%- if section.settings.enable_sticky_atc -%}
+    <div class="spand-sticky-atc" data-spand-sticky-atc hidden>
+      <div class="spand-container spand-sticky-atc__inner">
+        <div class="spand-sticky-atc__product">
+          {%- assign sticky_image = product.featured_media.preview_image | default: product.featured_image -%}
+          <div class="spand-sticky-atc__thumb">
+            {% render 'spand-image',
+              image: sticky_image,
+              context: 'product',
+              ratio: '4/5',
+              mobile_ratio: '4/5',
+              widths: '80, 120',
+              sizes: '48px',
+              max_width: 120,
+              loading: 'lazy',
+              alt: product.title,
+              fallback_asset: 'spand-look-1.jpg',
+              fallback_width: 900,
+              fallback_height: 1200
+            %}
+          </div>
+          <div>
+            <p class="spand-sticky-atc__title">{{ product.title | escape }}</p>
+            <p class="spand-sticky-atc__variant" data-spand-sticky-variant>{{ current_variant.title | escape }} &middot; {{ current_variant.price | money }}</p>
+          </div>
+        </div>
+        <button
+          type="submit"
+          form="{{ product_form_id }}"
+          class="spand-btn spand-btn--solid"
+          data-spand-sticky-submit
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          {%- if current_variant.available -%}
+            {{ 'products.product.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      </div>
     </div>
+  {%- endif -%}
 
-    <div class="product-form">
-      {% form 'product', product %}
-        {% assign current_variant = product.selected_or_first_available_variant %}
+  <dialog id="{{ zoom_modal_id }}" class="spand-zoom-modal" aria-label="Product image zoom">
+    <button type="button" class="spand-zoom-modal__close" data-spand-modal-close aria-label="{{ 'products.product.close' | t }}">&times;</button>
+    <div class="spand-zoom-modal__stage" data-spand-zoom-stage></div>
+  </dialog>
 
-        <select name="id">
-          {% for variant in product.variants %}
-            <option
-              value="{{ variant.id }}"
-              {% if variant == current_variant %}
-                selected="selected"
-              {% endif %}
-            >
-              {{ variant.title }} - {{ variant.price | money }}
-            </option>
-          {% endfor %}
-        </select>
-
-        <input type="text" name="quantity" min="1" value="1">
-
-        <input type="submit" value="{{ 'products.product.add_to_cart' | t }}">
-        {{ form | payment_button }}
-      {% endform %}
-    </div>
-  </div>
-</div>
+  <script type="application/json" data-spand-product-variants>
+    {{ product.variants | json }}
+  </script>
+</section>
 
 {% stylesheet %}
+  .spand-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-breadcrumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
   .spand-product {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 2.25rem;
     align-items: start;
   }
 
   @media (min-width: 64rem) {
     .spand-product {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      gap: 3.5rem;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 4rem;
+    }
+
+    .spand-product__gallery--thumbnails {
+      position: sticky;
+      top: 6.25rem;
+    }
+
+    .spand-product__summary {
+      position: sticky;
+      top: 6.25rem;
     }
   }
 
@@ -251,6 +850,18 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  .spand-product__main-media--grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-product__main-media--grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .spand-product__thumbnails {
@@ -276,12 +887,525 @@
   .spand-product__summary {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .spand-product__vendor {
+    color: var(--spand-color-muted);
+  }
+
+  .spand-product__title {
+    margin: 0;
+  }
+
+  .spand-product__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--spand-color-border);
   }
 
   .spand-product__price {
+    font-size: 1.25rem;
+  }
+
+  .spand-product__compare-price {
+    color: var(--spand-color-muted);
+    font-size: 1rem;
+  }
+
+  .spand-product__stock {
+    margin-left: auto;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spand-color-accent);
+  }
+
+  .spand-product__variants {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spand-product__option {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .spand-product__option-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .spand-product__option-label {
+    display: flex;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .spand-product__size-guide-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    color: var(--spand-color-muted);
+    cursor: pointer;
+  }
+
+  .spand-product__option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .spand-swatch-btn,
+  .spand-pill-btn {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .spand-swatch-btn input,
+  .spand-pill-btn input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .spand-swatch-btn__dot {
+    display: block;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    border: 1px solid rgb(34 34 34 / 22%);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  .spand-swatch-btn:has(input:checked) .spand-swatch-btn__dot {
+    outline-color: var(--spand-color-fg);
+  }
+
+  .spand-pill-btn span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--spand-color-border);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .spand-pill-btn:has(input:checked) span {
+    background-color: var(--spand-color-fg);
+    border-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
+  }
+
+  .spand-colorway-pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .spand-colorway-pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .spand-colorway-pill__inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.75rem 0.4375rem 0.5rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .spand-colorway-pill:has(input:checked) .spand-colorway-pill__inner {
+    border-color: var(--spand-color-fg);
+    background-color: var(--spand-color-sand);
+    font-weight: 500;
+  }
+
+  .spand-colorway-pill__dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 1px solid rgb(34 34 34 / 22%);
+    flex-shrink: 0;
+  }
+
+  .spand-product__media-slide {
+    position: relative;
+  }
+
+  .spand-product__zoom-btn {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 2;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid var(--spand-color-border);
+    background-color: rgb(255 255 255 / 90%);
+    color: var(--spand-color-fg);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .spand-product__zoom-btn:hover {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  .spand-zoom-modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    max-width: min(92vw, 68rem);
+    max-height: 92svh;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .spand-zoom-modal::backdrop {
+    background-color: rgb(18 18 16 / 82%);
+  }
+
+  .spand-zoom-modal__img {
+    display: block;
+    max-width: 100%;
+    max-height: 92svh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .spand-zoom-modal__close {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 35%);
+    background-color: rgb(34 34 34 / 75%);
+    color: #ffffff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .spand-product__related-colors {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .spand-product__color-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .spand-color-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 50%;
+    padding: 2px;
+    border: 1px solid transparent;
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+
+  .spand-color-link:hover {
+    border-color: var(--spand-color-taupe);
+    transform: translateY(-1px);
+  }
+
+  .spand-color-link.is-active {
+    border-color: var(--spand-color-fg);
+  }
+
+  .spand-color-link__dot {
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1px solid rgb(34 34 34 / 20%);
+  }
+
+  .spand-color-link--image {
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-color-link__img {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: cover;
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-product__quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spand-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+  }
+
+  .spand-qty-stepper__btn {
+    width: 2.5rem;
+    height: 2.625rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
     font-size: 1.125rem;
-    margin-block: 0.5rem 1rem;
+    cursor: pointer;
+  }
+
+  .spand-qty-stepper__input {
+    width: 3rem;
+    border: 0 !important;
+    text-align: center;
+    padding: 0.25rem !important;
+    background: transparent !important;
+  }
+
+  .spand-product__buy-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .spand-product__atc {
+    width: 100%;
+  }
+
+  .spand-fit-scale {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .spand-fit-scale__track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.25rem;
+  }
+
+  .spand-fit-scale__segment {
+    height: 3px;
+    background-color: var(--spand-color-border);
+  }
+
+  .spand-fit-scale__segment.is-active {
+    background-color: var(--spand-color-fg);
+  }
+
+  .spand-fit-scale__labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-product__pairs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding-top: 0.5rem;
+  }
+
+  .spand-product__pairs-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .spand-pair-card {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.5rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-pair-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .spand-pair-card__title {
+    font-family: var(--spand-font-heading);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-pair-card__title:hover {
+    text-decoration: underline;
+  }
+
+  .spand-pair-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .spand-pair-card__price {
+    font-size: 0.8125rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-pair-card__add {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--spand-color-fg);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .spand-product__trust {
+    list-style: none;
+    margin: 0;
+    padding: 1rem;
+    background-color: var(--spand-color-sand);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+  }
+
+  .spand-modal {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--spand-color-border);
+    width: min(36rem, calc(100vw - 2rem));
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+  }
+
+  .spand-modal::backdrop {
+    background-color: rgb(34 34 34 / 50%);
+  }
+
+  .spand-modal__panel {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .spand-modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .spand-size-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .spand-size-table th,
+  .spand-size-table td {
+    padding: 0.625rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-sticky-atc {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    background-color: var(--spand-color-surface);
+    border-top: 1px solid var(--spand-color-border);
+    box-shadow: 0 -10px 28px rgb(34 34 34 / 8%);
+    padding-block: 0.75rem;
+  }
+
+  .spand-sticky-atc__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .spand-sticky-atc__product {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  .spand-sticky-atc__thumb {
+    width: 2.75rem;
+    flex-shrink: 0;
+  }
+
+  .spand-sticky-atc__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-size: 0.9375rem;
+  }
+
+  .spand-sticky-atc__variant {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--spand-color-muted);
   }
 {% endstylesheet %}
 
@@ -289,6 +1413,34 @@
 {
   "name": "t:general.product",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "t:labels.show_breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_size_guide",
+      "label": "t:labels.show_size_guide",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_atc",
+      "label": "t:labels.enable_sticky_atc",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "gallery_layout",
+      "label": "t:labels.gallery_layout",
+      "options": [
+        { "value": "grid", "label": "t:options.gallery_layout.grid" },
+        { "value": "thumbnails", "label": "t:options.gallery_layout.thumbnails" }
+      ],
+      "default": "grid"
+    },
     {
       "type": "header",
       "content": "t:general.product_gallery"
@@ -389,7 +1541,7 @@
         { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
         { "value": "custom", "label": "t:options.image_ratio.custom" }
       ],
-      "default": "1/1"
+      "default": "4/5"
     },
     {
       "type": "range",
@@ -398,7 +1550,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.custom_ratio_width",
-      "default": 1
+      "default": 4
     },
     {
       "type": "range",
@@ -407,7 +1559,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.custom_ratio_height",
-      "default": 1
+      "default": 5
     },
     {
       "type": "select",
@@ -441,6 +1593,220 @@
         { "value": "bottom_right", "label": "t:options.image_position.bottom_right" }
       ],
       "default": "inherit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "t:sections.spand_product.blocks.vendor",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "fallback_label",
+          "label": "t:labels.fallback_label",
+          "default": "Atelier Edition"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "t:sections.spand_product.blocks.title",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "price",
+      "name": "t:sections.spand_product.blocks.price",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "related_colors",
+      "name": "t:sections.spand_product.blocks.related_colors",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Colorway"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "t:labels.related_color_products",
+          "limit": 8
+        },
+        {
+          "type": "select",
+          "id": "swatch_style",
+          "label": "t:labels.swatch_style",
+          "options": [
+            { "value": "color", "label": "t:options.swatch_style.color" },
+            { "value": "image", "label": "t:options.swatch_style.image" }
+          ],
+          "default": "color"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_collection_fallback",
+          "label": "t:labels.show_collection_fallback",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "t:sections.spand_product.blocks.variant_picker",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "quantity_selector",
+      "name": "t:sections.spand_product.blocks.quantity",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.spand_product.blocks.buy_buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:labels.show_dynamic_checkout",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "fit_scale",
+      "name": "t:sections.spand_product.blocks.fit_scale",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Fit"
+        },
+        {
+          "type": "range",
+          "id": "fit_position",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "t:labels.fit_position",
+          "default": 3
+        },
+        {
+          "type": "text",
+          "id": "label_small",
+          "label": "t:labels.text",
+          "default": "Runs small"
+        },
+        {
+          "type": "text",
+          "id": "label_true",
+          "label": "t:labels.text",
+          "default": "True to size"
+        },
+        {
+          "type": "text",
+          "id": "label_large",
+          "label": "t:labels.text",
+          "default": "Relaxed"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "t:labels.description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "fallback_description",
+          "label": "t:labels.fallback_description",
+          "default": "<p>Cut in an unhurried editorial silhouette from breathable natural fibers, finished with horn buttons and clean French seams for lasting structure.</p>"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "t:sections.spand_product.blocks.collapsible_tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Materials & Colorway"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:labels.text",
+          "default": "<p>Crafted in traceable European linen and virgin wool using low-impact botanical dyes. Subtle tonal variations are inherent to the natural weave.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "include_color_options",
+          "label": "t:labels.include_color_options",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "t:labels.open_by_default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "complementary_pairs",
+      "name": "t:sections.spand_product.blocks.complementary",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Pair With"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "t:general.collections",
+          "limit": 4
+        }
+      ]
+    },
+    {
+      "type": "trust_notes",
+      "name": "t:sections.spand_product.blocks.trust_notes",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "item_1",
+          "label": "t:labels.text",
+          "default": "Complimentary express shipping on orders over $250"
+        },
+        {
+          "type": "text",
+          "id": "item_2",
+          "label": "t:labels.text",
+          "default": "30-day complimentary returns & exchanges"
+        },
+        {
+          "type": "text",
+          "id": "item_3",
+          "label": "t:labels.text",
+          "default": "Traceable European natural fibers"
+        }
+      ]
     }
   ],
   "disabled_on": {

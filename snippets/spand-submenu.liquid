@@ -1,0 +1,40 @@
+{% doc %}
+  SPAND Normal Compact Dropdown Submenu (supports 2nd-level and nested 3rd-level dynamic Shopify links).
+  @param {link[]} links - Array of child links from Shopify Navigation
+{% enddoc %}
+
+{%- if links != blank and links.size > 0 -%}
+  <div class="spand-submenu">
+    <ul class="spand-submenu__list">
+      {%- for child_link in links -%}
+        <li class="spand-submenu__item{% if child_link.links.size > 0 %} spand-submenu__item--has-children{% endif %}">
+          <a
+            href="{{ child_link.url }}"
+            class="spand-submenu__link"
+            {% if child_link.current %}aria-current="page"{% endif %}
+          >
+            <span>{{ child_link.title | escape }}</span>
+            {%- if child_link.links.size > 0 -%}
+              <span aria-hidden="true">&rsaquo;</span>
+            {%- endif -%}
+          </a>
+          {%- if child_link.links.size > 0 -%}
+            <ul class="spand-submenu__nested">
+              {%- for grandchild_link in child_link.links -%}
+                <li>
+                  <a
+                    href="{{ grandchild_link.url }}"
+                    class="spand-submenu__link spand-submenu__link--nested"
+                    {% if grandchild_link.current %}aria-current="page"{% endif %}
+                  >
+                    {{ grandchild_link.title | escape }}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}

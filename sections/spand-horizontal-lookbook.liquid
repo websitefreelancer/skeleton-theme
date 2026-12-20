@@ -1,0 +1,412 @@
+{%- liquid
+  assign heading_id = 'SpandHorizontal-' | append: section.id
+  assign surface_tone = section.settings.surface_tone | default: 'dark'
+  assign total_slides = section.blocks.size
+-%}
+
+<section
+  id="SpandHorizontal-{{ section.id }}"
+  class="spand-horizontal spand-horizontal--{{ surface_tone }} full-width"
+  data-spand-horizontal-scroll
+  data-pin-desktop="{{ section.settings.enable_pin }}"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-horizontal__pin" data-spand-horizontal-pin>
+    <div class="spand-container spand-horizontal__header">
+      <div class="spand-horizontal__titles">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="{{ heading_id }}" class="spand-h2">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+
+      <div class="spand-horizontal__meta">
+        <span class="spand-eyebrow" data-spand-horizontal-counter>01 / {{ total_slides | prepend: '0' | slice: -2, 2 }}</span>
+        <div class="spand-horizontal__progress" aria-hidden="true">
+          <span class="spand-horizontal__progress-bar" data-spand-horizontal-progress></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spand-horizontal__viewport">
+      <div class="spand-horizontal__track" data-spand-horizontal-track>
+        {%- assign fallback_assets = 'spand-look-1.jpg|spand-atelier.jpg|spand-look-2.jpg|spand-look-3.jpg|spand-hero.jpg' | split: '|' -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign asset_idx = forloop.index0 | modulo: 5
+            assign fb_asset = fallback_assets[asset_idx]
+            assign fb_w = 900
+            assign fb_h = 1200
+            if fb_asset == 'spand-atelier.jpg'
+              assign fb_w = 960
+              assign fb_h = 1280
+            elsif fb_asset == 'spand-hero.jpg'
+              assign fb_w = 1600
+              assign fb_h = 900
+            endif
+          -%}
+          <article class="spand-horizontal__card" {{ block.shopify_attributes }}>
+            <div class="spand-horizontal__media">
+              {%- if block.settings.video != blank -%}
+                <div class="spand-image spand-ratio-mobile--portrait-4-5 spand-ratio-desktop--portrait-3-4 spand-fit--cover">
+                  {{
+                    block.settings.video
+                    | video_tag:
+                      autoplay: true,
+                      loop: true,
+                      muted: true,
+                      playsinline: true,
+                      controls: false,
+                      image_size: '1100x'
+                  }}
+                </div>
+              {%- else -%}
+                {% render 'spand-image',
+                  image: block.settings.image,
+                  context: 'editorial',
+                  ratio: section.settings.desktop_image_ratio,
+                  mobile_ratio: section.settings.mobile_image_ratio,
+                  fit: section.settings.image_fit,
+                  position: section.settings.image_position,
+                  widths: '375, 550, 750, 1100',
+                  sizes: '(min-width: 64rem) 34vw, 80vw',
+                  max_width: 1100,
+                  loading: 'lazy',
+                  url: block.settings.link,
+                  alt: block.settings.heading,
+                  fallback_asset: fb_asset,
+                  fallback_width: fb_w,
+                  fallback_height: fb_h
+                %}
+              {%- endif -%}
+            </div>
+
+            <div class="spand-horizontal__caption">
+              {%- if block.settings.eyebrow != blank -%}
+                <p class="spand-eyebrow">{{ block.settings.eyebrow | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.heading != blank -%}
+                <h3 class="spand-h4">{{ block.settings.heading | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <p class="spand-horizontal__desc">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.link_label != blank and block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}" class="spand-btn spand-btn--underline">
+                  {{ block.settings.link_label | escape }}
+                </a>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-horizontal {
+    overflow: hidden;
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  .spand-horizontal--dark {
+    background-color: #191917;
+    color: #f4f1ea;
+  }
+
+  .spand-horizontal--background {
+    background-color: var(--spand-color-bg);
+    color: var(--spand-color-fg);
+  }
+
+  .spand-horizontal--sand {
+    background-color: var(--spand-color-sand);
+    color: var(--spand-color-fg);
+  }
+
+  .spand-horizontal__pin {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .spand-horizontal__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .spand-horizontal__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .spand-horizontal__meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .spand-horizontal__progress {
+    width: 8rem;
+    height: 2px;
+    background-color: currentColor;
+    opacity: 0.2;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spand-horizontal__progress-bar {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform: scaleX(0.2);
+    background-color: currentColor;
+    opacity: 1;
+  }
+
+  .spand-horizontal__viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: var(--page-margin, 18px);
+  }
+
+  .spand-horizontal__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-horizontal[data-gsap-active="true"] .spand-horizontal__viewport {
+      overflow: visible;
+    }
+  }
+
+  .spand-horizontal__track {
+    display: flex;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    width: max-content;
+    will-change: transform;
+  }
+
+  .spand-horizontal__card {
+    width: min(76vw, 22rem);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-horizontal__card {
+      width: clamp(20rem, 29vw, 28rem);
+    }
+  }
+
+  .spand-horizontal__caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+  }
+
+  .spand-horizontal__desc {
+    margin: 0;
+    font-size: 0.9375rem;
+    opacity: 0.78;
+    line-height: 1.5;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_horizontal.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Runway & Atelier Study"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Autumn / Winter Silhouettes in Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_pin",
+      "label": "t:labels.enable_pin_scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "dark", "label": "t:options.surface_tone.dark" },
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "sand", "label": "t:labels.sand" }
+      ],
+      "default": "dark"
+    },
+    {
+      "type": "header",
+      "content": "t:general.image_display"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "2/3", "label": "t:options.image_ratio.portrait_2_3" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "3/2", "label": "t:options.image_ratio.landscape_3_2" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" }
+      ],
+      "default": "3/4"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:labels.image_fit",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_fit.inherit" },
+        { "value": "cover", "label": "t:options.image_fit.cover" },
+        { "value": "contain", "label": "t:options.image_fit.contain" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_position.inherit" },
+        { "value": "focal", "label": "t:options.image_position.focal" },
+        { "value": "center", "label": "t:options.image_position.center" },
+        { "value": "top", "label": "t:options.image_position.top" }
+      ],
+      "default": "focal"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "t:sections.spand_horizontal.blocks.look",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.desktop_image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:labels.video"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "t:labels.eyebrow",
+          "default": "Look 01"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Olive Gabardine Trench"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Water-repellent organic cotton paired with wide pleated linen trousers."
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "t:labels.cta_label",
+          "default": "Shop Look"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.cta_url"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_horizontal.name",
+      "category": "t:sections.spand_editorial_hero.category",
+      "blocks": [
+        {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 01 / Outerwear",
+            "heading": "Olive Gabardine Trench",
+            "text": "Structured shoulder line with concealed horn buttons."
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 02 / Tailoring",
+            "heading": "Unbleached Flax Blazer",
+            "text": "Single-breasted silhouette woven in Belgian linen."
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 03 / Accessories",
+            "heading": "Sculpted Saddle Tote",
+            "text": "Vegetable-tanned leather with raw-edge construction."
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 04 / Knitwear",
+            "heading": "Undyed Ribbed Cashmere",
+            "text": "Soft high-collar knit spun from pure Mongolian cashmere."
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 05 / Campaign",
+            "heading": "Limestone Courtyard Study",
+            "text": "Complete layered ensemble for transitional weather."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

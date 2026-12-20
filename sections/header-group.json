@@ -11,12 +11,71 @@
   "type": "header",
   "name": "t:general.header",
   "sections": {
+    "announcement_bar": {
+      "type": "spand-announcement-bar",
+      "settings": {
+        "text": "Complimentary Express Shipping on Orders Over $250 · Autumn / Winter Edition",
+        "link": "/collections/all",
+        "surface_tone": "dark"
+      }
+    },
     "header": {
       "type": "header",
-      "settings": {}
+      "blocks": {
+        "promo_1": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Shop",
+            "eyebrow": "Chapter 01",
+            "heading": "Autumn Outerwear",
+            "link": "/collections/outerwear"
+          }
+        },
+        "promo_2": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Shop",
+            "eyebrow": "Chapter 02",
+            "heading": "Sculpted Leather Goods",
+            "link": "/collections/leather-goods"
+          }
+        },
+        "promo_3": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Collections",
+            "eyebrow": "Edit 01",
+            "heading": "Undyed Knitwear",
+            "link": "/collections/knitwear"
+          }
+        },
+        "promo_4": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Collections",
+            "eyebrow": "Edit 02",
+            "heading": "Belgian Flax Tailoring",
+            "link": "/collections/tailoring"
+          }
+        }
+      },
+      "block_order": [
+        "promo_1",
+        "promo_2",
+        "promo_3",
+        "promo_4"
+      ],
+      "settings": {
+        "menu": "main-menu",
+        "mega_menu_items": "Shop, Catalog, Collections",
+        "sticky_header": true,
+        "show_search": true,
+        "show_border": true
+      }
     }
   },
   "order": [
+    "announcement_bar",
     "header"
-  ],
+  ]
 }

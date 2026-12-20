@@ -5,9 +5,39 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/page
 {% endcomment %}
 
-<h1>{{ page.title }}</h1>
+<section class="spand-section spand-page">
+  <div class="spand-container spand-container--narrow spand-page__inner">
+    {%- if page.title != blank -%}
+      <header class="spand-page__header">
+        <h1 class="spand-h1">{{ page.title | escape }}</h1>
+      </header>
+    {%- endif -%}
 
-{{ page.content }}
+    {%- if page.content != blank -%}
+      <div class="spand-page__content spand-rte">
+        {{ page.content }}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-page__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .spand-page__header {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-page__content {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

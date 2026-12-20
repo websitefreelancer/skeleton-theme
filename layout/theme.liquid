@@ -30,6 +30,10 @@
 
     {{ content_for_header }}
 
+    {% if settings.enable_animations and settings.reduce_motion == false %}
+      <script src="{{ 'gsap.min.js' | asset_url }}" defer></script>
+      <script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer></script>
+    {% endif %}
     <script src="{{ 'spand.js' | asset_url }}" defer></script>
   </head>
 

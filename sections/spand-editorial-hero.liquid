@@ -55,27 +55,48 @@
   {% endif %}
 >
   <div class="spand-hero__media">
-    {% render 'spand-image',
-      image: hero_image,
-      mobile_image: mobile_image,
-      context: 'editorial',
-      ratio: section.settings.desktop_image_ratio,
-      mobile_ratio: section.settings.mobile_image_ratio,
-      custom_width: section.settings.custom_ratio_width,
-      custom_height: section.settings.custom_ratio_height,
-      mobile_custom_width: section.settings.mobile_custom_ratio_width,
-      mobile_custom_height: section.settings.mobile_custom_ratio_height,
-      fit: section.settings.image_fit,
-      position: section.settings.image_position,
-      widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000',
-      sizes: '100vw',
-      loading: img_loading,
-      fetchpriority: img_fetchpriority,
-      decoding: img_decoding,
-      class: 'spand-hero__image-wrap',
-      img_class: 'spand-hero__img',
-      placeholder: 'lifestyle-1'
-    %}
+    {%- assign hero_alt = section.settings.heading | default: shop.name | strip_html -%}
+    {%- if section.settings.video != blank -%}
+      <div class="spand-hero__video-wrap spand-image spand-ratio-mobile--portrait-4-5 spand-ratio-desktop--wide-16-9 spand-fit--cover">
+        {{
+          section.settings.video
+          | video_tag:
+            autoplay: true,
+            loop: true,
+            muted: true,
+            playsinline: true,
+            controls: false,
+            class: 'spand-hero__video',
+            image_size: '1780x'
+        }}
+      </div>
+    {%- else -%}
+      {% render 'spand-image',
+        image: hero_image,
+        mobile_image: mobile_image,
+        context: 'editorial',
+        ratio: section.settings.desktop_image_ratio,
+        mobile_ratio: section.settings.mobile_image_ratio,
+        custom_width: section.settings.custom_ratio_width,
+        custom_height: section.settings.custom_ratio_height,
+        mobile_custom_width: section.settings.mobile_custom_ratio_width,
+        mobile_custom_height: section.settings.mobile_custom_ratio_height,
+        fit: section.settings.image_fit,
+        position: section.settings.image_position,
+        widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000',
+        sizes: '100vw',
+        loading: img_loading,
+        fetchpriority: img_fetchpriority,
+        decoding: img_decoding,
+        class: 'spand-hero__image-wrap',
+        img_class: 'spand-hero__img',
+        alt: hero_alt,
+        fallback_asset: 'spand-hero.jpg',
+        fallback_width: 1600,
+        fallback_height: 900,
+        placeholder: 'lifestyle-1'
+      %}
+    {%- endif -%}
 
     <div class="spand-hero__overlay" aria-hidden="true"></div>
   </div>
@@ -105,6 +126,11 @@
           <a href="{{ section.settings.cta_url }}" class="spand-btn {{ cta_class }}">
             {{ section.settings.cta_label | escape }}
           </a>
+          {%- if section.settings.cta_secondary_label != blank and section.settings.cta_secondary_url != blank -%}
+            <a href="{{ section.settings.cta_secondary_url }}" class="spand-btn spand-btn--outline">
+              {{ section.settings.cta_secondary_label | escape }}
+            </a>
+          {%- endif -%}
         </div>
       {%- endif -%}
     </div>
@@ -196,8 +222,13 @@
   .spand-hero__overlay {
     position: absolute;
     inset: 0;
-    background-color: var(--spand-hero-overlay-color, #222222);
-    opacity: var(--spand-hero-overlay-opacity, 0.25);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--spand-hero-overlay-color, #222222) 78%, transparent) 0%,
+      color-mix(in srgb, var(--spand-hero-overlay-color, #222222) 28%, transparent) 46%,
+      transparent 100%
+    );
+    opacity: clamp(0.45, calc(var(--spand-hero-overlay-opacity, 0.25) + 0.45), 0.95);
     pointer-events: none;
   }
 
@@ -256,7 +287,21 @@
   }
 
   .spand-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
     margin-top: 0.5rem;
+  }
+
+  .spand-hero__video-wrap {
+    width: 100%;
+    height: 100%;
+  }
+
+  .spand-hero__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 {% endstylesheet %}
 
@@ -275,6 +320,11 @@
       "type": "image_picker",
       "id": "mobile_image",
       "label": "t:labels.mobile_image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:labels.video"
     },
     {
       "type": "header",
@@ -446,6 +496,16 @@
       "default": "light_solid"
     },
     {
+      "type": "text",
+      "id": "cta_secondary_label",
+      "label": "t:labels.cta_secondary_label"
+    },
+    {
+      "type": "url",
+      "id": "cta_secondary_url",
+      "label": "t:labels.cta_secondary_url"
+    },
+    {
       "type": "header",
       "content": "t:general.layout"
     },
@@ -541,8 +601,33 @@
   ],
   "presets": [
     {
-      "name": "t:sections.spand_editorial_hero.name",
-      "category": "t:sections.spand_editorial_hero.category"
+      "name": "t:sections.spand_editorial_hero.presets.bottom_left",
+      "category": "t:sections.spand_editorial_hero.category",
+      "settings": {
+        "hero_height": "large",
+        "horizontal_alignment": "left",
+        "vertical_alignment": "bottom"
+      }
+    },
+    {
+      "name": "t:sections.spand_editorial_hero.presets.centered",
+      "category": "t:sections.spand_editorial_hero.category",
+      "settings": {
+        "hero_height": "medium",
+        "horizontal_alignment": "center",
+        "vertical_alignment": "center",
+        "cta_style": "outline"
+      }
+    },
+    {
+      "name": "t:sections.spand_editorial_hero.presets.full_viewport",
+      "category": "t:sections.spand_editorial_hero.category",
+      "settings": {
+        "hero_height": "full",
+        "horizontal_alignment": "left",
+        "vertical_alignment": "center",
+        "cta_style": "underline"
+      }
     }
   ]
 }

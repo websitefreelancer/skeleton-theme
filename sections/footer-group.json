@@ -13,9 +13,50 @@
   "sections": {
     "footer": {
       "type": "footer",
+      "blocks": {
+        "brand_info": {
+          "type": "brand",
+          "settings": {
+            "text": "<p>Editorial wardrobe essentials crafted in natural fibers for quiet everyday permanence.</p>",
+            "show_social": true
+          }
+        },
+        "shop_links": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Shop",
+            "menu": "main-menu",
+            "fallback_preset": "shop"
+          }
+        },
+        "care_links": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Client Care",
+            "menu": "footer",
+            "fallback_preset": "care"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Newsletter",
+            "text": "<p>Receive early access to seasonal lookbooks, private previews, and atelier notes.</p>",
+            "button_label": "Subscribe"
+          }
+        }
+      },
+      "block_order": [
+        "brand_info",
+        "shop_links",
+        "care_links",
+        "newsletter"
+      ],
       "settings": {
-        "menu": "",
-        "show_payment_icons": true
+        "surface_tone": "sand",
+        "menu": "footer",
+        "show_payment_icons": true,
+        "show_powered_by": true
       }
     }
   },

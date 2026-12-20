@@ -12,14 +12,21 @@
     "editorial_hero": {
       "type": "spand-editorial-hero",
       "settings": {
+        "desktop_image_ratio": "inherit",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "inherit",
+        "image_position": "inherit",
         "eyebrow": "Autumn / Winter Collection",
-        "heading": "Quiet Tailoring & Tactile Essentials",
+        "heading": "Quiet Tailoring & <em>Tactile</em> Essentials",
         "heading_tag": "h1",
         "description": "<p>Architectural silhouettes crafted in natural linen, brushed wool, and vegetable-tanned leather.</p>",
         "cta_label": "Explore Collection",
         "cta_url": "/collections/all",
         "cta_style": "light_solid",
+        "cta_secondary_label": "Shop Outerwear",
+        "cta_secondary_url": "/collections/all",
         "hero_height": "large",
+        "mobile_hero_height": "inherit",
         "horizontal_alignment": "left",
         "vertical_alignment": "bottom",
         "text_color": "#FFFFFF",
@@ -27,9 +34,368 @@
         "overlay_opacity": 25,
         "eager_load": true
       }
+    },
+    "marquee_ribbon": {
+      "type": "spand-marquee",
+      "blocks": {
+        "m1": { "type": "item", "settings": { "text": "Autumn / Winter '26 Edition" } },
+        "m2": { "type": "item", "settings": { "text": "Belgian Flax & Virgin Wool" } },
+        "m3": { "type": "item", "settings": { "text": "Small-Batch Atelier Tailoring" } },
+        "m4": { "type": "item", "settings": { "text": "Complimentary Express Shipping" } }
+      },
+      "block_order": ["m1", "m2", "m3", "m4"],
+      "settings": {
+        "surface_tone": "sand"
+      }
+    },
+    "featured_collection": {
+      "type": "spand-featured-collection",
+      "blocks": {
+        "tab_all": { "type": "collection_tab", "settings": { "title": "All Editions" } },
+        "tab_outerwear": { "type": "collection_tab", "settings": { "title": "Outerwear" } },
+        "tab_knitwear": { "type": "collection_tab", "settings": { "title": "Knitwear" } },
+        "tab_tailoring": { "type": "collection_tab", "settings": { "title": "Tailoring" } },
+        "tab_leather": { "type": "collection_tab", "settings": { "title": "Leather Goods" } }
+      },
+      "block_order": ["tab_all", "tab_outerwear", "tab_knitwear", "tab_tailoring", "tab_leather"],
+      "settings": {
+        "eyebrow": "Curated Selection",
+        "heading": "Seasonal Signatures",
+        "description": "<p>Timeless wardrobe foundations cut for effortless layering from morning through evening.</p>",
+        "products_to_show": 4,
+        "columns_desktop": "4",
+        "view_all_label": "Shop All",
+        "cta_style": "underline",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "enable_hover_media": true,
+        "enable_card_video": true,
+        "video_mode": "autoplay",
+        "enable_quick_view": true,
+        "enable_quick_add": true
+      }
+    },
+    "shop_by_color": {
+      "type": "spand-shop-by-color",
+      "blocks": {
+        "c_oatmeal": { "type": "color_swatch", "settings": { "color_name": "Oatmeal Sand", "match_keyword": "oatmeal", "color_code": "#E8E0D4" } },
+        "c_olive": { "type": "color_swatch", "settings": { "color_name": "Olive Sage", "match_keyword": "olive", "color_code": "#777B68" } },
+        "c_taupe": { "type": "color_swatch", "settings": { "color_name": "Warm Taupe", "match_keyword": "taupe", "color_code": "#A99B8B" } },
+        "c_charcoal": { "type": "color_swatch", "settings": { "color_name": "Charcoal", "match_keyword": "charcoal", "color_code": "#222222" } },
+        "c_ivory": { "type": "color_swatch", "settings": { "color_name": "Ivory", "match_keyword": "ivory", "color_code": "#F8F6F1" } }
+      },
+      "block_order": ["c_oatmeal", "c_olive", "c_taupe", "c_charcoal", "c_ivory"],
+      "settings": {
+        "eyebrow": "Color Palette Archive",
+        "heading": "Shop by Color",
+        "description": "<p>Select any signature color code below to filter garments and accessories in that shade.</p>",
+        "products_to_show": 8,
+        "columns_desktop": "4",
+        "surface_tone": "surface",
+        "desktop_image_ratio": "4/5"
+      }
+    },
+    "horizontal_lookbook": {
+      "type": "spand-horizontal-lookbook",
+      "blocks": {
+        "h1": {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 01 / Outerwear",
+            "heading": "Olive Gabardine Trench",
+            "text": "Structured shoulder line with concealed horn buttons.",
+            "link_label": "Shop Look",
+            "link": "/collections/outerwear"
+          }
+        },
+        "h2": {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 02 / Tailoring",
+            "heading": "Unbleached Flax Blazer",
+            "text": "Single-breasted silhouette woven in Belgian linen.",
+            "link_label": "Shop Look",
+            "link": "/collections/tailoring"
+          }
+        },
+        "h3": {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 03 / Accessories",
+            "heading": "Sculpted Saddle Tote",
+            "text": "Vegetable-tanned leather with raw-edge construction.",
+            "link_label": "Shop Look",
+            "link": "/collections/leather-goods"
+          }
+        },
+        "h4": {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 04 / Knitwear",
+            "heading": "Undyed Ribbed Cashmere",
+            "text": "Soft high-collar knit spun from pure Mongolian cashmere.",
+            "link_label": "Shop Look",
+            "link": "/collections/knitwear"
+          }
+        },
+        "h5": {
+          "type": "look",
+          "settings": {
+            "eyebrow": "Look 05 / Campaign",
+            "heading": "Limestone Courtyard Study",
+            "text": "Complete layered ensemble for transitional weather.",
+            "link_label": "Explore Edit",
+            "link": "/collections/all"
+          }
+        }
+      },
+      "block_order": ["h1", "h2", "h3", "h4", "h5"],
+      "settings": {
+        "eyebrow": "Runway & Atelier Study",
+        "heading": "Autumn / Winter Silhouettes in Motion",
+        "enable_pin": true,
+        "surface_tone": "dark",
+        "desktop_image_ratio": "3/4",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
+    "atelier_story": {
+      "type": "spand-image-with-text",
+      "settings": {
+        "desktop_image_ratio": "3/4",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "desktop_layout": "image_first",
+        "surface_tone": "sand",
+        "eyebrow": "Atelier Philosophy",
+        "heading": "Material Honesty & Considered Proportion",
+        "description": "<p>Every piece begins with traceable natural fibers—Belgian flax, unbleached organic cotton, and fine merino—woven for quiet movement and enduring form.</p>",
+        "cta_label": "Discover the Archive",
+        "cta_url": "/collections/all",
+        "cta_style": "outline"
+      }
+    },
+    "shop_the_look": {
+      "type": "spand-shop-the-look",
+      "blocks": {
+        "pin_1": {
+          "type": "hotspot",
+          "settings": {
+            "top_percent": 38,
+            "left_percent": 68,
+            "fallback_title": "Oatmeal Wool Trench Coat",
+            "fallback_price": 420
+          }
+        },
+        "pin_2": {
+          "type": "hotspot",
+          "settings": {
+            "top_percent": 62,
+            "left_percent": 56,
+            "fallback_title": "Sculpted Taupe Tote",
+            "fallback_price": 360
+          }
+        },
+        "pin_3": {
+          "type": "hotspot",
+          "settings": {
+            "top_percent": 74,
+            "left_percent": 66,
+            "fallback_title": "Tailored Charcoal Trouser",
+            "fallback_price": 240
+          }
+        }
+      },
+      "block_order": ["pin_1", "pin_2", "pin_3"],
+      "settings": {
+        "eyebrow": "Shop the Look",
+        "heading": "Complete Ensemble, Piece by Piece",
+        "surface_tone": "surface",
+        "desktop_image_ratio": "16/9",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
+    "editorial_statement": {
+      "type": "spand-editorial-statement",
+      "settings": {
+        "eyebrow": "Edition 04 · Material Manifesto",
+        "quote": "Designed in <em>quiet proportion</em>—garments that soften, drape, and endure beyond a single season.",
+        "caption": "<p>Produced in small runs alongside family-owned European mills using undyed and low-impact natural fibers.</p>",
+        "cta_label": "Explore Our Craft",
+        "cta_url": "/collections/all",
+        "cta_style": "underline",
+        "surface_tone": "background"
+      }
+    },
+    "lookbook_pillars": {
+      "type": "spand-multicolumn",
+      "blocks": {
+        "pillar_tailoring": {
+          "type": "column",
+          "settings": {
+            "eyebrow": "01 / Tailoring",
+            "heading": "Architectural Coats",
+            "text": "<p>Double-faced wool and crisp cotton gabardine tailored with soft shoulders.</p>",
+            "link_label": "Shop Outerwear",
+            "link_url": "/collections/outerwear"
+          }
+        },
+        "pillar_knitwear": {
+          "type": "column",
+          "settings": {
+            "eyebrow": "02 / Knitwear",
+            "heading": "Fine Gauge Layers",
+            "text": "<p>Spun from undyed merino and Mongolian cashmere in tonal neutrals.</p>",
+            "link_label": "Shop Knitwear",
+            "link_url": "/collections/knitwear"
+          }
+        },
+        "pillar_leather": {
+          "type": "column",
+          "settings": {
+            "eyebrow": "03 / Leather Goods",
+            "heading": "Carry & Objects",
+            "text": "<p>Vegetable-tanned totes and minimal accessories built to patina gracefully.</p>",
+            "link_label": "Shop Accessories",
+            "link_url": "/collections/leather-goods"
+          }
+        }
+      },
+      "block_order": [
+        "pillar_tailoring",
+        "pillar_knitwear",
+        "pillar_leather"
+      ],
+      "settings": {
+        "eyebrow": "Lookbook",
+        "heading": "Studies in Form & Texture",
+        "description": "<p>Three chapters of tactile craft from our latest studio edition.</p>",
+        "columns_desktop": "3",
+        "text_alignment": "left",
+        "surface_tone": "background",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
+    "collections_showcase": {
+      "type": "collections",
+      "settings": {
+        "grid_item_width": "collections--full",
+        "grid_gap": 25,
+        "desktop_image_ratio": "3/4",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
+    "client_reviews": {
+      "type": "spand-testimonials",
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "show_image": true,
+            "title": "Architectural drape",
+            "quote": "The olive gabardine trench layers cleanly over knitwear without adding bulk. Easily my most reached-for coat.",
+            "author": "Camille R.",
+            "meta": "Verified Client · Paris"
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "show_image": false,
+            "title": "Exceptional wool hand-feel",
+            "quote": "Undyed merino and cashmere that genuinely softens with wear. Worth every detail in the finishing.",
+            "author": "Hannah K.",
+            "meta": "Verified Client · New York"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "show_image": true,
+            "title": "Built to patina gracefully",
+            "quote": "The vegetable-tanned tote holds a laptop and daily essentials while keeping an understated gallery silhouette.",
+            "author": "Elena S.",
+            "meta": "Verified Client · Milan"
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "show_image": false,
+            "title": "Quiet luxury done properly",
+            "quote": "Zero loud branding—just remarkable proportion, natural horn buttons, and responsive client care.",
+            "author": "Naomi T.",
+            "meta": "Verified Client · Tokyo"
+          }
+        }
+      },
+      "block_order": ["r1", "r2", "r3", "r4"],
+      "settings": {
+        "eyebrow": "Client Notes",
+        "heading": "Worn & Kept Across Seasons",
+        "surface_tone": "sand",
+        "desktop_image_ratio": "4/5"
+      }
+    },
+    "closing_banner": {
+      "type": "spand-editorial-banner",
+      "settings": {
+        "desktop_image_ratio": "21/9",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "eyebrow": "Private Appointments",
+        "heading": "Visit the Flagship Atelier",
+        "description": "<p>Personal styling consultations and made-to-order fittings available by appointment.</p>",
+        "cta_label": "Explore Collection",
+        "cta_url": "/collections/all",
+        "cta_style": "light_solid",
+        "horizontal_alignment": "center",
+        "vertical_alignment": "center",
+        "text_color": "#FFFFFF",
+        "overlay_color": "#222222",
+        "overlay_opacity": 30
+      }
+    },
+    "trust_bar": {
+      "type": "spand-trust-bar",
+      "blocks": {
+        "t1": { "type": "guarantee", "settings": { "icon": "exchange", "title": "Size Exchange", "text": "Complimentary exchanges when adjusting your tailored fit." } },
+        "t2": { "type": "guarantee", "settings": { "icon": "repair", "title": "Atelier Repairs", "text": "Hardware and lining restoration on all SPAND outerwear." } },
+        "t3": { "type": "guarantee", "settings": { "icon": "care", "title": "Specialist Care", "text": "Garment care guidance for natural wool, flax, and leather." } },
+        "t4": { "type": "guarantee", "settings": { "icon": "returns", "title": "30-Day Returns", "text": "Prepaid courier returns within thirty days of delivery." } }
+      },
+      "block_order": ["t1", "t2", "t3", "t4"],
+      "settings": {
+        "surface_tone": "surface"
+      }
     }
   },
   "order": [
-    "editorial_hero"
+    "editorial_hero",
+    "marquee_ribbon",
+    "featured_collection",
+    "shop_by_color",
+    "horizontal_lookbook",
+    "atelier_story",
+    "shop_the_look",
+    "editorial_statement",
+    "lookbook_pillars",
+    "collections_showcase",
+    "client_reviews",
+    "closing_banner",
+    "trust_bar"
   ]
 }

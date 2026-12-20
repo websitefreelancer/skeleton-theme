@@ -1,62 +1,251 @@
 {% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+  SPAND Cart Page
+  Supports empty state, quantity stepper, order note, line totals, and checkout.
 {% endcomment %}
 
-<div class="spand-section spand-cart">
-  <h1 class="spand-h1">{{ 'cart.title' | t }}</h1>
+<section class="spand-section spand-cart">
+  <header class="spand-cart__header">
+    <div>
+      <p class="spand-eyebrow">{{ shop.name | escape }}</p>
+      <h1 class="spand-h1">{{ 'cart.title' | t }}</h1>
+    </div>
+    <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--underline">
+      {{ 'cart.continue_shopping' | t }}
+    </a>
+  </header>
 
-  <form action="{{ routes.cart_url }}" method="post">
-    <table class="spand-cart__table">
-      {% for item in cart.items %}
-        <tr>
-          <td class="spand-cart__thumb-cell">
-            {% render 'spand-image',
-              image: item.image,
-              context: 'product',
-              ratio: section.settings.desktop_image_ratio,
-              mobile_ratio: section.settings.mobile_image_ratio,
-              custom_width: section.settings.custom_ratio_width,
-              custom_height: section.settings.custom_ratio_height,
-              fit: section.settings.image_fit,
-              position: section.settings.image_position,
-              widths: '120, 180, 240, 300',
-              sizes: '96px',
-              max_width: 300,
-              loading: 'eager',
-              url: item.url,
-              alt: item.product.title,
-              placeholder: 'product-1'
-            %}
-          </td>
-          <td>
-            <p>{{ item.product.title | escape }}</p>
-            {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-          </td>
-          <td>
-            <input type="text" name="updates[]" value="{{ item.quantity }}">
-            <input type="submit" value="{{ 'cart.update' | t }}">
-          </td>
-        </tr>
-      {% endfor %}
-    </table>
+  {%- if cart.item_count == 0 -%}
+    <div class="spand-cart__empty">
+      <p class="spand-lead">{{ 'cart.empty' | t }}</p>
+      <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
+        {{ 'cart.continue_shopping' | t }}
+      </a>
+    </div>
+  {%- else -%}
+    <form action="{{ routes.cart_url }}" method="post" class="spand-cart__form">
+      <div class="spand-cart__items">
+        {% for item in cart.items %}
+          <article class="spand-cart-item">
+            <div class="spand-cart-item__media">
+              {% render 'spand-image',
+                image: item.image,
+                context: 'product',
+                ratio: section.settings.desktop_image_ratio,
+                mobile_ratio: section.settings.mobile_image_ratio,
+                custom_width: section.settings.custom_ratio_width,
+                custom_height: section.settings.custom_ratio_height,
+                fit: section.settings.image_fit,
+                position: section.settings.image_position,
+                widths: '120, 180, 240, 300',
+                sizes: '110px',
+                max_width: 300,
+                loading: 'eager',
+                url: item.url,
+                alt: item.product.title,
+                fallback_asset: 'spand-look-1.jpg',
+                fallback_width: 900,
+                fallback_height: 1200
+              %}
+            </div>
 
-    <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-  </form>
-</div>
+            <div class="spand-cart-item__details">
+              <div class="spand-cart-item__top">
+                <div>
+                  <a href="{{ item.url }}" class="spand-cart-item__title spand-h4">{{ item.product.title | escape }}</a>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="spand-cart-item__variant">{{ item.variant.title | escape }}</p>
+                  {%- endunless -%}
+                </div>
+                <span class="spand-cart-item__line-price">{{ item.final_line_price | money }}</span>
+              </div>
+
+              <div class="spand-cart-item__actions">
+                <div class="spand-cart-item__qty">
+                  <label for="CartQty-{{ item.index | plus: 1 }}" class="visually-hidden">{{ 'products.product.quantity' | t }}</label>
+                  <input
+                    id="CartQty-{{ item.index | plus: 1 }}"
+                    type="number"
+                    name="updates[]"
+                    min="0"
+                    value="{{ item.quantity }}"
+                  >
+                  <button type="submit" class="spand-btn spand-btn--outline spand-cart-item__update">
+                    {{ 'cart.update' | t }}
+                  </button>
+                </div>
+                <a href="{{ item.url_to_remove }}" class="spand-cart-item__remove">{{ 'cart.remove' | t }}</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <aside class="spand-cart__summary">
+        <div class="spand-cart__note">
+          <label for="SpandCartNote" class="spand-eyebrow">{{ 'cart.note_label' | t }}</label>
+          <textarea
+            id="SpandCartNote"
+            name="note"
+            rows="3"
+            placeholder="{{ 'cart.note_placeholder' | t }}"
+          >{{ cart.note }}</textarea>
+        </div>
+
+        <div class="spand-cart__subtotal-row">
+          <span class="spand-eyebrow">{{ 'cart.subtotal' | t }}</span>
+          <strong class="spand-h3">{{ cart.total_price | money }}</strong>
+        </div>
+
+        <p class="spand-cart__taxes">{{ 'cart.taxes_note' | t }}</p>
+
+        <button type="submit" name="checkout" class="spand-btn spand-btn--solid spand-cart__checkout">
+          {{ 'cart.checkout' | t }}
+        </button>
+      </aside>
+    </form>
+  {%- endif -%}
+</section>
 
 {% stylesheet %}
-  .spand-cart__table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 1.5rem;
+  .spand-cart__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--spand-color-border);
+    margin-bottom: 2.25rem;
   }
 
-  .spand-cart__thumb-cell {
-    width: 6rem;
-    padding-right: 1rem;
+  .spand-cart__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.5rem;
+    padding-block: 4rem;
+  }
+
+  .spand-cart__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-cart__form {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+      gap: 4rem;
+    }
+  }
+
+  .spand-cart__items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .spand-cart-item {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-cart-item__details {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .spand-cart-item__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .spand-cart-item__title {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-cart-item__variant {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-cart-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .spand-cart-item__qty {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .spand-cart-item__qty input {
+    width: 4.25rem;
+    text-align: center;
+  }
+
+  .spand-cart-item__update {
+    padding-block: 0.55rem;
+    padding-inline: 1rem;
+    font-size: 0.75rem;
+  }
+
+  .spand-cart-item__remove {
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+    text-underline-offset: 0.2em;
+  }
+
+  .spand-cart__summary {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background-color: var(--spand-color-surface);
+    border: 1px solid var(--spand-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .spand-cart__note {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spand-cart__note textarea {
+    width: 100%;
+  }
+
+  .spand-cart__subtotal-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-cart__taxes {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-cart__checkout {
+    width: 100%;
   }
 {% endstylesheet %}
 

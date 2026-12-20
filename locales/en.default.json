@@ -2,25 +2,90 @@
   "accessibility": {
     "skip_to_content": "Skip to content"
   },
+  "general": {
+    "social_media": "Social media"
+  },
   "products": {
     "product": {
       "add_to_cart": "Add to cart",
+      "atelier_piece": "Atelier Edition",
+      "breadcrumbs": "Breadcrumbs",
       "close": "Close",
+      "colorway_label": "Colorway",
+      "decrease_quantity": "Decrease quantity",
+      "demo_pair_one_title": "Sculpted Leather Tote",
+      "demo_pair_two_title": "Cashmere Ribbed Knit",
       "gallery_thumbnail": "Load media {{ index }} in gallery",
+      "has_video": "Product video",
+      "home": "Home",
+      "in_stock": "In stock",
+      "increase_quantity": "Increase quantity",
+      "new_badge": "New",
+      "quantity": "Quantity",
       "quick_view": "Quick view",
+      "sale": "Sale",
+      "size_guide": "Size guide",
       "sold_out": "Sold out",
       "view_full_details": "View full details"
     }
   },
   "sections": {
+    "spand_contact": {
+      "email": "Email",
+      "email_label": "Direct Email",
+      "flagship_label": "Flagship Atelier",
+      "hours_label": "Studio Hours",
+      "message": "Message",
+      "name": "Name",
+      "phone": "Phone (optional)",
+      "success_message": "Thank you for your inquiry. Our concierge team will respond within one business day."
+    },
+    "footer": {
+      "back_to_top": "Back to top",
+      "fallback_collections": "Collections",
+      "fallback_shop_all": "Shop All",
+      "legal_navigation": "Footer navigation",
+      "newsletter_email": "Email address",
+      "newsletter_placeholder": "Enter your email",
+      "newsletter_success": "Thank you for subscribing."
+    },
+    "header": {
+      "account": "Account",
+      "all_pieces": "Shop All Pieces",
+      "by_category": "By Silhouette",
+      "curated_edits": "Curated Edits",
+      "fallback_collections": "Collections",
+      "fallback_shop": "Shop",
+      "featured_pieces": "In Focus",
+      "main_navigation": "Main navigation",
+      "mega_promo_one": "Autumn Outerwear",
+      "mega_promo_two": "Sculpted Leather Goods",
+      "menu": "Menu",
+      "mobile_navigation": "Mobile navigation",
+      "new_arrivals": "New Arrivals",
+      "on_sale": "Editorial Archive"
+    },
+    "spand_shop_look": {
+      "shop_piece": "Shop Piece"
+    },
+    "spand_marquee": {
+      "name": "Editorial highlights"
+    },
+    "spand_trust": {
+      "name": "Atelier guarantees"
+    },
+    "spand_announcement": {
+      "name": "Announcement bar"
+    },
     "spand_editorial_hero": {
       "name": "SPAND Editorial Hero"
     }
   },
   "404": {
-    "title": "404",
+    "back_to_shopping": "Back to shopping",
     "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
+    "subtitle": "The page you are looking for may have moved or no longer exists.",
+    "title": "404"
   },
   "blog": {
     "article_comments": "Comments",
@@ -29,13 +94,22 @@
     "comment_form_email": "Email",
     "comment_form_name": "Name",
     "comment_form_submit": "Post",
-    "comment_form_title": "Add a comment"
+    "comment_form_title": "Add a comment",
+    "demo_excerpt": "Inside our European partner mills—exploring raw fiber provenance, unhurried weaving, and lasting garment care.",
+    "journal_eyebrow": "Editorial Journal",
+    "read_story": "Read Story"
   },
   "cart": {
     "checkout": "Checkout",
+    "continue_shopping": "Continue shopping",
+    "empty": "Your shopping bag is currently empty.",
+    "note_label": "Order note",
+    "note_placeholder": "Add gift message or studio instructions",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "taxes_note": "Shipping and taxes calculated at checkout.",
     "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
+    "update": "Update"
   },
   "customers": {
     "login": {
@@ -46,6 +120,14 @@
     }
   },
   "collections": {
+    "apply_filters": "Apply filters",
+    "clear_filters": "Clear all",
+    "filter_and_sort": "Filter & Sort",
+    "grid_columns": "Grid columns",
+    "price_from": "From",
+    "price_to": "To",
+    "products_count": "{{ count }} pieces",
+    "sort_by": "Sort by",
     "title": "Collections"
   },
   "gift_card": {
@@ -62,8 +144,18 @@
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search articles, pages, or products",
+    "placeholder": "Search trench, cashmere, leather...",
     "submit": "Search",
+    "clear": "Clear",
+    "close": "Close search",
+    "loading": "Searching atelier catalog...",
+    "popular_heading": "Popular Searches",
+    "featured_heading": "Featured Atelier Pieces",
+    "suggestions_heading": "Suggestions",
+    "collections_heading": "Collections",
+    "editorial_heading": "Editorial & Pages",
+    "products_heading": "Products",
+    "view_all": "View all results",
     "no_results_html": "No results found for {{ terms }}",
     "results_for_html": "{{ count }} results found for {{ terms }}"
   }

@@ -1,0 +1,145 @@
+{%- liquid
+  assign heading_id = 'SpandStatement-' | append: section.id
+  assign surface_tone = section.settings.surface_tone | default: 'background'
+  assign cta_class = 'spand-btn--underline'
+  case section.settings.cta_style
+    when 'solid'
+      assign cta_class = 'spand-btn--solid'
+    when 'outline'
+      assign cta_class = 'spand-btn--outline'
+  endcase
+-%}
+
+<section
+  id="SpandStatement-{{ section.id }}"
+  class="spand-statement spand-surface--{{ surface_tone }} full-width spand-section"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-container spand-container--narrow spand-statement__inner" data-spand-reveal>
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="spand-eyebrow spand-statement__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.quote != blank -%}
+      <h2 id="{{ heading_id }}" class="spand-statement__quote spand-h2">
+        {{ section.settings.quote }}
+      </h2>
+    {%- endif -%}
+
+    {%- if section.settings.caption != blank -%}
+      <div class="spand-statement__caption spand-rte">
+        {{ section.settings.caption }}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+      <div class="spand-statement__actions">
+        <a href="{{ section.settings.cta_url }}" class="spand-btn {{ cta_class }}">
+          {{ section.settings.cta_label | escape }}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-statement {
+    border-block: 1px solid var(--spand-color-border);
+  }
+
+  .spand-statement__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.5rem;
+  }
+
+  .spand-statement__eyebrow {
+    color: var(--spand-color-muted);
+  }
+
+  .spand-statement__quote {
+    max-width: 28ch;
+    line-height: 1.2;
+  }
+
+  .spand-statement__caption {
+    max-width: 46ch;
+    color: var(--spand-color-muted);
+    font-size: 0.9375rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_editorial_statement.name",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Edition 04 · Material Manifesto"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "quote",
+      "label": "t:labels.heading",
+      "default": "Designed in quiet proportion—garments that soften, drape, and endure beyond a single season."
+    },
+    {
+      "type": "richtext",
+      "id": "caption",
+      "label": "t:labels.description",
+      "default": "<p>Produced in small runs alongside family-owned European mills using undyed and low-impact natural fibers.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:labels.cta_label",
+      "default": "Explore Our Craft"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "t:labels.cta_url"
+    },
+    {
+      "type": "select",
+      "id": "cta_style",
+      "label": "t:labels.cta_style",
+      "options": [
+        { "value": "solid", "label": "t:options.button_style.solid" },
+        { "value": "outline", "label": "t:options.button_style.outline" },
+        { "value": "underline", "label": "t:options.button_style.underline" }
+      ],
+      "default": "underline"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "sand", "label": "t:labels.sand" },
+        { "value": "surface", "label": "t:labels.surface" }
+      ],
+      "default": "background"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_editorial_statement.presets.centered",
+      "category": "t:sections.spand_editorial_hero.category"
+    },
+    {
+      "name": "t:sections.spand_editorial_statement.presets.sand",
+      "category": "t:sections.spand_editorial_hero.category",
+      "settings": {
+        "surface_tone": "sand"
+      }
+    }
+  ]
+}
+{% endschema %}

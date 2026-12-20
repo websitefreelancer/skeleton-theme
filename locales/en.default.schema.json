@@ -15,6 +15,7 @@
     "collection_card": "Collection card",
     "collections_grid": "Collections grid",
     "colors": "Colors",
+    "color_swatches": "Color swatches",
     "column": "Column",
     "content": "Content",
     "custom_code": "Custom code",
@@ -54,8 +55,12 @@
     "accent": "Accent",
     "alignment": "Alignment",
     "animation_duration": "Reveal duration",
+    "atelier_address": "Flagship address",
+    "atelier_email": "Concierge email",
+    "atelier_hours": "Studio hours",
     "background": "Background",
     "body_font_size": "Base body font size",
+    "bottom_menu": "Bottom bar menu",
     "button_corner_radius": "Button corner radius",
     "button_letter_spacing": "Button letter spacing",
     "button_padding_x": "Button horizontal padding",
@@ -63,11 +68,15 @@
     "button_style": "Button style",
     "button_text_transform": "Button text case",
     "collection_card_image_ratio": "Default collection card ratio",
+    "columns_desktop": "Desktop columns",
     "cta_label": "Button label",
+    "cta_secondary_label": "Secondary button label",
+    "cta_secondary_url": "Secondary button link",
     "cta_style": "Button style",
     "cta_url": "Button link",
     "custom_body_end_scripts": "Body end scripts",
     "custom_body_start_scripts": "Body start scripts",
+    "custom_color_swatches": "Color name to hex code map",
     "custom_css": "Custom CSS",
     "custom_head_scripts": "Head scripts",
     "custom_ratio_height": "Custom ratio height",
@@ -75,20 +84,37 @@
     "default_image_fit": "Default image fitting",
     "default_image_position": "Default image position",
     "default_image_ratio": "Default image ratio",
+    "demo_color_name": "Demo colorway label (when product has single variant)",
     "description": "Description",
     "desktop_image": "Desktop image",
     "desktop_image_height": "Desktop image height",
     "desktop_image_ratio": "Desktop image ratio",
+    "desktop_layout": "Desktop layout",
     "desktop_page_margin": "Desktop page gutter",
+    "dropdown_style": "Dropdown style",
     "eager_load": "Prioritize above-the-fold loading (LCP)",
     "editorial_image_ratio": "Default editorial image ratio",
     "enable_animations": "Enable scroll reveal animations",
+    "enable_card_video": "Show video on product cards",
+    "enable_filtering": "Enable storefront filtering",
     "enable_hover_media": "Show second media on hover",
+    "enable_pin_scroll": "Enable pinned GSAP horizontal scroll",
+    "enable_quick_add": "Show Quick Add button",
     "enable_quick_view": "Enable quick view",
+    "enable_sorting": "Enable sorting",
+    "enable_sticky_atc": "Enable sticky Add to Cart bar",
     "enhanced_focus_indicators": "Enhanced keyboard focus indicators",
     "eyebrow": "Eyebrow",
+    "fallback_banner": "Show editorial banner fallback",
+    "fallback_description": "Fallback editorial description (when product description is empty)",
+    "fallback_label": "Fallback eyebrow label (when vendor is empty)",
+    "fallback_links": "Fallback links when menu is empty",
+    "fallback_price": "Fallback price ($)",
     "favicon": "Favicon",
+    "fit_position": "Fit indicator (1 small – 5 relaxed)",
     "foreground": "Foreground",
+    "form_heading": "Form heading",
+    "gallery_layout": "Desktop gallery layout",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
     "heading": "Heading",
@@ -99,49 +125,78 @@
     "heading_tag": "Heading element",
     "hero_height": "Hero height",
     "horizontal_alignment": "Horizontal alignment",
+    "hotspot_left": "Pin horizontal position",
+    "hotspot_top": "Pin vertical position",
+    "icon": "Icon",
     "image": "Image",
     "image_fit": "Image fitting",
     "image_link": "Image link",
     "image_loading_default": "Default image loading",
     "image_position": "Image position / focal point",
     "image_ratio": "Image ratio",
+    "include_color_options": "Include product color options automatically",
     "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
     "logo": "Logo",
     "logo_width": "Logo width",
     "media_corner_radius": "Media corner radius",
+    "mega_menu_items": "Mega menu items (comma-separated)",
     "menu": "Menu",
+    "menu_item_trigger": "Parent menu item name",
     "mobile_custom_ratio_height": "Mobile custom ratio height",
     "mobile_custom_ratio_width": "Mobile custom ratio width",
     "mobile_image": "Mobile image (optional)",
     "mobile_image_height": "Mobile image height",
     "mobile_image_ratio": "Mobile image ratio",
+    "open_by_default": "Open by default",
     "overlay_color": "Overlay color",
     "overlay_opacity": "Overlay opacity",
     "padding": "Padding",
     "page_margin": "Mobile page gutter",
     "page_width": "Maximum content width",
+    "products_to_show": "Maximum products to show",
     "reduce_motion": "Force reduced motion",
+    "related_color_products": "Color sibling products",
     "sand": "Sand",
     "section_spacing_desktop": "Desktop section spacing",
     "section_spacing_mobile": "Mobile section spacing",
+    "show_banner": "Show collection banner",
+    "show_border": "Show bottom hairline border",
+    "show_breadcrumbs": "Show breadcrumbs",
+    "show_collection_fallback": "Fallback to collection products when empty",
+    "show_demo_color_info": "Show demo color swatches when product has one variant",
+    "show_dynamic_checkout": "Show dynamic checkout button",
+    "show_editorial_card": "Show in-grid editorial card",
+    "show_image": "Show image",
+    "show_large_wordmark": "Show oversized footer wordmark",
     "show_payment_icons": "Show payment icons",
+    "show_powered_by": "Show Powered by Shopify",
+    "show_search": "Show search icon",
+    "show_size_guide": "Show size guide modal",
+    "show_swatch_hex_codes": "Show hex color codes in Shop by Color",
+    "show_social": "Show social links",
     "social_facebook_link": "Facebook URL",
     "social_instagram_link": "Instagram URL",
     "social_pinterest_link": "Pinterest URL",
     "social_tiktok_link": "TikTok URL",
     "social_x_link": "X (Twitter) URL",
     "social_youtube_link": "YouTube URL",
+    "sticky_header": "Enable sticky header",
     "surface": "Surface",
+    "surface_tone": "Section background tone",
+    "swatch_style": "Swatch display style",
     "taupe": "Taupe",
     "text": "Text",
     "text_color": "Text color",
     "text_style": "Text style",
     "thumbnail_image_ratio": "Thumbnail image ratio",
     "use_editorial_serif_headings": "Use Georgia editorial serif for headings",
-    "vertical_alignment": "Vertical alignment"
+    "vertical_alignment": "Vertical alignment",
+    "video": "Shopify-hosted video",
+    "video_mode": "Card video behavior"
   },
   "info": {
+    "custom_color_swatches": "One pair per line in 'Color Name: #HEXCODE' format. Used across product cards, PDP swatches, and Shop by Color.",
     "custom_css": "Applied after core SPAND styles. Avoid invalid CSS syntax.",
     "custom_ratio": "Used when Image ratio is set to Custom (width : height).",
     "custom_scripts": "Optional third-party snippets or verification tags. Use with care to preserve storefront performance.",
@@ -152,6 +207,7 @@
     "image_fit": "Cover crops to fill the ratio without stretching. Contain preserves the full image inside the frame. Natural retains the original dimensions.",
     "image_position": "Choose 'Shopify focal point' to respect the focal point set on the image in Shopify Files, or override alignment here.",
     "image_ratio": "Controls container aspect ratio. 'Adapt to image' matches the uploaded image; 'Auto width' uses natural dimensions.",
+    "mega_menu_items": "Top-level menu titles that expand as a full-width Mega Menu. Other menu items with sublinks open as a normal dropdown submenu.",
     "mobile_image_ratio": "Leave on 'Inherit desktop ratio' to mirror the desktop ratio on smaller screens.",
     "reduce_motion": "Disables reveal transitions for all visitors in addition to respecting OS reduced-motion preferences."
   },
@@ -169,6 +225,18 @@
     "direction": {
       "horizontal": "Horizontal",
       "vertical": "Vertical"
+    },
+    "dropdown_style": {
+      "mega": "Mega menu",
+      "submenu": "Normal submenu"
+    },
+    "footer_fallback": {
+      "care": "Client care & policies",
+      "shop": "Shop links"
+    },
+    "gallery_layout": {
+      "grid": "2-column editorial grid",
+      "thumbnails": "Single stage + thumbnails"
     },
     "hero_height": {
       "adapt": "Adapt to image",
@@ -231,6 +299,17 @@
       "large": "Large",
       "small": "Small"
     },
+    "split_layout": {
+      "image_first": "Image left",
+      "text_first": "Image right"
+    },
+    "surface_tone": {
+      "dark": "Dark"
+    },
+    "swatch_style": {
+      "color": "Color dot",
+      "image": "Product thumbnail"
+    },
     "text_style": {
       "title": "Title",
       "subtitle": "Subtitle",
@@ -244,6 +323,10 @@
       "bottom": "Bottom",
       "center": "Center",
       "top": "Top"
+    },
+    "video_mode": {
+      "autoplay": "Autoplay muted in view",
+      "hover": "Play on hover"
     }
   },
   "blocks": {
@@ -252,9 +335,130 @@
     }
   },
   "sections": {
+    "collection": {
+      "promo_header": "In-grid editorial card"
+    },
+    "header": {
+      "blocks": {
+        "mega_promo": "Mega menu promo",
+        "nav_dropdown": "Dynamic submenu item"
+      }
+    },
+    "spand_announcement": {
+      "name": "SPAND Announcement Bar"
+    },
+    "spand_contact": {
+      "atelier_header": "Atelier information",
+      "name": "SPAND Contact & Concierge"
+    },
+    "spand_editorial_banner": {
+      "name": "SPAND Editorial Banner",
+      "presets": {
+        "left_aligned": "Banner (Left Aligned)",
+        "wide": "Banner (Centered Wide)"
+      }
+    },
     "spand_editorial_hero": {
       "name": "SPAND Editorial Hero",
-      "category": "Editorial"
+      "category": "Editorial",
+      "presets": {
+        "bottom_left": "Hero (Bottom Left)",
+        "centered": "Hero (Centered)",
+        "full_viewport": "Hero (Full Viewport)"
+      }
+    },
+    "spand_editorial_statement": {
+      "name": "SPAND Statement",
+      "presets": {
+        "centered": "Statement (Minimal)",
+        "sand": "Statement (Sand)"
+      }
+    },
+    "spand_featured_collection": {
+      "blocks": {
+        "tab": "Collection tab"
+      },
+      "name": "SPAND Featured Grid",
+      "presets": {
+        "four_column": "Featured (4 Columns)",
+        "three_column": "Featured (3 Columns)"
+      }
+    },
+    "spand_footer": {
+      "blocks": {
+        "brand": "Brand & social",
+        "newsletter": "Newsletter"
+      }
+    },
+    "spand_horizontal": {
+      "blocks": {
+        "look": "Look slide"
+      },
+      "name": "SPAND Horizontal Scroll"
+    },
+    "spand_image_with_text": {
+      "name": "SPAND Image with Text",
+      "presets": {
+        "image_left": "Split (Image Left)",
+        "image_right": "Split (Image Right)"
+      }
+    },
+    "spand_marquee": {
+      "blocks": {
+        "item": "Ticker item"
+      },
+      "name": "SPAND Editorial Ticker"
+    },
+    "spand_multicolumn": {
+      "name": "SPAND Editorial Grid",
+      "presets": {
+        "three_column": "Pillars (3 Columns)",
+        "two_column": "Lookbook (2 Columns)"
+      }
+    },
+    "spand_product": {
+      "blocks": {
+        "buy_buttons": "Buy buttons",
+        "collapsible_tab": "Collapsible tab",
+        "complementary": "Pair with",
+        "fit_scale": "Fit scale",
+        "price": "Price & stock",
+        "quantity": "Quantity selector",
+        "related_colors": "Related colors",
+        "title": "Product title",
+        "trust_notes": "Atelier highlights",
+        "variant_picker": "Swatches & options",
+        "vendor": "Vendor label"
+      }
+    },
+    "spand_recommendations": {
+      "name": "SPAND Recommendations"
+    },
+    "spand_shop_by_color": {
+      "blocks": {
+        "swatch": "Color swatch"
+      },
+      "name": "SPAND Shop by Color"
+    },
+    "spand_shop_look": {
+      "blocks": {
+        "hotspot": "Product hotspot"
+      },
+      "name": "SPAND Shop the Look"
+    },
+    "spand_testimonials": {
+      "author": "Reviewer name",
+      "blocks": {
+        "review": "Client review"
+      },
+      "meta": "Location / verified label",
+      "name": "SPAND Client Reviews"
+    },
+    "spand_trust": {
+      "blocks": {
+        "item": "Guarantee item"
+      },
+      "name": "SPAND Guarantees Bar"
     }
   }
 }

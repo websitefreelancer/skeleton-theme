@@ -6,54 +6,105 @@
 {% endcomment %}
 
 <div class="spand-section">
-  <h1 class="spand-h1">{{ 'collections.title' | t }}</h1>
+  <header class="spand-collections__header">
+    <p class="spand-eyebrow">{{ shop.name | escape }}</p>
+    <h1 class="spand-h1">{{ 'collections.title' | t }}</h1>
+  </header>
 
   <div
     class="collections {{ section.settings.grid_item_width }}"
     style="--grid-gap: {{ section.settings.grid_gap }}px"
   >
-    {% for collection in collections %}
-      {%- liquid
-        if forloop.index <= 4
-          assign card_loading = 'eager'
-        else
-          assign card_loading = settings.image_loading_default | default: 'lazy'
-        endif
-      -%}
-      <a class="collection-card" href="{{ collection.url }}">
-        {% render 'spand-image',
-          image: collection.featured_image,
-          context: 'collection',
-          ratio: section.settings.desktop_image_ratio,
-          mobile_ratio: section.settings.mobile_image_ratio,
-          custom_width: section.settings.custom_ratio_width,
-          custom_height: section.settings.custom_ratio_height,
-          mobile_custom_width: section.settings.mobile_custom_ratio_width,
-          mobile_custom_height: section.settings.mobile_custom_ratio_height,
-          fit: section.settings.image_fit,
-          position: section.settings.image_position,
-          widths: '240, 360, 540, 720, 900',
-          sizes: '(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw',
-          max_width: 900,
-          loading: card_loading,
-          alt: collection.title,
-          placeholder: 'collection-1',
-          class: 'collection-card__image'
-        %}
+    {% if collections.size > 0 %}
+      {% for collection in collections %}
+        {%- liquid
+          if forloop.index <= 4
+            assign card_loading = 'eager'
+          else
+            assign card_loading = settings.image_loading_default | default: 'lazy'
+          endif
+        -%}
+        <a class="collection-card" href="{{ collection.url }}">
+          {% render 'spand-image',
+            image: collection.featured_image,
+            context: 'collection',
+            ratio: section.settings.desktop_image_ratio,
+            mobile_ratio: section.settings.mobile_image_ratio,
+            custom_width: section.settings.custom_ratio_width,
+            custom_height: section.settings.custom_ratio_height,
+            mobile_custom_width: section.settings.mobile_custom_ratio_width,
+            mobile_custom_height: section.settings.mobile_custom_ratio_height,
+            fit: section.settings.image_fit,
+            position: section.settings.image_position,
+            widths: '240, 360, 540, 720, 900',
+            sizes: '(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw',
+            max_width: 900,
+            loading: card_loading,
+            alt: collection.title,
+            placeholder: 'collection-1',
+            class: 'collection-card__image'
+          %}
 
-        <div class="collection-card__content">
-          <p class="spand-h4">{{ collection.title | escape }}</p>
+          <div class="collection-card__content">
+            <p class="spand-h4">{{ collection.title | escape }}</p>
 
-          {% if collection.description != blank %}
-            <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
-          {% endif %}
+            {% if collection.description != blank %}
+              <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    {% else %}
+      {%- assign sample_collections = 'Outerwear|Knitwear|Tailoring|Leather Goods' | split: '|' -%}
+      {%- assign fallback_assets = 'spand-look-1.jpg|spand-look-3.jpg|spand-atelier.jpg|spand-look-2.jpg' | split: '|' -%}
+      {% for sample_name in sample_collections %}
+        {%- liquid
+          assign asset_idx = forloop.index0 | modulo: 4
+          assign fb_asset = fallback_assets[asset_idx]
+          assign fb_w = 900
+          assign fb_h = 1200
+          if fb_asset == 'spand-atelier.jpg'
+            assign fb_w = 960
+            assign fb_h = 1280
+          endif
+          assign placeholder_name = 'collection-' | append: forloop.index
+        -%}
+        <div class="collection-card">
+          {% render 'spand-image',
+            context: 'collection',
+            ratio: section.settings.desktop_image_ratio,
+            mobile_ratio: section.settings.mobile_image_ratio,
+            custom_width: section.settings.custom_ratio_width,
+            custom_height: section.settings.custom_ratio_height,
+            mobile_custom_width: section.settings.mobile_custom_ratio_width,
+            mobile_custom_height: section.settings.mobile_custom_ratio_height,
+            fit: section.settings.image_fit,
+            position: section.settings.image_position,
+            alt: sample_name,
+            fallback_asset: fb_asset,
+            fallback_width: fb_w,
+            fallback_height: fb_h,
+            placeholder: placeholder_name,
+            class: 'collection-card__image'
+          %}
+          <div class="collection-card__content">
+            <p class="spand-h4">{{ sample_name }}</p>
+          </div>
         </div>
-      </a>
-    {% endfor %}
+      {% endfor %}
+    {% endif %}
   </div>
 </div>
 
 {% stylesheet %}
+  .spand-collections__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
   .collections {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-card-size), 100%), 1fr));

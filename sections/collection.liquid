@@ -1,15 +1,207 @@
 {% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+  SPAND Collection Listing Page (PLP)
+  Includes editorial collection header, native Shopify storefront filters & sort,
+  column layout switcher, clickable color swatches, card video support, and
+  optional in-grid editorial feature card.
 {% endcomment %}
 
-<div class="spand-section">
-  <h1 class="spand-h1">{{ collection.title | escape }}</h1>
+{%- liquid
+  assign filter_drawer_id = 'SpandFilters-' | append: section.id
+  assign default_cols = section.settings.columns_desktop | default: '4'
+-%}
 
-  <div class="collection-products spand-grid spand-grid--4">
-    {% paginate collection.products by 20 %}
+<section class="spand-collection spand-section" data-spand-collection>
+  {%- if section.settings.show_banner -%}
+    <header class="spand-collection__banner">
+      <div class="spand-collection__banner-copy">
+        <p class="spand-eyebrow">{{ 'collections.title' | t }}</p>
+        <h1 class="spand-h1">{{ collection.title | escape }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="spand-lead spand-rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+      {%- if collection.image != blank or section.settings.fallback_banner -%}
+        <div class="spand-collection__banner-media">
+          {% render 'spand-image',
+            image: collection.image,
+            context: 'editorial',
+            ratio: '16/9',
+            mobile_ratio: '16/9',
+            fit: 'cover',
+            widths: '375, 550, 750, 1100',
+            sizes: '(min-width: 64rem) 46vw, 100vw',
+            max_width: 1100,
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: collection.title,
+            fallback_asset: 'spand-banner.jpg',
+            fallback_width: 1600,
+            fallback_height: 900
+          %}
+        </div>
+      {%- endif -%}
+    </header>
+  {%- else -%}
+    <h1 class="spand-h1">{{ collection.title | escape }}</h1>
+  {%- endif -%}
+
+  <nav class="spand-collection__pills" aria-label="Collection categories">
+    <a
+      href="{{ routes.all_products_collection_url }}"
+      class="spand-collection__pill{% if collection.handle == 'all' %} is-active{% endif %}"
+    >
+      All Pieces
+    </a>
+    {%- assign nav_handles = 'outerwear|knitwear|tailoring|leather-goods' | split: '|' -%}
+    {%- for cat_handle in nav_handles -%}
+      {%- assign cat_col = collections[cat_handle] -%}
+      {%- if cat_col != blank -%}
+        <a
+          href="{{ cat_col.url }}"
+          class="spand-collection__pill{% if collection.handle == cat_handle %} is-active{% endif %}"
+        >
+          {{ cat_col.title | escape }}
+          <span>({{ cat_col.products_count }})</span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+
+  <div class="spand-collection__toolbar">
+    <div class="spand-collection__toolbar-left">
+      {%- if section.settings.enable_filtering and collection.filters.size > 0 -%}
+        <button
+          type="button"
+          class="spand-btn spand-btn--outline spand-collection__filter-btn"
+          data-spand-drawer-open="{{ filter_drawer_id }}"
+        >
+          {{ 'collections.filter_and_sort' | t }}
+        </button>
+      {%- endif -%}
+      <span class="spand-collection__count">
+        {{ 'collections.products_count' | t: count: collection.products_count }}
+      </span>
+    </div>
+
+    <div class="spand-collection__toolbar-right">
+      <div class="spand-collection__cols" role="group" aria-label="{{ 'collections.grid_columns' | t }}">
+        <button type="button" class="spand-col-btn{% if default_cols == '2' %} is-active{% endif %}" data-spand-grid-cols="2">2</button>
+        <button type="button" class="spand-col-btn{% if default_cols == '3' %} is-active{% endif %}" data-spand-grid-cols="3">3</button>
+        <button type="button" class="spand-col-btn{% if default_cols == '4' %} is-active{% endif %}" data-spand-grid-cols="4">4</button>
+      </div>
+
+      {%- if section.settings.enable_sorting -%}
+        <form class="spand-collection__sort-form" method="get">
+          <label for="SpandSort-{{ section.id }}" class="visually-hidden">{{ 'collections.sort_by' | t }}</label>
+          <select id="SpandSort-{{ section.id }}" name="sort_by" data-spand-sort-select>
+            {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
+                {{ option.name | escape }}
+              </option>
+            {%- endfor -%}
+          </select>
+        </form>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if section.settings.enable_filtering and collection.filters.size > 0 -%}
+    <dialog id="{{ filter_drawer_id }}" class="spand-drawer" aria-label="{{ 'collections.filter_and_sort' | t }}">
+      <div class="spand-drawer__panel">
+        <div class="spand-drawer__head">
+          <span class="spand-eyebrow">{{ 'collections.filter_and_sort' | t }}</span>
+          <button type="button" class="spand-drawer__close" data-spand-drawer-close aria-label="{{ 'products.product.close' | t }}">&times;</button>
+        </div>
+
+        <form class="spand-filters-form" method="get">
+          {%- if collection.sort_by != blank -%}
+            <input type="hidden" name="sort_by" value="{{ collection.sort_by | escape }}">
+          {%- endif -%}
+
+          {%- for filter in collection.filters -%}
+            <details class="spand-accordion" open>
+              <summary class="spand-accordion__summary">
+                <span>{{ filter.label | escape }}</span>
+                <span class="spand-accordion__icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="spand-accordion__content">
+                {%- case filter.type -%}
+                  {%- when 'list' or 'boolean' -%}
+                    <ul class="spand-filter-list">
+                      {%- for value in filter.values -%}
+                        <li>
+                          <label class="spand-filter-check">
+                            <input
+                              type="checkbox"
+                              name="{{ value.param_name }}"
+                              value="{{ value.value | escape }}"
+                              {% if value.active %}checked{% endif %}
+                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                            >
+                            <span>{{ value.label | escape }} ({{ value.count }})</span>
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- when 'price_range' -%}
+                    <div class="spand-filter-price">
+                      <label>
+                        <span class="spand-eyebrow">{{ 'collections.price_from' | t }}</span>
+                        <input
+                          type="number"
+                          name="{{ filter.min_value.param_name }}"
+                          value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                          min="0"
+                          placeholder="0"
+                        >
+                      </label>
+                      <label>
+                        <span class="spand-eyebrow">{{ 'collections.price_to' | t }}</span>
+                        <input
+                          type="number"
+                          name="{{ filter.max_value.param_name }}"
+                          value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                          min="0"
+                          placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                        >
+                      </label>
+                    </div>
+                {%- endcase -%}
+              </div>
+            </details>
+          {%- endfor -%}
+
+          <div class="spand-filters-form__actions">
+            <button type="submit" class="spand-btn spand-btn--solid">{{ 'collections.apply_filters' | t }}</button>
+            <a href="{{ collection.url }}" class="spand-btn spand-btn--underline">{{ 'collections.clear_filters' | t }}</a>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  {%- endif -%}
+
+  <div class="spand-collection__active-filters" data-spand-active-filters>
+    {%- assign has_active_filters = false -%}
+    {%- for filter in collection.filters -%}
+      {%- for value in filter.active_values -%}
+        {%- assign has_active_filters = true -%}
+        <a href="{{ value.url_to_remove }}" class="spand-active-chip">
+          <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+          <span aria-hidden="true">&times;</span>
+        </a>
+      {%- endfor -%}
+    {%- endfor -%}
+    {%- if has_active_filters -%}
+      <a href="{{ collection.url }}" class="spand-active-chip spand-active-chip--clear">{{ 'collections.clear_filters' | t }}</a>
+    {%- endif -%}
+  </div>
+
+  {% paginate collection.products by 20 %}
+    <div
+      class="collection-products spand-grid spand-grid--{{ default_cols }}"
+      data-spand-collection-grid
+    >
       {% for product in collection.products %}
         {%- liquid
           if forloop.index <= 4
@@ -17,34 +209,268 @@
           else
             assign card_loading = settings.image_loading_default | default: 'lazy'
           endif
+          assign color_tokens = '|'
+          for opt in product.options_with_values
+            assign o_down = opt.name | downcase
+            if o_down == 'color' or o_down == 'colour' or o_down == 'colorway' or o_down == 'shade'
+              for v in opt.values
+                assign v_down = v | downcase
+                assign color_tokens = color_tokens | append: v_down | append: '|'
+              endfor
+            endif
+          endfor
         -%}
-        {% render 'spand-product-card',
-          product: product,
-          section_id: section.id,
-          ratio: section.settings.desktop_image_ratio,
-          mobile_ratio: section.settings.mobile_image_ratio,
-          custom_width: section.settings.custom_ratio_width,
-          custom_height: section.settings.custom_ratio_height,
-          mobile_custom_width: section.settings.mobile_custom_ratio_width,
-          mobile_custom_height: section.settings.mobile_custom_ratio_height,
-          fit: section.settings.image_fit,
-          position: section.settings.image_position,
-          enable_hover_media: section.settings.enable_hover_media,
-          enable_quick_view: section.settings.enable_quick_view,
-          loading: card_loading
-        %}
+        <div class="spand-collection__item" data-spand-color-tokens="{{ color_tokens | escape }}">
+          {% render 'spand-product-card',
+            product: product,
+            section_id: section.id,
+            ratio: section.settings.desktop_image_ratio,
+            mobile_ratio: section.settings.mobile_image_ratio,
+            custom_width: section.settings.custom_ratio_width,
+            custom_height: section.settings.custom_ratio_height,
+            mobile_custom_width: section.settings.mobile_custom_ratio_width,
+            mobile_custom_height: section.settings.mobile_custom_ratio_height,
+            fit: section.settings.image_fit,
+            position: section.settings.image_position,
+            enable_hover_media: section.settings.enable_hover_media,
+            enable_card_video: section.settings.enable_card_video,
+            video_mode: section.settings.video_mode,
+            enable_quick_view: section.settings.enable_quick_view,
+            enable_quick_add: section.settings.enable_quick_add,
+            loading: card_loading
+          %}
+        </div>
+
+        {%- if section.settings.show_editorial_card and forloop.index == 4 -%}
+          <aside class="spand-plp-promo">
+            {%- assign promo_alt = section.settings.promo_heading | default: collection.title -%}
+            {% render 'spand-image',
+              image: section.settings.promo_image,
+              context: 'editorial',
+              ratio: section.settings.desktop_image_ratio,
+              mobile_ratio: section.settings.mobile_image_ratio,
+              fit: 'cover',
+              alt: promo_alt,
+              fallback_asset: 'spand-atelier.jpg',
+              fallback_width: 960,
+              fallback_height: 1280
+            %}
+            <div class="spand-plp-promo__overlay">
+              {%- if section.settings.promo_eyebrow != blank -%}
+                <p class="spand-eyebrow">{{ section.settings.promo_eyebrow | escape }}</p>
+              {%- endif -%}
+              {%- if section.settings.promo_heading != blank -%}
+                <h2 class="spand-h3">{{ section.settings.promo_heading | escape }}</h2>
+              {%- endif -%}
+              {%- if section.settings.promo_link != blank and section.settings.promo_cta != blank -%}
+                <a href="{{ section.settings.promo_link }}" class="spand-btn spand-btn--light-solid">
+                  {{ section.settings.promo_cta | escape }}
+                </a>
+              {%- endif -%}
+            </div>
+          </aside>
+        {%- endif -%}
       {% endfor %}
 
       <div class="spand-collection__pagination">
         {{ paginate | default_pagination }}
       </div>
-    {% endpaginate %}
-  </div>
-</div>
+    </div>
+  {% endpaginate %}
+</section>
 
 {% stylesheet %}
-  .collection-products {
-    margin-top: 2rem;
+  .spand-collection__banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  @media (min-width: 64rem) {
+    .spand-collection__banner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      gap: 3.5rem;
+    }
+  }
+
+  .spand-collection__banner-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .spand-collection__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .spand-collection__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .spand-collection__pill:hover,
+  .spand-collection__pill.is-active {
+    background-color: var(--spand-color-fg);
+    border-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
+  }
+
+  .spand-collection__pill span {
+    opacity: 0.72;
+  }
+
+  .spand-collection__item[hidden] {
+    display: none;
+  }
+
+  .spand-collection__active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .spand-collection__active-filters:empty {
+    display: none;
+  }
+
+  .spand-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-sand);
+    color: var(--spand-color-fg);
+    font-size: 0.75rem;
+    text-decoration: none;
+  }
+
+  .spand-active-chip--clear {
+    background-color: transparent;
+    text-decoration: underline;
+  }
+
+  .spand-collection__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-collection__toolbar-left,
+  .spand-collection__toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .spand-collection__count {
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-collection__cols {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-collection__cols {
+      display: inline-flex;
+      border: 1px solid var(--spand-color-border);
+    }
+  }
+
+  .spand-col-btn {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--spand-color-muted);
+    cursor: pointer;
+    font-size: 0.8125rem;
+  }
+
+  .spand-col-btn.is-active {
+    background-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
+  }
+
+  .spand-filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spand-filter-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .spand-filter-price {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .spand-filter-price input {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .spand-filters-form__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .spand-plp-promo {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spand-plp-promo__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    color: #ffffff;
+    background: linear-gradient(to top, rgb(34 34 34 / 72%) 0%, transparent 65%);
   }
 
   .spand-collection__pagination {
@@ -57,6 +483,41 @@
 {
   "name": "t:general.collection",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_banner",
+      "label": "t:labels.show_banner",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "fallback_banner",
+      "label": "t:labels.fallback_banner",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "t:labels.enable_filtering",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "t:labels.enable_sorting",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "4"
+    },
     {
       "type": "header",
       "content": "t:general.product_cards"
@@ -180,9 +641,69 @@
     },
     {
       "type": "checkbox",
+      "id": "enable_card_video",
+      "label": "t:labels.enable_card_video",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "video_mode",
+      "label": "t:labels.video_mode",
+      "options": [
+        { "value": "hover", "label": "t:options.video_mode.hover" },
+        { "value": "autoplay", "label": "t:options.video_mode.autoplay" }
+      ],
+      "default": "autoplay"
+    },
+    {
+      "type": "checkbox",
       "id": "enable_quick_view",
       "label": "t:labels.enable_quick_view",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:labels.enable_quick_add",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collection.promo_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_editorial_card",
+      "label": "t:labels.show_editorial_card",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "promo_image",
+      "label": "t:labels.desktop_image"
+    },
+    {
+      "type": "text",
+      "id": "promo_eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Atelier Edit"
+    },
+    {
+      "type": "text",
+      "id": "promo_heading",
+      "label": "t:labels.heading",
+      "default": "Wrapped in Quiet Proportion"
+    },
+    {
+      "type": "text",
+      "id": "promo_cta",
+      "label": "t:labels.cta_label",
+      "default": "Explore Edit"
+    },
+    {
+      "type": "url",
+      "id": "promo_link",
+      "label": "t:labels.cta_url"
     }
   ]
 }
