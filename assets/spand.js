@@ -3088,14 +3088,37 @@
 
     var indexWrap = blogSec.querySelector('[data-spand-blog-index]');
     var detailViews = blogSec.querySelectorAll('[data-spand-blog-detail]');
-    if (!indexWrap || !detailViews.length) return;
+    if (!detailViews.length) return;
+
+    var initialTitle = document.title;
+
+    if (!indexWrap) {
+      var activeSingle = blogSec.querySelector('[data-spand-blog-detail]:not([hidden])');
+      if (activeSingle) {
+        var singleTitle = activeSingle.getAttribute('data-spand-detail-title');
+        if (singleTitle) document.title = singleTitle;
+      }
+      return;
+    }
 
     var applyStoryFromUrl = function (shouldScroll) {
       var slug = '';
-      try {
-        slug = new URLSearchParams(window.location.search).get('story') || '';
-      } catch (err) {
-        slug = '';
+      var pathParts = (window.location.pathname || '').replace(/\/+$/, '').split('/');
+      var lastPart = pathParts.length ? pathParts[pathParts.length - 1] : '';
+
+      for (var p = 0; p < detailViews.length; p += 1) {
+        if (detailViews[p].getAttribute('data-spand-blog-detail') === lastPart) {
+          slug = lastPart;
+          break;
+        }
+      }
+
+      if (!slug) {
+        try {
+          slug = new URLSearchParams(window.location.search).get('story') || '';
+        } catch (err) {
+          slug = '';
+        }
       }
 
       var matched = null;
@@ -3113,6 +3136,13 @@
         detailViews[d].hidden = detailViews[d] !== matched;
       }
 
+      if (matched) {
+        var detailTitle = matched.getAttribute('data-spand-detail-title');
+        if (detailTitle) document.title = detailTitle;
+      } else {
+        document.title = initialTitle;
+      }
+
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -3124,12 +3154,12 @@
       storyLinks[l].addEventListener(
         'click',
         function (event) {
-          var targetSlug = event.currentTarget.getAttribute('data-spand-story-link');
+          var link = event.currentTarget;
+          var targetSlug = link.getAttribute('data-spand-story-link');
           if (!targetSlug || !window.history || typeof window.history.pushState !== 'function') return;
           event.preventDefault();
-          var url = new URL(window.location.href);
-          url.searchParams.set('story', targetSlug);
-          window.history.pushState({}, '', url.toString());
+          var targetUrl = link.getAttribute('href') || ('/blogs/news/' + targetSlug);
+          window.history.pushState({}, '', targetUrl);
           applyStoryFromUrl(true);
         },
         listenerOpts
@@ -3143,9 +3173,8 @@
         function (event) {
           if (!window.history || typeof window.history.pushState !== 'function') return;
           event.preventDefault();
-          var url = new URL(window.location.href);
-          url.searchParams.delete('story');
-          window.history.pushState({}, '', url.toString());
+          var backUrl = event.currentTarget.getAttribute('href') || '/blogs/news';
+          window.history.pushState({}, '', backUrl);
           applyStoryFromUrl(true);
         },
         listenerOpts

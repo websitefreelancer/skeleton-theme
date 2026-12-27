@@ -1,0 +1,162 @@
+{%- comment -%}
+  Shared full-page Atelier Journal detail renderer for demo dispatches when
+  storefront blogs have no published Shopify Admin articles yet.
+{%- endcomment -%}
+{%- liquid
+  assign demo_titles = 'Notes on Belgian Flax|Inside the Biella Wool Mill|Caring for Vegetable-Tanned Leather' | split: '|'
+  assign demo_slugs = 'notes-on-belgian-flax|inside-the-biella-wool-mill|caring-for-vegetable-tanned-leather' | split: '|'
+  assign demo_dates = 'Autumn Issue · 4 Min Read|Material Archive · 5 Min Read|Atelier Care · 3 Min Read' | split: '|'
+  assign demo_assets = 'spand-journal-flax.jpg|spand-journal-biella.jpg|spand-journal-leather.jpg' | split: '|'
+  assign demo_widths = '1600|1600|1200' | split: '|'
+  assign demo_heights = '800|800|600' | split: '|'
+  assign safe_blog_url = blog_url | default: '/blogs/news'
+  assign safe_blog_title = blog_title | default: 'News'
+  assign safe_shop_name = shop.name | default: 'SPAND'
+  assign page_title_attr = title | append: ' — ' | append: safe_shop_name
+-%}
+<article
+  class="spand-blog-detail"
+  data-spand-blog-detail="{{ slug }}"
+  data-spand-detail-title="{{ page_title_attr | escape }}"
+  {% if is_hidden %}hidden{% endif %}
+>
+  <nav class="spand-blog-detail__crumbs" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">{{ 'products.product.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ safe_blog_url }}" data-spand-story-back>{{ safe_blog_title | escape }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ title }}</span>
+  </nav>
+
+  <header class="spand-blog-detail__header">
+    <span class="spand-eyebrow">{{ date_label }}</span>
+    <h1 class="spand-blog-detail__title">{{ title }}</h1>
+    <p class="spand-blog-detail__byline">Written by {{ author }}</p>
+  </header>
+
+  <div class="spand-blog-detail__media">
+    {% render 'spand-image',
+      context: 'editorial',
+      ratio: '2/1',
+      mobile_ratio: '2/1',
+      fit: 'cover',
+      position: 'focal',
+      alt: title,
+      fallback_asset: asset,
+      fallback_width: asset_w,
+      fallback_height: asset_h
+    %}
+  </div>
+
+  <div class="spand-blog-detail__grid">
+    <div class="spand-blog-detail__prose spand-rte">
+      <p class="spand-blog-detail__lead">{{ excerpt }}</p>
+      {%- case index_num -%}
+        {%- when 1 -%}
+          <h2>Coastal Dew-Retting &amp; High-Twist Weaving</h2>
+          <p>Along the Lys river valley in West Flanders, flax grows without artificial irrigation, nourished entirely by misty North Sea rain. Once pulled rather than cut to preserve maximum staple length, stalks rest on dewy pastures so natural enzymes gently release the golden inner fiber.</p>
+          <blockquote class="spand-blog-detail__quote">
+            &ldquo;Unbleached flax holds a cool architectural crispness in warm weather while loosening into a fluid second skin after every wash.&rdquo;
+          </blockquote>
+          <h2>Tailoring Standards in the Studio</h2>
+          <p>Our heavy 320 gsm suiting linen is pre-washed with mineral enzymes in small vats before cutting single-piece sleeves and clean French seams across relaxed blazers and pleated trousers.</p>
+          <ul>
+            <li><strong>Weight:</strong> 320 gsm traceable West Flanders flax</li>
+            <li><strong>Finish:</strong> Mineral stone wash for subdued dry luster</li>
+            <li><strong>Care:</strong> Cold gentle wash or light vertical steaming</li>
+          </ul>
+        {%- when 2 -%}
+          <h2>Alpine Glacial Finishing</h2>
+          <p>Nestled at the foothills of the Italian Alps, our fourth-generation Biella weaving partner still draws soft mountain water from granite springs. Rinsing virgin wool and cashmere yarns in pure soft water opens the microscopic fiber scales without harsh chemical softeners.</p>
+          <blockquote class="spand-blog-detail__quote">
+            &ldquo;Double-faced cloth eliminates bulky fused linings—leaving only plush warmth and effortless drape inside and out.&rdquo;
+          </blockquote>
+          <h2>Hand-Split Seams &amp; Roll Collar Construction</h2>
+          <p>Each double-faced car coat and trench requires nearly seven hours of slow hand-finishing, where tailors split the two wool layers along every seam and stitch them cleanly inward by hand.</p>
+          <ul>
+            <li><strong>Composition:</strong> 100% RWS-certified virgin merino &amp; inner Mongolian cashmere</li>
+            <li><strong>Buttons:</strong> Carved matte European buffalo horn</li>
+            <li><strong>Care:</strong> Brush gently with a natural boar bristle brush and air after wear</li>
+          </ul>
+        {%- when 3 -%}
+          <h2>Six-Week Chestnut &amp; Mimosa Bark Tanning</h2>
+          <p>Rather than chromium salts, our Tuscan tannery submerges full-grain hides in slow wooden drums infused with chestnut bark, quebracho, and mimosa extracts. Over six weeks, the hide absorbs warm earthy pigments that age into a rich amber patina.</p>
+          <blockquote class="spand-blog-detail__quote">
+            &ldquo;Vegetable-tanned leather remembers light, touch, and travel—growing more distinctive with every season carried.&rdquo;
+          </blockquote>
+          <h2>Daily Conditioning &amp; Off-Season Storage</h2>
+          <p>Wipe surface dust with a dry organic cotton cloth after rainy days, nourish sparingly twice a year with neutral beeswax balm, and store handbags upright lightly stuffed with acid-free tissue paper.</p>
+          <ul>
+            <li><strong>Hide:</strong> Full-grain European calfskin &amp; saddle cowhide</li>
+            <li><strong>Hardware:</strong> Brushed solid brass castings</li>
+            <li><strong>Guarantee:</strong> Complimentary studio edge-paint renewal &amp; strap conditioning</li>
+          </ul>
+      {%- endcase -%}
+
+      <div class="spand-blog-detail__back">
+        <a href="{{ safe_blog_url }}" class="spand-btn spand-btn--underline" data-spand-story-back>&larr; Back to {{ safe_blog_title | escape }}</a>
+      </div>
+    </div>
+
+    <aside class="spand-blog-detail__sidebar" aria-label="Story specification">
+      <div class="spand-blog-detail__card">
+        <h2 class="spand-eyebrow spand-blog-detail__card-head">Atelier Dispatch</h2>
+        <dl class="spand-blog-detail__facts">
+          <div>
+            <dt>Author</dt>
+            <dd>{{ author }}</dd>
+          </div>
+          <div>
+            <dt>Provenance</dt>
+            <dd>{{ origin }}</dd>
+          </div>
+          <div>
+            <dt>Subject</dt>
+            <dd>{{ focus }}</dd>
+          </div>
+        </dl>
+        <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--outline spand-blog-detail__shop-btn">
+          Explore Pieces
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="spand-blog-detail__more" aria-label="More stories">
+    <div class="spand-blog-detail__more-head">
+      <h2 class="spand-h3">More from {{ safe_blog_title | escape }}</h2>
+      <a href="{{ safe_blog_url }}" class="spand-btn spand-btn--underline" data-spand-story-back>All Stories</a>
+    </div>
+    <div class="spand-grid spand-grid--2">
+      {%- for sibling in demo_titles -%}
+        {%- assign sib_slug = demo_slugs[forloop.index0] -%}
+        {%- if sib_slug != slug -%}
+          {%- liquid
+            assign sib_url = safe_blog_url | append: '/' | append: sib_slug
+            assign sib_w = demo_widths[forloop.index0] | plus: 0
+            assign sib_h = demo_heights[forloop.index0] | plus: 0
+          -%}
+          <article class="spand-blog-card">
+            <a href="{{ sib_url }}" class="spand-blog-card__media" data-spand-story-link="{{ sib_slug }}">
+              {% render 'spand-image',
+                context: 'editorial',
+                ratio: '2/1',
+                mobile_ratio: '2/1',
+                fit: 'cover',
+                position: 'focal',
+                alt: sibling,
+                fallback_asset: demo_assets[forloop.index0],
+                fallback_width: sib_w,
+                fallback_height: sib_h
+              %}
+            </a>
+            <p class="spand-blog-card__meta">{{ demo_dates[forloop.index0] }}</p>
+            <h3 class="spand-h4">
+              <a href="{{ sib_url }}" data-spand-story-link="{{ sib_slug }}">{{ sibling }}</a>
+            </h3>
+          </article>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+</article>

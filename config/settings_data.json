@@ -54,7 +54,7 @@
     "cart_show_note": true
   },
   "presets": {
-    "Atelier": {
+    "SPAND": {
       "logo_width": 140,
       "background_color": "#F8F6F1",
       "foreground_color": "#222222",
@@ -94,7 +94,10 @@
       "product_card_image_ratio": "4/5",
       "collection_card_image_ratio": "3/4",
       "editorial_image_ratio": "adapt",
-      "image_loading_default": "lazy"
+      "image_loading_default": "lazy",
+      "cart_type": "drawer",
+      "cart_free_shipping_threshold": 25000,
+      "cart_show_note": true
     },
     "Gallery Noir": {
       "logo_width": 130,
@@ -136,9 +139,12 @@
       "product_card_image_ratio": "3/4",
       "collection_card_image_ratio": "4/5",
       "editorial_image_ratio": "adapt",
-      "image_loading_default": "lazy"
+      "image_loading_default": "lazy",
+      "cart_type": "drawer",
+      "cart_free_shipping_threshold": 25000,
+      "cart_show_note": true
     },
-    "Sage & Linen": {
+    "Sage Linen": {
       "logo_width": 150,
       "background_color": "#F3F4EF",
       "foreground_color": "#1F2420",
@@ -178,7 +184,10 @@
       "product_card_image_ratio": "1/1",
       "collection_card_image_ratio": "4/5",
       "editorial_image_ratio": "adapt",
-      "image_loading_default": "lazy"
+      "image_loading_default": "lazy",
+      "cart_type": "drawer",
+      "cart_free_shipping_threshold": 25000,
+      "cart_show_note": true
     }
   }
 }

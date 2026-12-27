@@ -1,17 +1,87 @@
 {% comment %}
-  SPAND 404 Page
+  SPAND 404 Page (also resolves clean /blogs/<handle>/<demo-slug> journal URLs
+  when the store has no published Shopify blog articles yet).
 {% endcomment %}
 
-<section class="spand-section spand-404 full-width">
-  <div class="spand-container spand-container--narrow spand-404__inner">
-    <p class="spand-eyebrow">{{ '404.title' | t }}</p>
-    <h1 class="spand-404__title">{{ '404.not_found' | t }}</h1>
-    <p class="spand-lead">{{ '404.subtitle' | t }}</p>
-    <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
-      {{ '404.back_to_shopping' | t }}
-    </a>
-  </div>
-</section>
+{%- liquid
+  assign demo_titles = 'Notes on Belgian Flax|Inside the Biella Wool Mill|Caring for Vegetable-Tanned Leather' | split: '|'
+  assign demo_slugs = 'notes-on-belgian-flax|inside-the-biella-wool-mill|caring-for-vegetable-tanned-leather' | split: '|'
+  assign demo_dates = 'Autumn Issue · 4 Min Read|Material Archive · 5 Min Read|Atelier Care · 3 Min Read' | split: '|'
+  assign demo_authors = 'Camille Moreau|Lorenzo Ferretti|Elena Rossi' | split: '|'
+  assign demo_origins = 'West Flanders, Belgium|Biella, Piedmont, Italy|Tuscany & Porto' | split: '|'
+  assign demo_focuses = 'Tailoring & Heavy Flax|Double-Faced Virgin Wool|Vegetable-Tanned Calfskin' | split: '|'
+  assign demo_excerpts = 'Tracing rain-fed West Flanders flax from harvest retting to breathable, crisp tailoring cloth.|Inside the family-run Piedmont looms where our double-faced virgin wool outerwear is woven.|Natural oils, patination, and seasonal conditioning for full-grain vegetable-tanned objects.' | split: '|'
+  assign demo_assets = 'spand-journal-flax.jpg|spand-journal-biella.jpg|spand-journal-leather.jpg' | split: '|'
+  assign demo_widths = '1600|1600|1200' | split: '|'
+  assign demo_heights = '800|800|600' | split: '|'
+
+  assign matched_index = -1
+  assign req_path_parts = request.path | split: '/'
+  assign req_last = req_path_parts | last
+  assign blog_handle = 'news'
+  assign next_is_handle = false
+
+  if request.path contains '/blogs/'
+    for part in req_path_parts
+      if next_is_handle and part != blank
+        assign blog_handle = part
+        assign next_is_handle = false
+      elsif part == 'blogs'
+        assign next_is_handle = true
+      endif
+    endfor
+
+    for s in demo_slugs
+      if req_last == s
+        assign matched_index = forloop.index0
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if matched_index >= 0 -%}
+  {%- liquid
+    assign resolved_blog = blogs[blog_handle]
+    assign fallback_blog_url = '/blogs/' | append: blog_handle
+    assign resolved_blog_url = resolved_blog.url | default: fallback_blog_url
+    assign resolved_blog_title = resolved_blog.title | default: 'News'
+    assign asset_w = demo_widths[matched_index] | plus: 0
+    assign asset_h = demo_heights[matched_index] | plus: 0
+    assign matched_index_num = matched_index | plus: 1
+  -%}
+  <section class="spand-section spand-blog full-width" data-spand-blog-section>
+    <div class="spand-container">
+      {% render 'spand-journal-detail',
+        slug: demo_slugs[matched_index],
+        title: demo_titles[matched_index],
+        date_label: demo_dates[matched_index],
+        author: demo_authors[matched_index],
+        origin: demo_origins[matched_index],
+        focus: demo_focuses[matched_index],
+        excerpt: demo_excerpts[matched_index],
+        asset: demo_assets[matched_index],
+        asset_w: asset_w,
+        asset_h: asset_h,
+        blog_url: resolved_blog_url,
+        blog_title: resolved_blog_title,
+        is_hidden: false,
+        index_num: matched_index_num
+      %}
+    </div>
+  </section>
+{%- else -%}
+  <section class="spand-section spand-404 full-width">
+    <div class="spand-container spand-container--narrow spand-404__inner">
+      <p class="spand-eyebrow">{{ '404.title' | t }}</p>
+      <h1 class="spand-404__title">{{ '404.not_found' | t }}</h1>
+      <p class="spand-lead">{{ '404.subtitle' | t }}</p>
+      <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
+        {{ '404.back_to_shopping' | t }}
+      </a>
+    </div>
+  </section>
+{%- endif -%}
 
 {% stylesheet %}
   .spand-404 {

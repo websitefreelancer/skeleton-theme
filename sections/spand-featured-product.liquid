@@ -36,6 +36,7 @@
                 >
                   {%- case media.media_type -%}
                     {%- when 'image' -%}
+                      {%- assign fp_slide_alt = media.alt | default: feat_product.title -%}
                       {% render 'spand-image',
                         image: media.preview_image,
                         context: 'product',
@@ -50,7 +51,7 @@
                         max_width: 1100,
                         loading: 'lazy',
                         url: feat_product.url,
-                        alt: media.alt | default: feat_product.title,
+                        alt: fp_slide_alt,
                         fallback_asset: 'spand-look-1.jpg',
                         fallback_width: 900,
                         fallback_height: 1200

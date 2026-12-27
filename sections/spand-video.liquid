@@ -57,6 +57,7 @@
           {%- endif -%}
         </div>
       {%- else -%}
+        {%- assign poster_alt = section.settings.description | default: section.settings.heading | default: 'Campaign Film' -%}
         <div class="spand-video__poster">
           {% render 'spand-image',
             image: poster_img,
@@ -69,7 +70,7 @@
             sizes: '(min-width: 64rem) 1312px, 100vw',
             max_width: 1600,
             loading: 'lazy',
-            alt: section.settings.description | default: section.settings.heading | default: 'Campaign Film',
+            alt: poster_alt,
             fallback_asset: 'spand-banner.jpg',
             fallback_width: 1600,
             fallback_height: 900

@@ -1,0 +1,34 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "contact_main": {
+      "type": "spand-contact",
+      "settings": {
+        "eyebrow": "Client Concierge",
+        "heading": "Contact & Atelier Appointments",
+        "description": "<p>For sizing advice, private studio fittings, press inquiries, or order assistance, connect with our client care team.</p>",
+        "form_heading": "Send an Inquiry",
+        "submit_label": "Send Message",
+        "atelier_address": "<p>48 Mercer Gallery Row<br>New York, NY 10013</p>",
+        "atelier_hours": "<p>Mon – Sat: 10:00 – 19:00<br>Sun: By Appointment</p>",
+        "atelier_email": "concierge@spand-atelier.example",
+        "show_image": true,
+        "desktop_image_ratio": "16/9",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    }
+  },
+  "order": [
+    "contact_main"
+  ]
+}

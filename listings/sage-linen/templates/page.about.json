@@ -1,0 +1,128 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "about_hero": {
+      "type": "spand-editorial-hero",
+      "settings": {
+        "desktop_image_ratio": "16/9",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "eyebrow": "About the House",
+        "heading": "Quiet Permanence Since <em>2018</em>",
+        "heading_tag": "h1",
+        "description": "<p>Founded on the belief that everyday garments should carry architectural clarity, honest materials, and unhurried craft.</p>",
+        "cta_label": "Explore Collection",
+        "cta_url": "/collections/all",
+        "cta_style": "light_solid",
+        "hero_height": "medium",
+        "mobile_hero_height": "inherit",
+        "horizontal_alignment": "left",
+        "vertical_alignment": "bottom",
+        "text_color": "#FFFFFF",
+        "overlay_color": "#222222",
+        "overlay_opacity": 30,
+        "eager_load": true
+      }
+    },
+    "page_content": {
+      "type": "page",
+      "settings": {}
+    },
+    "atelier_craft": {
+      "type": "spand-image-with-text",
+      "settings": {
+        "desktop_image_ratio": "3/4",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "desktop_layout": "image_first",
+        "surface_tone": "sand",
+        "eyebrow": "The Atelier",
+        "heading": "Traceable Fibers & Tailored Restraint",
+        "description": "<p>From Belgian flax fields to family-owned Italian wool mills, every textile is selected for tactile warmth, breathability, and graceful aging.</p>",
+        "cta_label": "Discover Seasonal Pieces",
+        "cta_url": "/collections/all",
+        "cta_style": "outline"
+      }
+    },
+    "about_pillars": {
+      "type": "spand-multicolumn",
+      "blocks": {
+        "pillar_1": {
+          "type": "column",
+          "settings": {
+            "eyebrow": "01 / Materiality",
+            "heading": "Undyed & Botanical Tones",
+            "text": "<p>Mineral and natural palette hues that harmonize effortlessly across every season.</p>",
+            "link_label": "",
+            "link_url": ""
+          }
+        },
+        "pillar_2": {
+          "type": "column",
+          "settings": {
+            "eyebrow": "02 / Craft",
+            "heading": "Small-Batch Tailoring",
+            "text": "<p>Produced in limited studio runs to minimize excess inventory and uphold finishing standards.</p>",
+            "link_label": "",
+            "link_url": ""
+          }
+        },
+        "pillar_3": {
+          "type": "column",
+          "settings": {
+            "eyebrow": "03 / Longevity",
+            "heading": "Designed to Endure",
+            "text": "<p>Reinforced seams, natural horn hardware, and timeless proportions built for years of wear.</p>",
+            "link_label": "",
+            "link_url": ""
+          }
+        }
+      },
+      "block_order": [
+        "pillar_1",
+        "pillar_2",
+        "pillar_3"
+      ],
+      "settings": {
+        "eyebrow": "Our Principles",
+        "heading": "Three Pillars of the Studio",
+        "columns_desktop": "3",
+        "text_alignment": "left",
+        "surface_tone": "background",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
+    "about_statement": {
+      "type": "spand-editorial-statement",
+      "settings": {
+        "eyebrow": "Philosophy",
+        "quote": "We design fewer things, better made—wardrobe companions that honor space, light, and movement.",
+        "caption": "<p>Visit our flagship studio or reach out to our concierge team for private fittings.</p>",
+        "cta_label": "Shop the Collection",
+        "cta_url": "/collections/all",
+        "cta_style": "underline",
+        "surface_tone": "surface"
+      }
+    }
+  },
+  "order": [
+    "about_hero",
+    "page_content",
+    "atelier_craft",
+    "about_pillars",
+    "about_statement"
+  ]
+}

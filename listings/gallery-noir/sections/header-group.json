@@ -1,0 +1,115 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "t:general.header",
+  "sections": {
+    "announcement_bar": {
+      "type": "spand-announcement-bar",
+      "blocks": {
+        "ann_1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Complimentary Express Shipping on Orders Over $250 · Autumn / Winter Edition",
+            "link": "/collections/all"
+          }
+        },
+        "ann_2": {
+          "type": "announcement",
+          "settings": {
+            "text": "Chapter I: Undyed Belgian Flax & Brushed Cashmere — Explore Now",
+            "link": "/collections/tailoring"
+          }
+        },
+        "ann_3": {
+          "type": "announcement",
+          "settings": {
+            "text": "Complimentary Atelier Hemming & Alterations on Tailored Coats",
+            "link": "/collections/outerwear"
+          }
+        }
+      },
+      "block_order": [
+        "ann_1",
+        "ann_2",
+        "ann_3"
+      ],
+      "settings": {
+        "text": "Complimentary Express Shipping on Orders Over $250 · Autumn / Winter Edition",
+        "link": "/collections/all",
+        "surface_tone": "dark",
+        "display_mode": "marquee",
+        "marquee_speed": 26,
+        "pause_on_hover": true,
+        "autoplay_seconds": 5
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "promo_1": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Shop",
+            "eyebrow": "Chapter 01",
+            "heading": "Autumn Outerwear",
+            "link": "/collections/outerwear"
+          }
+        },
+        "promo_2": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Shop",
+            "eyebrow": "Chapter 02",
+            "heading": "Sculpted Leather Goods",
+            "link": "/collections/leather-goods"
+          }
+        },
+        "promo_3": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Collections",
+            "eyebrow": "Edit 01",
+            "heading": "Undyed Knitwear",
+            "link": "/collections/knitwear"
+          }
+        },
+        "promo_4": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Collections",
+            "eyebrow": "Edit 02",
+            "heading": "Belgian Flax Tailoring",
+            "link": "/collections/tailoring"
+          }
+        }
+      },
+      "block_order": [
+        "promo_1",
+        "promo_2",
+        "promo_3",
+        "promo_4"
+      ],
+      "settings": {
+        "header_layout": "logo_center_menu_left",
+        "menu": "main-menu",
+        "mega_menu_items": "Shop, Catalog, Collections",
+        "sticky_header": true,
+        "transparent_on_home": true,
+        "show_search": true,
+        "show_border": true
+      }
+    }
+  },
+  "order": [
+    "announcement_bar",
+    "header"
+  ]
+}
