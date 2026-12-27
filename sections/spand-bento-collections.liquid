@@ -37,6 +37,9 @@
           assign tile_image = block.settings.image
           if tile_image == blank and tile_collection != blank
             assign tile_image = tile_collection.featured_image
+            if tile_image == blank and tile_collection.products.first != blank
+              assign tile_image = tile_collection.products.first.featured_image
+            endif
           endif
           assign tile_url = block.settings.link
           if tile_url == blank and tile_collection != blank

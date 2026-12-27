@@ -9,5 +9,6 @@
 # Ignore templates with a wildcard pattern:
 #   templates/*.json
 #
-# Ignore templates and sections with a regular expression:
-#   /(templates|sections)/.*\.json/
+# Ignore theme ZIP packages
+*.zip
+

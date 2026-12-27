@@ -663,6 +663,8 @@
     grid-column: 2;
     grid-row: 1;
     justify-self: start;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .spand-header__icons {
@@ -824,15 +826,19 @@
     margin: 0;
     font-family: var(--spand-font-heading);
     font-weight: var(--spand-heading-weight, 400);
-    font-size: 1.375rem;
-    letter-spacing: 0.12em;
+    font-size: clamp(1.05rem, 2.2vw, 1.375rem);
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    line-height: 1;
+    line-height: 1.15;
+    max-width: 100%;
   }
 
   .spand-header__wordmark,
   .spand-header__logo-link {
     display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     color: inherit;
     text-decoration: none;
   }

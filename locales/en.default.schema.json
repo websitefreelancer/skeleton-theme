@@ -395,6 +395,12 @@
         "three_column": "Featured (3 Columns)"
       }
     },
+    "spand_featured_product": {
+      "media_position": "Desktop media position",
+      "name": "Featured Product",
+      "product": "Product",
+      "view_details": "View details link"
+    },
     "spand_footer": {
       "blocks": {
         "brand": "Brand & social",
@@ -428,6 +434,10 @@
         "two_column": "Lookbook (2 Columns)"
       }
     },
+    "spand_newsletter": {
+      "name": "Newsletter",
+      "placeholder": "Input placeholder"
+    },
     "spand_product": {
       "blocks": {
         "buy_buttons": "Buy buttons",
@@ -446,6 +456,11 @@
     },
     "spand_recommendations": {
       "name": "Recommendations"
+    },
+    "spand_rich_text": {
+      "name": "Rich Text",
+      "secondary_label": "Secondary button label",
+      "secondary_link": "Secondary button link"
     },
     "spand_shop_by_color": {
       "blocks": {
@@ -472,6 +487,15 @@
         "item": "Guarantee item"
       },
       "name": "Guarantees Bar"
+    },
+    "spand_video": {
+      "alt_text": "Video alt description",
+      "autoplay": "Play video when visible",
+      "caption": "Caption",
+      "cover_image": "Cover image",
+      "external_url": "YouTube or Vimeo URL",
+      "loop": "Loop video",
+      "name": "Video"
     }
   }
 }

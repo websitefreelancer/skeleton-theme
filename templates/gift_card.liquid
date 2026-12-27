@@ -8,16 +8,91 @@
 
     {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'spand.css' | asset_url | stylesheet_tag }}
 
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
 
     {% style %}
-      main {
-        text-align: center;
+      .spand-giftcard-page {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: clamp(1.5rem, 4vw, 3.5rem);
+        background-color: var(--spand-color-bg);
       }
-      main img {
-        display: unset;
+
+      .spand-giftcard {
+        width: min(34rem, 100%);
+        padding: clamp(1.75rem, 4vw, 3rem);
+        background-color: var(--spand-color-surface);
+        border: 1px solid var(--spand-color-border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.25rem;
+      }
+
+      .spand-giftcard__brand {
+        max-width: 100%;
+      }
+
+      .spand-giftcard__wordmark {
+        margin: 0;
+        font-family: var(--spand-font-heading);
+        font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        line-height: 1.25;
+      }
+
+      .spand-giftcard__balance {
+        margin: 0;
+      }
+
+      .spand-giftcard__media {
+        width: min(20rem, 100%);
+      }
+
+      .spand-giftcard__media img {
+        width: 100%;
+        height: auto;
+        margin-inline: auto;
+      }
+
+      .spand-giftcard__code-box {
+        width: 100%;
+        padding: 0.95rem 1rem;
+        border: 1px dashed var(--spand-color-fg);
+        background-color: var(--spand-color-bg);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: clamp(0.95rem, 2vw, 1.125rem);
+        letter-spacing: 0.12em;
+        overflow-wrap: anywhere;
+      }
+
+      .spand-giftcard__note {
+        margin: 0;
+        color: var(--spand-color-muted);
+        font-size: 0.9375rem;
+      }
+
+      .spand-giftcard__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      @media print {
+        .spand-giftcard__actions,
+        .spand-giftcard__wallet {
+          display: none !important;
+        }
       }
     {% endstyle %}
 
@@ -25,46 +100,64 @@
   </head>
 
   <body>
-    <main>
-      <div class="shopify-section">
-        <h1>{{ gift_card.balance | money }}</h1>
+    <main class="spand-giftcard-page">
+      <div class="shopify-section spand-giftcard">
+        <header class="spand-giftcard__brand">
+          {%- if settings.logo != blank -%}
+            {%- assign logo_w = settings.logo_width | default: 160 -%}
+            {%- assign logo_h = logo_w | divided_by: settings.logo.aspect_ratio | round -%}
+            <div style="max-width: {{ logo_w }}px; margin-inline: auto;">
+              {% render 'image',
+                image: settings.logo,
+                ratio: 'auto',
+                fit: 'contain',
+                width: logo_w,
+                height: logo_h,
+                alt: shop.name
+              %}
+            </div>
+          {%- else -%}
+            <p class="spand-giftcard__wordmark">{{ shop.name | escape }}</p>
+          {%- endif -%}
+        </header>
+
+        <span class="spand-eyebrow">{{ 'gift_card.card' | t }}</span>
+        <h1 class="spand-h1 spand-giftcard__balance">{{ gift_card.balance | money }}</h1>
 
         {% if gift_card.enabled == false or gift_card.expired %}
-          <p>{{ 'gift_card.expired' | t }}</p>
+          <p class="spand-giftcard__note">{{ 'gift_card.expired' | t }}</p>
         {% endif %}
 
         {% if gift_card.expires_on %}
           {% assign expires_on = gift_card.expires_on | date: '%B %e, %Y' %}
-          <p>
+          <p class="spand-giftcard__note">
             {{ 'gift_card.expires_on' | t: expires_on: expires_on }}
           </p>
         {% endif %}
 
-        <p>
-          {% if settings.logo %}
-            {% render 'image',
-              image: settings.logo,
-              width: 300,
-              ratio: 'auto',
-              fit: 'contain',
-              alt: shop.name
-            %}
-          {% else %}
-            <img
-              src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
-              alt="{{ 'gift_card.card' | t }}"
-              width="300"
-              height="200"
-            >
-          {% endif %}
-        </p>
+        <div class="spand-giftcard__media">
+          <img
+            src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
+            alt="{{ 'gift_card.card' | t }}"
+            width="320"
+            height="213"
+          >
+        </div>
 
-        <h2>{{ shop.name }}</h2>
-        <p>{{ 'gift_card.use_at_checkout' | t }}</p>
-        <p>{{ gift_card.code | format_code }}</p>
+        <p class="spand-giftcard__note">{{ 'gift_card.use_at_checkout' | t }}</p>
+        <div class="spand-giftcard__code-box" id="SpandGiftCardCode">{{ gift_card.code | format_code }}</div>
+
+        <div class="spand-giftcard__actions">
+          <a href="{{ shop.url }}" class="spand-btn spand-btn--solid">
+            {{ 'cart.continue_shopping' | t }}
+          </a>
+          <button type="button" class="spand-btn spand-btn--outline" id="SpandPrintGiftCard">
+            {{ 'gift_card.print' | t }}
+          </button>
+        </div>
 
         {% if gift_card.pass_url %}
-          <a href="{{ gift_card.pass_url }}">
+          <a href="{{ gift_card.pass_url }}" class="spand-giftcard__wallet">
             <img
               src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
               alt="{{ 'gift_card.add_to_apple_wallet' | t }}"
@@ -75,5 +168,16 @@
         {% endif %}
       </div>
     </main>
+
+    <script>
+      (function () {
+        var printBtn = document.getElementById('SpandPrintGiftCard');
+        if (printBtn) {
+          printBtn.addEventListener('click', function () {
+            window.print();
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

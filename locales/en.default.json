@@ -92,6 +92,13 @@
     "spand_announcement": {
       "name": "Announcement bar"
     },
+    "spand_featured_product": {
+      "placeholder_text": "Architectural longline coat tailored from double-faced virgin wool and Belgian flax.",
+      "placeholder_title": "Oatmeal Double-Faced Trench"
+    },
+    "spand_video": {
+      "film_placeholder": "Atelier Campaign Film"
+    },
     "spand_editorial_hero": {
       "name": "Editorial Hero"
     }
@@ -150,6 +157,7 @@
     "card": "Gift card",
     "expired": "This gift card has expired",
     "expires_on": "Expires on {{ expires_on }}",
+    "print": "Print gift card",
     "use_at_checkout": "Use this gift card at checkout"
   },
   "password": {
