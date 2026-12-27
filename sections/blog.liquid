@@ -1,121 +1,523 @@
 {% comment %}
   SPAND Journal / Blog Index Page
+  Enforces 2:1 widescreen editorial imagery across published and curated journal stories.
+  When no Shopify blog articles are published yet, clicking any story opens a full-page
+  detail view via URL query parameter (?story=...) without modal popups.
 {% endcomment %}
 
-<section class="spand-section spand-blog">
-  <header class="spand-blog__header">
-    <p class="spand-eyebrow">{{ 'blog.journal_eyebrow' | t }}</p>
-    <h1 class="spand-h1">{{ blog.title | escape }}</h1>
-  </header>
+<section class="spand-section spand-blog full-width" data-spand-blog-section>
+  <div class="spand-container">
+    <div data-spand-blog-index>
+      <header class="spand-blog__header">
+        <p class="spand-eyebrow">{{ 'blog.journal_eyebrow' | t }}</p>
+        <h1 class="spand-blog__title">{{ blog.title | escape }}</h1>
+      </header>
 
-  {% paginate blog.articles by 6 %}
-    {% if blog.articles.size > 0 %}
-      <div class="spand-blog-list spand-grid spand-grid--2">
-        {% for article in blog.articles %}
-          {%- liquid
-            if forloop.index <= 2
-              assign card_loading = 'eager'
-            else
-              assign card_loading = settings.image_loading_default | default: 'lazy'
-            endif
-          -%}
-          <article class="spand-blog-card">
+      {% paginate blog.articles by 6 %}
+        {% if blog.articles.size > 0 %}
+          <div class="spand-blog-list spand-grid spand-grid--2">
+            {% for article in blog.articles %}
+              {%- liquid
+                if forloop.index <= 2
+                  assign card_loading = 'eager'
+                else
+                  assign card_loading = settings.image_loading_default | default: 'lazy'
+                endif
+                assign fb_idx = forloop.index0 | modulo: 3
+                assign fb_img = 'spand-journal-flax.jpg'
+                assign fb_w = 1600
+                assign fb_h = 800
+                if fb_idx == 1
+                  assign fb_img = 'spand-journal-biella.jpg'
+                elsif fb_idx == 2
+                  assign fb_img = 'spand-journal-leather.jpg'
+                  assign fb_w = 1200
+                  assign fb_h = 600
+                endif
+              -%}
+              <article class="spand-blog-card">
+                <div class="spand-blog-card__media">
+                  {% render 'spand-image',
+                    image: article.image,
+                    context: 'editorial',
+                    ratio: section.settings.desktop_image_ratio,
+                    mobile_ratio: section.settings.mobile_image_ratio,
+                    custom_width: section.settings.custom_ratio_width,
+                    custom_height: section.settings.custom_ratio_height,
+                    mobile_custom_width: section.settings.mobile_custom_ratio_width,
+                    mobile_custom_height: section.settings.mobile_custom_ratio_height,
+                    fit: section.settings.image_fit,
+                    position: section.settings.image_position,
+                    widths: '400, 640, 960, 1280',
+                    sizes: '(min-width: 48rem) 46vw, 100vw',
+                    max_width: 1280,
+                    loading: card_loading,
+                    url: article.url,
+                    alt: article.title,
+                    fallback_asset: fb_img,
+                    fallback_width: fb_w,
+                    fallback_height: fb_h
+                  %}
+                </div>
+                {% assign date = article.published_at | time_tag: format: 'date' %}
+                <p class="spand-blog-card__meta">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+                <h2 class="spand-h3">
+                  {{ article.title | escape | link_to: article.url }}
+                </h2>
+                <div class="spand-rte">{{ article.excerpt }}</div>
+                <a href="{{ article.url }}" class="spand-btn spand-btn--underline">{{ 'blog.read_story' | t }}</a>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="spand-blog-list spand-grid spand-grid--3">
+            {%- assign demo_titles = 'Notes on Belgian Flax|Inside the Biella Wool Mill|Caring for Vegetable-Tanned Leather' | split: '|' -%}
+            {%- assign demo_slugs = 'notes-on-belgian-flax|inside-the-biella-wool-mill|caring-for-vegetable-tanned-leather' | split: '|' -%}
+            {%- assign demo_dates = 'Autumn Issue · 4 Min Read|Material Archive · 5 Min Read|Atelier Care · 3 Min Read' | split: '|' -%}
+            {%- assign demo_excerpts = 'Tracing rain-fed West Flanders flax from harvest retting to breathable, crisp tailoring cloth.|Inside the family-run Piedmont looms where our double-faced virgin wool outerwear is woven.|Natural oils, patination, and seasonal conditioning for full-grain vegetable-tanned objects.' | split: '|' -%}
+            {%- assign demo_assets = 'spand-journal-flax.jpg|spand-journal-biella.jpg|spand-journal-leather.jpg' | split: '|' -%}
+            {%- assign demo_widths = '1600|1600|1200' | split: '|' -%}
+            {%- assign demo_heights = '800|800|600' | split: '|' -%}
+            {% for title in demo_titles %}
+              {%- liquid
+                assign story_slug = demo_slugs[forloop.index0]
+                assign story_url = blog.url | append: '?story=' | append: story_slug
+                assign asset_w = demo_widths[forloop.index0] | plus: 0
+                assign asset_h = demo_heights[forloop.index0] | plus: 0
+              -%}
+              <article class="spand-blog-card">
+                <a
+                  href="{{ story_url }}"
+                  class="spand-blog-card__media"
+                  data-spand-story-link="{{ story_slug }}"
+                >
+                  {% render 'spand-image',
+                    context: 'editorial',
+                    ratio: '2/1',
+                    mobile_ratio: '2/1',
+                    fit: 'cover',
+                    position: 'focal',
+                    alt: title,
+                    fallback_asset: demo_assets[forloop.index0],
+                    fallback_width: asset_w,
+                    fallback_height: asset_h
+                  %}
+                </a>
+                <p class="spand-blog-card__meta">{{ demo_dates[forloop.index0] }}</p>
+                <h2 class="spand-h3">
+                  <a href="{{ story_url }}" data-spand-story-link="{{ story_slug }}">{{ title }}</a>
+                </h2>
+                <p class="spand-rte spand-blog-card__excerpt">{{ demo_excerpts[forloop.index0] }}</p>
+                <a href="{{ story_url }}" class="spand-btn spand-btn--underline" data-spand-story-link="{{ story_slug }}">
+                  {{ 'blog.read_story' | t }}
+                </a>
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {%- if paginate.pages > 1 -%}
+          <div class="spand-blog__pagination">
+            {{- paginate | default_pagination -}}
+          </div>
+        {%- endif -%}
+      {% endpaginate %}
+    </div>
+
+    {% if blog.articles.size == 0 %}
+      {%- assign demo_titles = 'Notes on Belgian Flax|Inside the Biella Wool Mill|Caring for Vegetable-Tanned Leather' | split: '|' -%}
+      {%- assign demo_slugs = 'notes-on-belgian-flax|inside-the-biella-wool-mill|caring-for-vegetable-tanned-leather' | split: '|' -%}
+      {%- assign demo_dates = 'Autumn Issue · 4 Min Read|Material Archive · 5 Min Read|Atelier Care · 3 Min Read' | split: '|' -%}
+      {%- assign demo_authors = 'Camille Moreau|Lorenzo Ferretti|Elena Rossi' | split: '|' -%}
+      {%- assign demo_origins = 'West Flanders, Belgium|Biella, Piedmont, Italy|Tuscany & Porto' | split: '|' -%}
+      {%- assign demo_focuses = 'Tailoring & Heavy Flax|Double-Faced Virgin Wool|Vegetable-Tanned Calfskin' | split: '|' -%}
+      {%- assign demo_excerpts = 'Tracing rain-fed West Flanders flax from harvest retting to breathable, crisp tailoring cloth.|Inside the family-run Piedmont looms where our double-faced virgin wool outerwear is woven.|Natural oils, patination, and seasonal conditioning for full-grain vegetable-tanned objects.' | split: '|' -%}
+      {%- assign demo_assets = 'spand-journal-flax.jpg|spand-journal-biella.jpg|spand-journal-leather.jpg' | split: '|' -%}
+      {%- assign demo_widths = '1600|1600|1200' | split: '|' -%}
+      {%- assign demo_heights = '800|800|600' | split: '|' -%}
+
+      {% for title in demo_titles %}
+        {%- liquid
+          assign story_slug = demo_slugs[forloop.index0]
+          assign asset_w = demo_widths[forloop.index0] | plus: 0
+          assign asset_h = demo_heights[forloop.index0] | plus: 0
+        -%}
+        <article class="spand-blog-detail" data-spand-blog-detail="{{ story_slug }}" hidden>
+          <nav class="spand-blog-detail__crumbs" aria-label="Breadcrumb">
+            <a href="{{ routes.root_url }}">{{ 'products.product.home' | t }}</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ blog.url }}" data-spand-story-back>{{ blog.title | escape }}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ title }}</span>
+          </nav>
+
+          <header class="spand-blog-detail__header">
+            <span class="spand-eyebrow">{{ demo_dates[forloop.index0] }}</span>
+            <h1 class="spand-blog-detail__title">{{ title }}</h1>
+            <p class="spand-blog-detail__byline">Written by {{ demo_authors[forloop.index0] }}</p>
+          </header>
+
+          <div class="spand-blog-detail__media">
             {% render 'spand-image',
-              image: article.image,
               context: 'editorial',
-              ratio: section.settings.desktop_image_ratio,
-              mobile_ratio: section.settings.mobile_image_ratio,
-              custom_width: section.settings.custom_ratio_width,
-              custom_height: section.settings.custom_ratio_height,
-              mobile_custom_width: section.settings.mobile_custom_ratio_width,
-              mobile_custom_height: section.settings.mobile_custom_ratio_height,
-              fit: section.settings.image_fit,
-              position: section.settings.image_position,
-              widths: '375, 550, 750, 1100',
-              sizes: '(min-width: 48rem) 50vw, 100vw',
-              max_width: 1100,
-              loading: card_loading,
-              url: article.url,
-              alt: article.title,
-              fallback_asset: 'spand-atelier.jpg',
-              fallback_width: 960,
-              fallback_height: 1280
-            %}
-            {% assign date = article.published_at | time_tag: format: 'date' %}
-            <p class="spand-blog-card__meta">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-            <h2 class="spand-h3">
-              {{ article.title | escape | link_to: article.url }}
-            </h2>
-            <div class="spand-rte">{{ article.excerpt }}</div>
-            <a href="{{ article.url }}" class="spand-btn spand-btn--underline">{{ 'blog.read_story' | t }}</a>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="spand-blog-list spand-grid spand-grid--3">
-        {%- assign demo_titles = 'Notes on Belgian Flax|Inside the Biella Wool Mill|Caring for Vegetable-Tanned Leather' | split: '|' -%}
-        {%- assign demo_assets = 'spand-atelier.jpg|spand-look-1.jpg|spand-look-2.jpg' | split: '|' -%}
-        {% for title in demo_titles %}
-          <article class="spand-blog-card">
-            {% render 'spand-image',
-              context: 'editorial',
-              ratio: '4/5',
-              mobile_ratio: '4/5',
+              ratio: '2/1',
+              mobile_ratio: '2/1',
+              fit: 'cover',
+              position: 'focal',
               alt: title,
               fallback_asset: demo_assets[forloop.index0],
-              fallback_width: 900,
-              fallback_height: 1200
+              fallback_width: asset_w,
+              fallback_height: asset_h
             %}
-            <p class="spand-blog-card__meta">{{ 'blog.journal_eyebrow' | t }}</p>
-            <h2 class="spand-h3">{{ title }}</h2>
-            <p class="spand-rte">{{ 'blog.demo_excerpt' | t }}</p>
-          </article>
-        {% endfor %}
-      </div>
-    {% endif %}
+          </div>
 
-    {%- if paginate.pages > 1 -%}
-      <div class="spand-blog__pagination">
-        {{- paginate | default_pagination -}}
-      </div>
-    {%- endif -%}
-  {% endpaginate %}
+          <div class="spand-blog-detail__grid">
+            <div class="spand-blog-detail__prose spand-rte">
+              <p class="spand-blog-detail__lead">{{ demo_excerpts[forloop.index0] }}</p>
+              {%- case forloop.index -%}
+                {%- when 1 -%}
+                  <h2>Coastal Dew-Retting &amp; High-Twist Weaving</h2>
+                  <p>Along the Lys river valley in West Flanders, flax grows without artificial irrigation, nourished entirely by misty North Sea rain. Once pulled rather than cut to preserve maximum staple length, stalks rest on dewy pastures so natural enzymes gently release the golden inner fiber.</p>
+                  <blockquote class="spand-blog-detail__quote">
+                    &ldquo;Unbleached flax holds a cool architectural crispness in warm weather while loosening into a fluid second skin after every wash.&rdquo;
+                  </blockquote>
+                  <h2>Tailoring Standards in the Studio</h2>
+                  <p>Our heavy 320 gsm suiting linen is pre-washed with mineral enzymes in small vats before cutting single-piece sleeves and clean French seams across relaxed blazers and pleated trousers.</p>
+                  <ul>
+                    <li><strong>Weight:</strong> 320 gsm traceable West Flanders flax</li>
+                    <li><strong>Finish:</strong> Mineral stone wash for subdued dry luster</li>
+                    <li><strong>Care:</strong> Cold gentle wash or light vertical steaming</li>
+                  </ul>
+                {%- when 2 -%}
+                  <h2>Alpine Glacial Finishing</h2>
+                  <p>Nestled at the foothills of the Italian Alps, our fourth-generation Biella weaving partner still draws soft mountain water from granite springs. Rinsing virgin wool and cashmere yarns in pure soft water opens the microscopic fiber scales without harsh chemical softeners.</p>
+                  <blockquote class="spand-blog-detail__quote">
+                    &ldquo;Double-faced cloth eliminates bulky fused linings—leaving only plush warmth and effortless drape inside and out.&rdquo;
+                  </blockquote>
+                  <h2>Hand-Split Seams &amp; Roll Collar Construction</h2>
+                  <p>Each double-faced car coat and trench requires nearly seven hours of slow hand-finishing, where tailors split the two wool layers along every seam and stitch them cleanly inward by hand.</p>
+                  <ul>
+                    <li><strong>Composition:</strong> 100% RWS-certified virgin merino &amp; inner Mongolian cashmere</li>
+                    <li><strong>Buttons:</strong> Carved matte European buffalo horn</li>
+                    <li><strong>Care:</strong> Brush gently with a natural boar bristle brush and air after wear</li>
+                  </ul>
+                {%- when 3 -%}
+                  <h2>Six-Week Chestnut &amp; Mimosa Bark Tanning</h2>
+                  <p>Rather than chromium salts, our Tuscan tannery submerges full-grain hides in slow wooden drums infused with chestnut bark, quebracho, and mimosa extracts. Over six weeks, the hide absorbs warm earthy pigments that age into a rich amber patina.</p>
+                  <blockquote class="spand-blog-detail__quote">
+                    &ldquo;Vegetable-tanned leather remembers light, touch, and travel—growing more distinctive with every season carried.&rdquo;
+                  </blockquote>
+                  <h2>Daily Conditioning &amp; Off-Season Storage</h2>
+                  <p>Wipe surface dust with a dry organic cotton cloth after rainy days, nourish sparingly twice a year with neutral beeswax balm, and store handbags upright lightly stuffed with acid-free tissue paper.</p>
+                  <ul>
+                    <li><strong>Hide:</strong> Full-grain European calfskin &amp; saddle cowhide</li>
+                    <li><strong>Hardware:</strong> Brushed solid brass castings</li>
+                    <li><strong>Guarantee:</strong> Complimentary studio edge-paint renewal &amp; strap conditioning</li>
+                  </ul>
+              {%- endcase -%}
+
+              <div class="spand-blog-detail__back">
+                <a href="{{ blog.url }}" class="spand-btn spand-btn--underline" data-spand-story-back>&larr; Back to {{ blog.title | escape }}</a>
+              </div>
+            </div>
+
+            <aside class="spand-blog-detail__sidebar" aria-label="Story specification">
+              <div class="spand-blog-detail__card">
+                <h2 class="spand-eyebrow spand-blog-detail__card-head">Atelier Dispatch</h2>
+                <dl class="spand-blog-detail__facts">
+                  <div>
+                    <dt>Author</dt>
+                    <dd>{{ demo_authors[forloop.index0] }}</dd>
+                  </div>
+                  <div>
+                    <dt>Provenance</dt>
+                    <dd>{{ demo_origins[forloop.index0] }}</dd>
+                  </div>
+                  <div>
+                    <dt>Subject</dt>
+                    <dd>{{ demo_focuses[forloop.index0] }}</dd>
+                  </div>
+                </dl>
+                <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--outline spand-blog-detail__shop-btn">
+                  Explore Pieces
+                </a>
+              </div>
+            </aside>
+          </div>
+
+          <section class="spand-blog-detail__more" aria-label="More stories">
+            <div class="spand-blog-detail__more-head">
+              <h2 class="spand-h3">More from {{ blog.title | escape }}</h2>
+              <a href="{{ blog.url }}" class="spand-btn spand-btn--underline" data-spand-story-back>All Stories</a>
+            </div>
+            <div class="spand-grid spand-grid--2">
+              {%- for sibling in demo_titles -%}
+                {%- assign sib_slug = demo_slugs[forloop.index0] -%}
+                {%- if sib_slug != story_slug -%}
+                  {%- assign sib_w = demo_widths[forloop.index0] | plus: 0 -%}
+                  {%- assign sib_h = demo_heights[forloop.index0] | plus: 0 -%}
+                  <article class="spand-blog-card">
+                    <a href="{{ blog.url }}?story={{ sib_slug }}" class="spand-blog-card__media" data-spand-story-link="{{ sib_slug }}">
+                      {% render 'spand-image',
+                        context: 'editorial',
+                        ratio: '2/1',
+                        mobile_ratio: '2/1',
+                        fit: 'cover',
+                        position: 'focal',
+                        alt: sibling,
+                        fallback_asset: demo_assets[forloop.index0],
+                        fallback_width: sib_w,
+                        fallback_height: sib_h
+                      %}
+                    </a>
+                    <p class="spand-blog-card__meta">{{ demo_dates[forloop.index0] }}</p>
+                    <h3 class="spand-h4">
+                      <a href="{{ blog.url }}?story={{ sib_slug }}" data-spand-story-link="{{ sib_slug }}">{{ sibling }}</a>
+                    </h3>
+                  </article>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </section>
+        </article>
+      {% endfor %}
+    {% endif %}
+  </div>
 </section>
 
 {% stylesheet %}
+  .spand-blog {
+    padding-block: clamp(1.75rem, 3.2vw, 2.75rem) clamp(3rem, 5vw, 5rem);
+  }
+
   .spand-blog__header {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    padding-bottom: 1.75rem;
+    gap: 0.45rem;
+    padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--spand-color-border);
   }
 
+  .spand-blog__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 2.8vw, 2.65rem);
+    line-height: 1.12;
+  }
+
   .spand-blog-list {
-    margin-top: 2.5rem;
+    margin-top: 2rem;
   }
 
   .spand-blog-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
 
-  .spand-blog-card h2 a {
+  .spand-blog-card__media {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-blog-card__media .spand-image__img {
+    transition: transform 420ms var(--spand-motion-ease);
+  }
+
+  .spand-blog-card:hover .spand-blog-card__media .spand-image__img {
+    transform: scale(1.03);
+  }
+
+  .spand-blog-card h2,
+  .spand-blog-card h3 {
+    margin: 0;
+  }
+
+  .spand-blog-card h2 a,
+  .spand-blog-card h3 a {
     color: inherit;
     text-decoration: none;
   }
 
+  .spand-blog-card h2 a:hover,
+  .spand-blog-card h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   .spand-blog-card__meta {
+    margin: 0.2rem 0 0;
     color: var(--spand-color-muted);
-    font-size: 0.8125rem;
-    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  .spand-blog-card__excerpt {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--spand-color-muted);
   }
 
   .spand-blog__pagination {
     margin-top: 2.5rem;
+  }
+
+  .spand-blog-detail__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-blog-detail__crumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-blog-detail__crumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .spand-blog-detail__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-width: 54rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .spand-blog-detail__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  .spand-blog-detail__byline {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-blog-detail__media {
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .spand-blog-detail__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-blog-detail__grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 0.55fr);
+    }
+
+    .spand-blog-detail__sidebar {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .spand-blog-detail__prose {
+    max-width: 66ch;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .spand-blog-detail__lead {
+    font-size: clamp(1.0625rem, 1.5vw, 1.22rem);
+    line-height: 1.6;
+  }
+
+  .spand-blog-detail__quote {
+    margin: 1.75rem 0;
+    padding: 0.75rem 0 0.75rem 1.375rem;
+    border-left: 2px solid var(--spand-color-fg);
+    font-family: var(--spand-font-heading);
+    font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  .spand-blog-detail__back {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-blog-detail__card {
+    padding: 1.5rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spand-blog-detail__card-head {
+    margin: 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-blog-detail__facts {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .spand-blog-detail__facts dt {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-blog-detail__facts dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .spand-blog-detail__shop-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .spand-blog-detail__more {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-blog-detail__more-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .spand-blog-detail__more-head h2 {
+    margin: 0;
   }
 {% endstylesheet %}
 
@@ -133,6 +535,7 @@
       "label": "t:labels.desktop_image_ratio",
       "info": "t:info.image_ratio",
       "options": [
+        { "value": "2/1", "label": "Landscape 2:1" },
         { "value": "inherit", "label": "t:options.image_ratio.inherit" },
         { "value": "adapt", "label": "t:options.image_ratio.adapt" },
         { "value": "auto", "label": "t:options.image_ratio.auto" },
@@ -146,7 +549,7 @@
         { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
         { "value": "custom", "label": "t:options.image_ratio.custom" }
       ],
-      "default": "4/3"
+      "default": "2/1"
     },
     {
       "type": "range",
@@ -155,7 +558,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.custom_ratio_width",
-      "default": 4
+      "default": 2
     },
     {
       "type": "range",
@@ -164,7 +567,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.custom_ratio_height",
-      "default": 3
+      "default": 1
     },
     {
       "type": "select",
@@ -172,6 +575,7 @@
       "label": "t:labels.mobile_image_ratio",
       "info": "t:info.mobile_image_ratio",
       "options": [
+        { "value": "2/1", "label": "Landscape 2:1" },
         { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
         { "value": "adapt", "label": "t:options.image_ratio.adapt" },
         { "value": "auto", "label": "t:options.image_ratio.auto" },
@@ -185,7 +589,7 @@
         { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
         { "value": "custom", "label": "t:options.image_ratio.custom" }
       ],
-      "default": "inherit"
+      "default": "2/1"
     },
     {
       "type": "range",
@@ -194,7 +598,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.mobile_custom_ratio_width",
-      "default": 4
+      "default": 2
     },
     {
       "type": "range",
@@ -203,7 +607,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.mobile_custom_ratio_height",
-      "default": 3
+      "default": 1
     },
     {
       "type": "select",

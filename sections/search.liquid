@@ -5,10 +5,11 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/search
 {% endcomment %}
 
-<section class="spand-section spand-search">
+<section class="spand-section spand-search full-width">
+  <div class="spand-container">
   <header class="spand-search__header">
     <p class="spand-eyebrow">{{ shop.name | escape }}</p>
-    <h1 class="spand-h1">{{ 'search.title' | t }}</h1>
+    <h1 class="spand-search__title">{{ 'search.title' | t }}</h1>
 
     <form
       action="{{ routes.search_url }}"
@@ -104,18 +105,31 @@
       </div>
     {% endif %}
   {% endif %}
+  </div>
 </section>
 
 {% stylesheet %}
+  .spand-search {
+    padding-block: clamp(1.75rem, 3.2vw, 2.75rem) clamp(3rem, 5vw, 5rem);
+  }
+
   .spand-search__header {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 0.875rem;
-    padding-bottom: 2rem;
-    margin-bottom: 2rem;
+    gap: 0.75rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
     border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-search__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 2.8vw, 2.65rem);
+    line-height: 1.12;
   }
 
   .spand-search-form {

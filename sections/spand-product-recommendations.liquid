@@ -16,11 +16,12 @@
 
 <section
   id="SpandRecommendations-{{ section.id }}"
-  class="spand-section spand-recommendations"
+  class="spand-section spand-recommendations full-width"
   data-spand-recommendations
   data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ limit }}"
   aria-labelledby="{{ heading_id }}"
 >
+  <div class="spand-container">
   <header class="spand-recommendations__header" data-spand-reveal>
     {%- if section.settings.eyebrow != blank -%}
       <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
@@ -98,6 +99,7 @@
         </article>
       {%- endfor -%}
     {%- endif -%}
+  </div>
   </div>
 </section>
 

@@ -27,6 +27,18 @@
         <div class="spand-horizontal__progress" aria-hidden="true">
           <span class="spand-horizontal__progress-bar" data-spand-horizontal-progress></span>
         </div>
+        <div class="spand-horizontal__arrows">
+          <button type="button" class="spand-horizontal__arrow" data-spand-horizontal-prev aria-label="Previous look">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="spand-horizontal__arrow" data-spand-horizontal-next aria-label="Next look">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -153,6 +165,30 @@
     gap: 1rem;
   }
 
+  .spand-horizontal__arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .spand-horizontal__arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease;
+  }
+
+  .spand-horizontal__arrow:hover {
+    opacity: 1;
+  }
+
   .spand-horizontal__progress {
     width: 8rem;
     height: 2px;
@@ -173,6 +209,7 @@
 
   .spand-horizontal__viewport {
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
     padding-inline: var(--page-margin, 18px);
   }

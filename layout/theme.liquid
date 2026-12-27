@@ -4,6 +4,13 @@
   data-spand-animations="{{ settings.enable_animations }}"
   data-spand-reduce-motion="{{ settings.reduce_motion }}"
   data-spand-enhanced-focus="{{ settings.enhanced_focus_indicators }}"
+  data-spand-cart-type="{{ settings.cart_type | default: 'drawer' }}"
+  data-spand-money-format="{{ shop.money_format | escape }}"
+  data-spand-cart-url="{{ routes.cart_url }}"
+  data-spand-cart-add-url="{{ routes.cart_add_url }}.js"
+  data-spand-cart-change-url="{{ routes.cart_change_url }}.js"
+  data-spand-cart-update-url="{{ routes.cart_update_url }}.js"
+  data-spand-shipping-threshold="{{ settings.cart_free_shipping_threshold | default: 25000 }}"
 >
   <head>
     {% # Inlined CSS Variables %}
@@ -51,6 +58,8 @@
     <main id="MainContent" class="spand-main" role="main" tabindex="-1">
       {{ content_for_layout }}
     </main>
+
+    {% render 'spand-cart-drawer' %}
 
     {% sections 'footer-group' %}
 

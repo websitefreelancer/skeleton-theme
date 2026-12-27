@@ -1,17 +1,17 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "blog",
-      "settings": {}
+      "settings": {
+        "desktop_image_ratio": "2/1",
+        "custom_ratio_width": 2,
+        "custom_ratio_height": 1,
+        "mobile_image_ratio": "2/1",
+        "mobile_custom_ratio_width": 2,
+        "mobile_custom_ratio_height": 1,
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
     }
   },
   "order": [

@@ -10,7 +10,26 @@
   assign product_form_id = 'SpandProductForm-' | append: section.id
   assign size_guide_id = 'SpandSizeGuide-' | append: section.id
   assign zoom_modal_id = 'SpandZoomModal-' | append: section.id
-  assign gallery_layout = section.settings.gallery_layout | default: 'grid'
+  assign gallery_layout = section.settings.gallery_layout | default: 'mosaic'
+  assign mobile_gallery_layout = section.settings.mobile_gallery_layout | default: 'slider'
+  assign resolved_mobile_layout = mobile_gallery_layout
+  if resolved_mobile_layout == 'inherit' or resolved_mobile_layout == blank
+    assign resolved_mobile_layout = gallery_layout
+  endif
+  assign single_stage_layout = false
+  if gallery_layout == 'thumbnails' or gallery_layout == 'thumbnails_left' or gallery_layout == 'slider'
+    assign single_stage_layout = true
+  endif
+  assign mobile_is_stage = false
+  if resolved_mobile_layout == 'slider' or resolved_mobile_layout == 'thumbnails' or resolved_mobile_layout == 'thumbnails_left'
+    assign mobile_is_stage = true
+  endif
+  assign show_thumbs_rail = false
+  if gallery_layout == 'thumbnails' or gallery_layout == 'thumbnails_left' or resolved_mobile_layout == 'thumbnails' or resolved_mobile_layout == 'thumbnails_left'
+    assign show_thumbs_rail = true
+  endif
+  assign enable_inline_zoom = section.settings.enable_inline_zoom
+  assign enable_popup_zoom = section.settings.enable_popup_zoom
   assign desktop_ratio = section.settings.desktop_image_ratio | default: 'inherit'
   assign mobile_ratio = section.settings.mobile_image_ratio | default: 'inherit'
   assign resolved_fit = section.settings.image_fit | default: 'inherit'
@@ -90,13 +109,17 @@
 
 <section
   id="SpandProduct-{{ section.id }}"
-  class="spand-product-section spand-section"
+  class="spand-product-section full-width spand-section"
   data-spand-product-section
   data-gallery-layout="{{ gallery_layout }}"
+  data-mobile-gallery-layout="{{ resolved_mobile_layout }}"
+  data-inline-zoom="{{ enable_inline_zoom }}"
+  data-popup-zoom="{{ enable_popup_zoom }}"
   data-color-option-index="{{ color_opt_index }}"
   data-active-color="{{ active_color_handle }}"
   data-money-format="{{ shop.money_format | escape }}"
 >
+  <div class="spand-container">
   {%- if section.settings.show_breadcrumbs -%}
     <nav class="spand-breadcrumbs" aria-label="{{ 'products.product.breadcrumbs' | t }}">
       <a href="{{ routes.root_url }}">{{ 'products.product.home' | t }}</a>
@@ -113,8 +136,16 @@
   {%- endif -%}
 
   <div class="spand-product">
-    <div class="product-images spand-product__gallery spand-product__gallery--{{ gallery_layout }}" data-spand-product-gallery>
-      <div class="spand-product__main-media spand-product__main-media--{{ gallery_layout }}">
+    <div
+      class="product-images spand-product__gallery spand-product__gallery--{{ gallery_layout }}"
+      data-spand-product-gallery
+      data-desktop-layout="{{ gallery_layout }}"
+      data-mobile-layout="{{ resolved_mobile_layout }}"
+      data-active-gallery-mode="{{ gallery_layout }}"
+      {% if mobile_is_stage %}data-mobile-stage="true"{% endif %}
+    >
+      <div class="spand-product__stage-shell">
+        <div class="spand-product__main-media spand-product__main-media--{{ gallery_layout }}">
         {%- assign current_group_color = blank -%}
         {%- for media in product.media -%}
           {%- liquid
@@ -153,16 +184,18 @@
             endif
 
             assign slide_hidden = false
-            if gallery_layout == 'thumbnails'
+            if single_stage_layout
               unless is_first
                 assign slide_hidden = true
               endunless
             endif
+            assign mod3 = forloop.index | modulo: 3
           -%}
           <div
-            class="spand-product__media-slide"
+            class="spand-product__media-slide{% if gallery_layout == 'mosaic' and product.media.size != 2 and is_first %} is-mosaic-lead{% endif %}{% if gallery_layout == 'mosaic' and product.media.size == 4 and forloop.last %} is-mosaic-tail{% endif %}{% if gallery_layout == 'collage' and mod3 == 0 %} is-collage-wide{% endif %}{% if media.media_type == 'image' and enable_inline_zoom %} spand-product__media-slide--zoomable{% endif %}"
             data-spand-media-id="{{ media.id }}"
             data-spand-media-color="{{ media_color }}"
+            {% if media.media_type == 'image' and enable_inline_zoom %}data-spand-inline-zoom{% endif %}
             {% if slide_hidden %}
               hidden
             {% endif %}
@@ -177,7 +210,8 @@
                     assign media_loading = 'lazy'
                     assign media_priority = blank
                   endif
-                  assign zoom_src = media.preview_image | image_url: width: 1800
+                  assign zoom_src = media.preview_image | image_url: width: 2400
+                  assign zoom_thumb = media.preview_image | image_url: width: 180
                 -%}
                 {% render 'spand-image',
                   image: media.preview_image,
@@ -197,22 +231,26 @@
                   fetchpriority: media_priority,
                   class: 'product-image'
                 %}
-                <button
-                  type="button"
-                  class="spand-product__zoom-btn"
-                  data-spand-zoom-trigger="{{ zoom_modal_id }}"
-                  data-zoom-src="{{ zoom_src }}"
-                  data-zoom-alt="{{ media.alt | default: product.title | escape }}"
-                  aria-label="Enlarge {{ media.alt | default: product.title | escape }}"
-                >
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <circle cx="9" cy="9" r="6"/>
-                    <path d="M13.5 13.5L17.5 17.5M9 6.5v5M6.5 9h5" stroke-linecap="round"/>
-                  </svg>
-                </button>
+                {%- if enable_popup_zoom -%}
+                  <button
+                    type="button"
+                    class="spand-product__zoom-btn"
+                    data-spand-zoom-trigger="{{ zoom_modal_id }}"
+                    data-zoom-src="{{ zoom_src }}"
+                    data-zoom-thumb="{{ zoom_thumb }}"
+                    data-zoom-alt="{{ media.alt | default: product.title | escape }}"
+                    aria-label="Enlarge {{ media.alt | default: product.title | escape }}"
+                  >
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <circle cx="9" cy="9" r="6"/>
+                      <path d="M13.5 13.5L17.5 17.5M9 6.5v5M6.5 9h5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                {%- endif -%}
               {%- when 'video' -%}
                 <div
-                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }}"
+                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }} spand-product__video-wrap"
+                  data-spand-pdp-video
                   style="
                     --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1 }};
                     --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1 }};
@@ -220,11 +258,11 @@
                     --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
                   "
                 >
-                  {{ media | video_tag: controls: true, autoplay: true, loop: true, muted: true, playsinline: true, image_size: '1100x' }}
+                  {{ media | video_tag: controls: true, autoplay: false, loop: true, muted: true, playsinline: true, preload: 'metadata', image_size: '1100x' }}
                 </div>
               {%- when 'external_video' -%}
                 <div
-                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }}"
+                  class="spand-image spand-ratio-mobile--{{ main_mobile_slug }} spand-ratio-desktop--{{ main_desktop_slug }} spand-fit--{{ resolved_fit }} spand-product__video-wrap"
                   style="
                     --spand-image-aspect-desktop: {{ media.aspect_ratio | default: 1.77 }};
                     --spand-image-aspect-mobile: {{ media.aspect_ratio | default: 1.77 }};
@@ -232,7 +270,7 @@
                     --spand-custom-ratio-mobile: {{ section.settings.mobile_custom_ratio_width | default: 4 }} / {{ section.settings.mobile_custom_ratio_height | default: 5 }};
                   "
                 >
-                  {{ media | external_video_tag }}
+                  {{ media | external_video_tag: loading: 'lazy' }}
                 </div>
               {%- when 'model' -%}
                 <div
@@ -266,9 +304,24 @@
             class: 'product-image'
           %}
         {%- endfor -%}
+        </div>
+
+        {%- if product.media.size > 1 -%}
+          <button type="button" class="spand-arrow-btn spand-product__gallery-arrow spand-product__gallery-arrow--prev" data-spand-gallery-prev aria-label="Previous media">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="spand-arrow-btn spand-product__gallery-arrow spand-product__gallery-arrow--next" data-spand-gallery-next aria-label="Next media">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="spand-product__stage-counter" data-spand-gallery-counter>1 / {{ product.media.size }}</span>
+        {%- endif -%}
       </div>
 
-      {%- if product.media.size > 1 and gallery_layout == 'thumbnails' -%}
+      {%- if product.media.size > 1 and show_thumbs_rail -%}
         <div class="spand-product__thumbnails">
           {%- assign current_thumb_color = blank -%}
           {%- for media in product.media -%}
@@ -331,6 +384,55 @@
           {%- endfor -%}
         </div>
       {%- endif -%}
+
+      {%- if product.media.size > 1 -%}
+        <div class="spand-product__dots" role="tablist" aria-label="Product images">
+          {%- assign current_dot_color = blank -%}
+          {%- for media in product.media -%}
+            {%- liquid
+              assign dot_color = blank
+              if color_option != blank
+                assign alt_down = media.alt | downcase
+                for c_val in color_option.values
+                  assign c_down = c_val | downcase
+                  assign c_parts = c_down | split: '/'
+                  assign c_first = c_parts[0] | strip
+                  assign dot_matches = false
+                  if alt_down contains c_down
+                    assign dot_matches = true
+                  elsif c_first != '' and alt_down contains c_first
+                    assign dot_matches = true
+                  endif
+                  if dot_matches
+                    assign dot_color = c_val | handle
+                    break
+                  endif
+                endfor
+                if dot_color == blank
+                  for v in product.variants
+                    if v.featured_media != blank and v.featured_media.id == media.id
+                      assign current_dot_color = v.options[color_opt_index] | handle
+                      break
+                    endif
+                  endfor
+                  assign dot_color = current_dot_color
+                else
+                  assign current_dot_color = dot_color
+                endif
+              endif
+            -%}
+            <button
+              type="button"
+              role="tab"
+              class="spand-product__dot-btn"
+              data-spand-thumb-target="{{ media.id }}"
+              data-spand-media-color="{{ dot_color }}"
+              aria-label="View image {{ forloop.index }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+            ></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
     </div>
 
     <div class="spand-product__summary">
@@ -377,7 +479,7 @@
               if color_products == blank and product.metafields.custom.related_colors.value != blank
                 assign color_products = product.metafields.custom.related_colors.value
               endif
-              if color_products == blank and block.settings.show_collection_fallback
+              if color_products == blank and block.settings.show_collection_fallback and color_option == blank
                 if product.collections.first != blank and product.collections.first.products_count > 1
                   assign color_products = product.collections.first.products
                 elsif collections['all'] != blank and collections['all'].products_count > 0
@@ -386,12 +488,18 @@
               endif
               assign fallback_palette = '#E8E0D4|#777B68|#A99B8B|#222222|#C7B8A5|#5E6254|#D8CFC2|#3A3A38' | split: '|'
               assign active_color_title = product.options_by_name['Color'].selected_value | default: product.options_by_name['Colour'].selected_value | default: product.options_by_name['Colorway'].selected_value | default: product.title
+              assign related_heading = block.settings.heading | default: 'Related Styles'
+              if color_option != blank and related_heading == 'Colorway'
+                assign related_heading = 'Related Styles'
+              endif
             -%}
             {%- if color_products != blank -%}
               <div class="spand-product__related-colors" {{ block.shopify_attributes }}>
                 <span class="spand-product__option-label">
-                  <span>{{ block.settings.heading | default: 'Related Styles' | escape }}:</span>
-                  <strong>{{ active_color_title | escape }}</strong>
+                  <span>{{ related_heading | escape }}{% if color_option == blank %}:{% endif %}</span>
+                  {%- if color_option == blank -%}
+                    <strong>{{ active_color_title | escape }}</strong>
+                  {%- endif -%}
                 </span>
                 <div class="spand-product__color-links" role="list">
                   {%- for sibling in color_products limit: 8 -%}
@@ -653,16 +761,16 @@
                           %}
                         </a>
                         <div class="spand-pair-card__info">
-                          <a href="{{ pair.url }}" class="spand-pair-card__title">{{ pair.title | escape }}</a>
-                          <div class="spand-pair-card__meta">
+                          <div class="spand-pair-card__details">
+                            <a href="{{ pair.url }}" class="spand-pair-card__title">{{ pair.title | escape }}</a>
                             <span class="spand-pair-card__price">{{ pair.price | money }}</span>
-                            {%- if pair_variant != blank and pair_variant.available -%}
-                              {%- form 'product', pair, id: blank -%}
-                                <input type="hidden" name="id" value="{{ pair_variant.id }}">
-                                <button type="submit" class="spand-pair-card__add">+ {{ 'products.product.add_to_cart' | t }}</button>
-                              {%- endform -%}
-                            {%- endif -%}
                           </div>
+                          {%- if pair_variant != blank and pair_variant.available -%}
+                            {%- form 'product', pair, id: blank -%}
+                              <input type="hidden" name="id" value="{{ pair_variant.id }}">
+                              <button type="submit" class="spand-pair-card__add" aria-label="{{ 'products.product.add_to_cart' | t }}: {{ pair.title | escape }}">+ Add</button>
+                            {%- endform -%}
+                          {%- endif -%}
                         </div>
                       </div>
                     {%- endif -%}
@@ -683,8 +791,10 @@
                       %}
                     </div>
                     <div class="spand-pair-card__info">
-                      <span class="spand-pair-card__title">{{ 'products.product.demo_pair_one_title' | t }}</span>
-                      <span class="spand-pair-card__price">{{ 36000 | money }}</span>
+                      <div class="spand-pair-card__details">
+                        <span class="spand-pair-card__title">{{ 'products.product.demo_pair_one_title' | t }}</span>
+                        <span class="spand-pair-card__price">{{ 36000 | money }}</span>
+                      </div>
                     </div>
                   </div>
                   <div class="spand-pair-card">
@@ -700,23 +810,41 @@
                       %}
                     </div>
                     <div class="spand-pair-card__info">
-                      <span class="spand-pair-card__title">{{ 'products.product.demo_pair_two_title' | t }}</span>
-                      <span class="spand-pair-card__price">{{ 29500 | money }}</span>
+                      <div class="spand-pair-card__details">
+                        <span class="spand-pair-card__title">{{ 'products.product.demo_pair_two_title' | t }}</span>
+                        <span class="spand-pair-card__price">{{ 29500 | money }}</span>
+                      </div>
                     </div>
                   </div>
                 {%- endif -%}
               </div>
             </div>
 
+          {%- when 'delivery_estimate' -%}
+            <div
+              class="spand-product__delivery-est"
+              data-spand-delivery-window
+              data-min-days="{{ block.settings.min_days | default: 3 }}"
+              data-max-days="{{ block.settings.max_days | default: 5 }}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="spand-product__delivery-dot" aria-hidden="true"></span>
+              <span>{{ block.settings.prefix_text | default: 'Estimated arrival:' | escape }} <strong data-spand-delivery-dates>{{ block.settings.fallback_text | default: 'Within 3–5 business days' | escape }}</strong></span>
+            </div>
+
           {%- when 'trust_notes' -%}
-            <ul class="spand-product__trust" {{ block.shopify_attributes }}>
-              {%- if block.settings.item_1 != blank -%}<li>{{ block.settings.item_1 | escape }}</li>{%- endif -%}
-              {%- if block.settings.item_2 != blank -%}<li>{{ block.settings.item_2 | escape }}</li>{%- endif -%}
-              {%- if block.settings.item_3 != blank -%}<li>{{ block.settings.item_3 | escape }}</li>{%- endif -%}
-            </ul>
+            <div class="spand-product__assurance" {{ block.shopify_attributes }}>
+              <ul class="spand-product__trust">
+                {%- if block.settings.item_1 != blank -%}<li>{{ block.settings.item_1 | escape }}</li>{%- endif -%}
+                {%- if block.settings.item_2 != blank -%}<li>{{ block.settings.item_2 | escape }}</li>{%- endif -%}
+                {%- if block.settings.item_3 != blank -%}<li>{{ block.settings.item_3 | escape }}</li>{%- endif -%}
+                {%- if block.settings.item_4 != blank -%}<li>{{ block.settings.item_4 | escape }}</li>{%- endif -%}
+              </ul>
+            </div>
         {%- endcase -%}
       {%- endfor -%}
     </div>
+  </div>
   </div>
 
   {%- if section.settings.show_size_guide -%}
@@ -748,34 +876,58 @@
 
   {%- if section.settings.enable_sticky_atc -%}
     <div class="spand-sticky-atc" data-spand-sticky-atc hidden>
-      <div class="spand-container spand-sticky-atc__inner">
-        <div class="spand-sticky-atc__product">
-          {%- assign sticky_image = product.featured_media.preview_image | default: product.featured_image -%}
-          <div class="spand-sticky-atc__thumb">
-            {% render 'spand-image',
-              image: sticky_image,
-              context: 'product',
-              ratio: '4/5',
-              mobile_ratio: '4/5',
-              widths: '80, 120',
-              sizes: '48px',
-              max_width: 120,
-              loading: 'lazy',
-              alt: product.title,
-              fallback_asset: 'spand-look-1.jpg',
-              fallback_width: 900,
-              fallback_height: 1200
-            %}
-          </div>
-          <div>
-            <p class="spand-sticky-atc__title">{{ product.title | escape }}</p>
-            <p class="spand-sticky-atc__variant" data-spand-sticky-variant>{{ current_variant.title | escape }} &middot; {{ current_variant.price | money }}</p>
-          </div>
+      <div class="spand-container spand-sticky-atc__inner{% if product.has_only_default_variant %} spand-sticky-atc__inner--single{% endif %}">
+        {%- assign sticky_image = current_variant.featured_media.preview_image | default: product.featured_media.preview_image | default: product.featured_image -%}
+        <div class="spand-sticky-atc__thumb" data-spand-sticky-thumb>
+          {% render 'spand-image',
+            image: sticky_image,
+            context: 'product',
+            ratio: '4/5',
+            mobile_ratio: '4/5',
+            widths: '80, 120',
+            sizes: '48px',
+            max_width: 120,
+            loading: 'lazy',
+            alt: product.title,
+            fallback_asset: 'spand-look-1.jpg',
+            fallback_width: 900,
+            fallback_height: 1200
+          %}
         </div>
+        <div class="spand-sticky-atc__meta">
+          <div class="spand-sticky-atc__title-row">
+            <p class="spand-sticky-atc__title">{{ product.title | escape }}</p>
+            <span class="spand-sticky-atc__price" data-spand-sticky-price>{{ current_variant.price | money }}</span>
+          </div>
+          <p class="spand-sticky-atc__variant" data-spand-sticky-variant{% unless product.has_only_default_variant %} hidden{% endunless %}>{{ current_variant.title | escape }} &middot; {{ current_variant.price | money }}</p>
+        </div>
+        {%- unless product.has_only_default_variant -%}
+          <div class="spand-sticky-atc__select-wrap">
+            <select
+              class="spand-sticky-atc__select"
+              data-spand-sticky-variant-select
+              aria-label="Select variant"
+            >
+              {%- for variant in product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  {% if variant.id == current_variant.id %}selected{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                  {{- variant.title | escape -}}
+                  {%- unless variant.available %} — {{ 'products.product.sold_out' | t }}{% endunless -%}
+                </option>
+              {%- endfor -%}
+            </select>
+            <svg class="spand-sticky-atc__caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        {%- endunless -%}
         <button
           type="submit"
           form="{{ product_form_id }}"
-          class="spand-btn spand-btn--solid"
+          class="spand-btn spand-btn--solid spand-sticky-atc__btn"
           data-spand-sticky-submit
           {% unless current_variant.available %}disabled{% endunless %}
         >
@@ -790,8 +942,55 @@
   {%- endif -%}
 
   <dialog id="{{ zoom_modal_id }}" class="spand-zoom-modal" aria-label="Product image zoom">
-    <button type="button" class="spand-zoom-modal__close" data-spand-modal-close aria-label="{{ 'products.product.close' | t }}">&times;</button>
-    <div class="spand-zoom-modal__stage" data-spand-zoom-stage></div>
+    <div class="spand-zoom-modal__shell">
+      <header class="spand-zoom-modal__topbar">
+        <div class="spand-zoom-modal__meta">
+          {%- if product.vendor != blank -%}
+            <span class="spand-zoom-modal__vendor">{{ product.vendor | escape }}</span>
+          {%- endif -%}
+          <h2 class="spand-zoom-modal__title">{{ product.title | escape }}</h2>
+          {%- if current_variant.title != 'Default Title' -%}
+            <span class="spand-zoom-modal__meta-sep" aria-hidden="true">&middot;</span>
+            <span class="spand-zoom-modal__variant" data-spand-zoom-variant>{{ current_variant.title | escape }}</span>
+          {%- else -%}
+            <span class="spand-zoom-modal__variant" data-spand-zoom-variant hidden></span>
+          {%- endif -%}
+          <span class="spand-zoom-modal__meta-sep" aria-hidden="true">&middot;</span>
+          <span class="spand-zoom-modal__price">{{ current_variant.price | money }}</span>
+        </div>
+
+        <div class="spand-zoom-modal__actions">
+          <div class="spand-zoom-modal__zoom-controls" role="group" aria-label="Zoom level">
+            <button type="button" class="spand-zoom-modal__ctrl-btn" data-spand-zoom-out aria-label="Zoom out">&minus;</button>
+            <button type="button" class="spand-zoom-modal__scale-btn" data-spand-zoom-reset aria-label="Reset zoom">1&times;</button>
+            <button type="button" class="spand-zoom-modal__ctrl-btn" data-spand-zoom-in aria-label="Zoom in">+</button>
+          </div>
+          <button type="button" class="spand-zoom-modal__close" data-spand-modal-close aria-label="{{ 'products.product.close' | t }}">&times;</button>
+        </div>
+      </header>
+
+      <div class="spand-zoom-modal__media-col">
+        <button type="button" class="spand-arrow-btn spand-zoom-modal__arrow spand-zoom-modal__arrow--prev" data-spand-zoom-prev aria-label="Previous enlarged image">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="spand-zoom-modal__stage" data-spand-zoom-stage title="Click or double-tap to zoom"></div>
+
+        <button type="button" class="spand-arrow-btn spand-zoom-modal__arrow spand-zoom-modal__arrow--next" data-spand-zoom-next aria-label="Next enlarged image">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <footer class="spand-zoom-modal__dock">
+        <span class="spand-zoom-modal__counter" data-spand-zoom-counter>1 / 1</span>
+        <div class="spand-zoom-modal__thumbs" data-spand-zoom-thumbs></div>
+        <span class="spand-zoom-modal__caption" data-spand-zoom-caption></span>
+      </footer>
+    </div>
   </dialog>
 
   <script type="application/json" data-spand-product-variants>
@@ -800,16 +999,28 @@
 </section>
 
 {% stylesheet %}
+  .spand-product-section {
+    padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
   .spand-breadcrumbs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.75rem;
-    font-size: 0.8125rem;
-    letter-spacing: 0.06em;
+    gap: 0.35rem 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--spand-color-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .spand-breadcrumbs {
+      margin-bottom: 1.75rem;
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+    }
   }
 
   .spand-breadcrumbs a {
@@ -825,7 +1036,7 @@
   .spand-product {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.25rem;
+    gap: 1.5rem;
     align-items: start;
   }
 
@@ -835,32 +1046,168 @@
       gap: 4rem;
     }
 
-    .spand-product__gallery--thumbnails {
+    .spand-product__gallery--thumbnails,
+    .spand-product__gallery--thumbnails_left,
+    .spand-product__gallery--slider {
       position: sticky;
-      top: 6.25rem;
+      top: 5.5rem;
     }
 
     .spand-product__summary {
       position: sticky;
-      top: 6.25rem;
+      top: 5.5rem;
     }
   }
 
   .spand-product__gallery {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.875rem;
   }
 
-  .spand-product__main-media--grid {
+  .spand-product__stage-shell {
+    position: relative;
+  }
+
+  .spand-product__gallery[data-active-gallery-mode="mosaic"] .spand-product__gallery-arrow,
+  .spand-product__gallery[data-active-gallery-mode="mosaic"] .spand-product__stage-counter,
+  .spand-product__gallery[data-active-gallery-mode="grid"] .spand-product__gallery-arrow,
+  .spand-product__gallery[data-active-gallery-mode="grid"] .spand-product__stage-counter,
+  .spand-product__gallery[data-active-gallery-mode="collage"] .spand-product__gallery-arrow,
+  .spand-product__gallery[data-active-gallery-mode="collage"] .spand-product__stage-counter,
+  .spand-product__gallery[data-active-gallery-mode="stacked"] .spand-product__gallery-arrow,
+  .spand-product__gallery[data-active-gallery-mode="stacked"] .spand-product__stage-counter {
+    display: none;
+  }
+
+  .spand-product__gallery:not([data-active-gallery-mode="slider"]):not([data-active-gallery-mode="peek"]) .spand-product__dots {
+    display: none;
+  }
+
+  .spand-product__gallery:not([data-active-gallery-mode="thumbnails"]):not([data-active-gallery-mode="thumbnails_left"]) .spand-product__thumbnails {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .spand-product__gallery:not(.is-gallery-ready)[data-mobile-stage="true"] .spand-product__media-slide:nth-of-type(n+2) {
+      display: none;
+    }
+
+    .spand-product__gallery:not(.is-gallery-ready)[data-mobile-stage="true"] .spand-product__gallery-arrow,
+    .spand-product__gallery:not(.is-gallery-ready)[data-mobile-stage="true"] .spand-product__stage-counter {
+      display: inline-flex;
+    }
+
+    .spand-product__gallery:not(.is-gallery-ready)[data-mobile-layout="slider"] .spand-product__dots,
+    .spand-product__gallery:not(.is-gallery-ready)[data-mobile-layout="peek"] .spand-product__dots {
+      display: flex;
+    }
+
+    .spand-product__gallery[data-active-gallery-mode="thumbnails"] .spand-product__thumbnails,
+    .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] .spand-product__thumbnails {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 0.5rem;
+      scrollbar-width: none;
+    }
+
+    .spand-product__gallery[data-active-gallery-mode="thumbnails"] .spand-product__thumbnails::-webkit-scrollbar,
+    .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] .spand-product__thumbnails::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spand-product__gallery[data-active-gallery-mode="thumbnails"] .spand-product__thumb-btn,
+    .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] .spand-product__thumb-btn {
+      flex: 0 0 4rem;
+    }
+  }
+
+  .spand-product__gallery[data-active-gallery-mode="peek"] .spand-product__main-media {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    gap: 0.75rem;
+    scrollbar-width: none;
+  }
+
+  .spand-product__gallery[data-active-gallery-mode="peek"] .spand-product__main-media::-webkit-scrollbar {
+    display: none;
+  }
+
+  .spand-product__gallery[data-active-gallery-mode="peek"] .spand-product__media-slide {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .spand-product__gallery[data-active-gallery-mode="slider"] .spand-product__media-slide:not([hidden]),
+  .spand-product__gallery[data-active-gallery-mode="thumbnails"] .spand-product__media-slide:not([hidden]),
+  .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] .spand-product__media-slide:not([hidden]) {
+    animation: spandStageFade 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes spandStageFade {
+    from {
+      opacity: 0.62;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] .spand-product__thumbnails {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      max-height: 44rem;
+      overflow-y: auto;
+    }
+
+    .spand-product__gallery[data-active-gallery-mode="thumbnails_left"] .spand-product__stage-shell {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  .spand-product__gallery[data-active-gallery-mode="grid"] .spand-product__main-media,
+  .spand-product__gallery[data-active-gallery-mode="mosaic"] .spand-product__main-media,
+  .spand-product__gallery[data-active-gallery-mode="collage"] .spand-product__main-media {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
+  .spand-product__gallery[data-active-gallery-mode="stacked"] .spand-product__main-media {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
   @media (min-width: 48rem) {
-    .spand-product__main-media--grid {
+    .spand-product__gallery[data-active-gallery-mode="grid"] .spand-product__main-media,
+    .spand-product__gallery[data-active-gallery-mode="mosaic"] .spand-product__main-media,
+    .spand-product__gallery[data-active-gallery-mode="collage"] .spand-product__main-media {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .spand-product__gallery[data-active-gallery-mode="mosaic"] .spand-product__media-slide.is-mosaic-lead,
+    .spand-product__gallery[data-active-gallery-mode="mosaic"] .spand-product__media-slide.is-mosaic-tail,
+    .spand-product__gallery[data-active-gallery-mode="collage"] .spand-product__media-slide.is-collage-wide {
+      grid-column: 1 / -1;
     }
   }
 
@@ -868,6 +1215,101 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(4.5rem, 5.5rem));
     gap: 0.75rem;
+  }
+
+  .spand-product__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-top: 0.125rem;
+  }
+
+  .spand-product__dot-btn {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .spand-product__dot-btn::before {
+    content: '';
+    position: absolute;
+    left: 0.125rem;
+    right: 0.125rem;
+    top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: var(--spand-color-border);
+    transition: background-color 180ms ease, height 180ms ease;
+  }
+
+  .spand-product__dot-btn[aria-current="true"]::before {
+    background: var(--spand-color-fg);
+    height: 3px;
+  }
+
+  .spand-product__stage-counter {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 4;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    background-color: rgb(25 25 23 / 74%);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    pointer-events: none;
+  }
+
+  .spand-product__media-slide--zoomable {
+    overflow: hidden;
+    cursor: zoom-in;
+    touch-action: pan-y;
+  }
+
+  .spand-product__media-slide--zoomable .spand-image__img {
+    transform: translate3d(var(--spand-inline-tx, 0px), var(--spand-inline-ty, 0px), 0) scale(var(--spand-inline-scale, 1));
+    transform-origin: 50% 50%;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spand-product__media-slide--zoomable.is-hover-zoom .spand-image__img,
+  .spand-product__media-slide--zoomable.is-pinching .spand-image__img {
+    transition: none;
+    will-change: transform;
+  }
+
+  .spand-product__media-slide--zoomable.is-pinch-settling .spand-image__img {
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spand-product__pinch-badge {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    z-index: 5;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background-color: rgb(25 25 23 / 74%);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .spand-product__pinch-badge.is-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .spand-product__thumb-btn {
@@ -879,23 +1321,68 @@
     transition: opacity 180ms ease, border-color 180ms ease;
   }
 
+  .spand-product__main-media {
+    position: relative;
+  }
+
+  .spand-product__gallery-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 2.35rem;
+    height: 2.35rem;
+    background-color: rgb(255 255 255 / 90%);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 10%);
+  }
+
+  @media (min-width: 48rem) {
+    .spand-product__gallery-arrow {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  .spand-product__gallery-arrow--prev {
+    left: 0.75rem;
+  }
+
+  .spand-product__gallery-arrow--next {
+    right: 0.75rem;
+  }
+
   .spand-product__thumb-btn[aria-current="true"] {
     opacity: 1;
     border-color: var(--spand-color-fg);
   }
 
   .spand-product__summary {
+    --spand-summary-gap: 1rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--spand-summary-gap);
+  }
+
+  @media (min-width: 48rem) {
+    .spand-product__summary {
+      --spand-summary-gap: 1.125rem;
+    }
+  }
+
+  .spand-product__summary > .spand-accordion + .spand-accordion {
+    margin-top: calc(var(--spand-summary-gap) * -1);
   }
 
   .spand-product__vendor {
     color: var(--spand-color-muted);
+    margin: 0;
   }
 
   .spand-product__title {
     margin: 0;
+    font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+    line-height: 1.15;
   }
 
   .spand-product__price-row {
@@ -903,7 +1390,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1rem;
-    padding-bottom: 1.25rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--spand-color-border);
   }
 
@@ -1062,64 +1549,339 @@
 
   .spand-product__zoom-btn {
     position: absolute;
-    right: 0.75rem;
-    bottom: 0.75rem;
-    z-index: 2;
-    width: 2.25rem;
-    height: 2.25rem;
+    right: 0.875rem;
+    bottom: 0.875rem;
+    z-index: 4;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 50%;
-    border: 1px solid var(--spand-color-border);
-    background-color: rgb(255 255 255 / 90%);
+    border: 1px solid rgb(34 34 34 / 16%);
+    background-color: rgb(255 255 255 / 94%);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 10%);
     color: var(--spand-color-fg);
     display: grid;
     place-items: center;
     cursor: pointer;
-    opacity: 0.85;
-    transition: opacity 180ms ease, transform 180ms ease;
+    opacity: 0.92;
+    transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease, color 180ms ease;
   }
 
   .spand-product__zoom-btn:hover {
     opacity: 1;
+    background-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
     transform: scale(1.06);
   }
 
   .spand-zoom-modal {
-    margin: auto;
+    margin: 0;
     padding: 0;
     border: 0;
-    max-width: min(92vw, 68rem);
-    max-height: 92svh;
-    background: transparent;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    background-color: #faf8f4;
+    color: var(--spand-color-fg);
     overflow: hidden;
   }
 
+  .spand-zoom-modal[open] {
+    animation: spandZoomDialogIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes spandZoomDialogIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   .spand-zoom-modal::backdrop {
-    background-color: rgb(18 18 16 / 82%);
+    background-color: rgb(250 248 244 / 96%);
+  }
+
+  .spand-zoom-modal__shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .spand-zoom-modal__topbar {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid rgb(34 34 34 / 9%);
+    background-color: rgb(250 248 244 / 92%);
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+  }
+
+  .spand-zoom-modal__meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+  }
+
+  .spand-zoom-modal__vendor {
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+    margin-right: 0.25rem;
+  }
+
+  .spand-zoom-modal__title {
+    margin: 0;
+    font-family: var(--spand-font-heading, Georgia, serif);
+    font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spand-zoom-modal__meta-sep,
+  .spand-zoom-modal__variant,
+  .spand-zoom-modal__price {
+    font-size: 0.8125rem;
+    color: var(--spand-color-muted);
+  }
+
+  @media (max-width: 47.99rem) {
+    .spand-zoom-modal__vendor,
+    .spand-zoom-modal__meta-sep,
+    .spand-zoom-modal__variant {
+      display: none;
+    }
+  }
+
+  .spand-zoom-modal__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-shrink: 0;
+  }
+
+  .spand-zoom-modal__zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgb(34 34 34 / 14%);
+    border-radius: 999px;
+    background-color: var(--spand-color-surface);
+    overflow: hidden;
+  }
+
+  .spand-zoom-modal__ctrl-btn,
+  .spand-zoom-modal__scale-btn {
+    height: 2.125rem;
+    border: 0;
+    background: transparent;
+    color: var(--spand-color-fg);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 150ms ease;
+  }
+
+  .spand-zoom-modal__ctrl-btn {
+    width: 2.125rem;
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .spand-zoom-modal__scale-btn {
+    min-width: 2.75rem;
+    padding: 0 0.35rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    border-left: 1px solid rgb(34 34 34 / 9%);
+    border-right: 1px solid rgb(34 34 34 / 9%);
+  }
+
+  .spand-zoom-modal__ctrl-btn:hover,
+  .spand-zoom-modal__scale-btn:hover {
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-zoom-modal__close {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid rgb(34 34 34 / 14%);
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+    font-size: 1.35rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .spand-zoom-modal__close:hover {
+    background-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
+  }
+
+  .spand-zoom-modal__media-col {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    background-color: #f6f3ed;
+    overflow: hidden;
+  }
+
+  .spand-zoom-modal__stage {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    touch-action: none;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .spand-zoom-modal__stage.is-zoomed {
+    cursor: grab;
+  }
+
+  .spand-zoom-modal__stage.is-dragging {
+    cursor: grabbing;
   }
 
   .spand-zoom-modal__img {
     display: block;
-    max-width: 100%;
-    max-height: 92svh;
+    max-width: min(92vw, 72rem);
+    max-height: calc(100dvh - 10.5rem);
     width: auto;
     height: auto;
     object-fit: contain;
+    transform-origin: 50% 50%;
+    transform: translate3d(var(--spand-mzx, 0px), var(--spand-mzy, 0px), 0) scale(var(--spand-mzs, 1));
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    will-change: transform;
+    -webkit-user-drag: none;
   }
 
-  .spand-zoom-modal__close {
-    position: fixed;
-    top: 1.25rem;
-    right: 1.25rem;
-    z-index: 3;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 35%);
-    background-color: rgb(34 34 34 / 75%);
-    color: #ffffff;
-    font-size: 1.5rem;
-    line-height: 1;
+  .spand-zoom-modal__stage.is-interacting .spand-zoom-modal__img {
+    transition: none;
+  }
+
+  .spand-zoom-modal__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    background-color: rgb(255 255 255 / 90%);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+  }
+
+  .spand-zoom-modal__arrow--prev {
+    left: clamp(0.75rem, 2.5vw, 1.75rem);
+  }
+
+  .spand-zoom-modal__arrow--next {
+    right: clamp(0.75rem, 2.5vw, 1.75rem);
+  }
+
+  .spand-zoom-modal__dock {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.75rem clamp(1rem, 3vw, 2rem);
+    border-top: 1px solid rgb(34 34 34 / 9%);
+    background-color: rgb(250 248 244 / 92%);
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+  }
+
+  .spand-zoom-modal__counter {
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    color: var(--spand-color-muted);
+    white-space: nowrap;
+  }
+
+  .spand-zoom-modal__thumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: min(65vw, 34rem);
+    scrollbar-width: none;
+  }
+
+  .spand-zoom-modal__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .spand-zoom-modal__thumb-btn {
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 3.125rem;
+    padding: 0;
+    border: 1px solid rgb(34 34 34 / 15%);
+    background: var(--spand-color-sand);
+    overflow: hidden;
     cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 160ms ease, border-color 160ms ease, transform 160ms ease;
+  }
+
+  .spand-zoom-modal__thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .spand-zoom-modal__thumb-btn.is-active,
+  .spand-zoom-modal__thumb-btn:hover {
+    opacity: 1;
+    border-color: var(--spand-color-fg);
+  }
+
+  .spand-zoom-modal__caption {
+    font-size: 0.75rem;
+    color: var(--spand-color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 18rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .spand-zoom-modal__caption {
+      display: none;
+    }
+
+    .spand-zoom-modal__arrow {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
   }
 
   .spand-product__related-colors {
@@ -1209,11 +1971,38 @@
   .spand-product__buy-actions {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.625rem;
   }
 
   .spand-product__atc {
     width: 100%;
+    min-height: 3rem;
+  }
+
+  .spand-product__buy-actions .shopify-payment-button__button--unbranded {
+    background-color: var(--spand-color-sand) !important;
+    color: var(--spand-color-fg) !important;
+    border: 1px solid rgb(34 34 34 / 20%) !important;
+    border-radius: var(--spand-radius-btn, 0px) !important;
+    min-height: 3rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    box-shadow: none !important;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .spand-product__buy-actions .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    background-color: #dcd3c4 !important;
+    border-color: var(--spand-color-fg) !important;
+  }
+
+  .spand-product__buy-actions .shopify-payment-button__more-options {
+    color: var(--spand-color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
   }
 
   .spand-fit-scale {
@@ -1248,82 +2037,155 @@
   .spand-product__pairs {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 0.75rem;
     padding-top: 0.5rem;
   }
 
   .spand-product__pairs-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
   }
 
   .spand-pair-card {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    gap: 0.875rem;
     align-items: center;
-    padding: 0.5rem;
+    padding: 0.625rem 0.75rem 0.625rem 0.625rem;
     border: 1px solid var(--spand-color-border);
+    border-radius: var(--spand-radius-media, 0px);
     background-color: var(--spand-color-surface);
     color: inherit;
     text-decoration: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .spand-pair-card:hover {
+    border-color: rgb(34 34 34 / 30%);
+    box-shadow: 0 6px 18px rgb(34 34 34 / 5%);
+  }
+
+  .spand-pair-card__media {
+    display: block;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
   }
 
   .spand-pair-card__info {
     display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem;
     min-width: 0;
   }
 
+  .spand-pair-card__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
   .spand-pair-card__title {
+    display: block;
     font-family: var(--spand-font-heading);
-    font-size: 0.875rem;
-    line-height: 1.25;
+    font-size: 0.9375rem;
+    line-height: 1.3;
     color: inherit;
     text-decoration: none;
   }
 
   .spand-pair-card__title:hover {
     text-decoration: underline;
-  }
-
-  .spand-pair-card__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    text-underline-offset: 0.2em;
   }
 
   .spand-pair-card__price {
+    display: block;
     font-size: 0.8125rem;
     color: var(--spand-color-muted);
+    white-space: nowrap;
   }
 
   .spand-pair-card__add {
-    border: 0;
-    padding: 0;
-    background: transparent;
+    flex-shrink: 0;
+    padding: 0.45rem 0.875rem;
+    border: 1px solid var(--spand-color-border);
+    border-radius: var(--spand-radius-btn, 0px);
+    background: var(--spand-color-bg);
     color: var(--spand-color-fg);
     font-size: 0.6875rem;
-    letter-spacing: 0.1em;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .spand-pair-card__add:hover {
+    background-color: var(--spand-color-fg);
+    border-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
+  }
+
+  .spand-product__assurance {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .spand-product__delivery-est {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+
+  .spand-product__delivery-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: #5b7256;
+    flex-shrink: 0;
   }
 
   .spand-product__trust {
     list-style: none;
     margin: 0;
-    padding: 1rem;
+    padding: 1rem 1.125rem;
     background-color: var(--spand-color-sand);
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    font-size: 0.8125rem;
-    letter-spacing: 0.04em;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+
+  @media (min-width: 30rem) {
+    .spand-product__trust {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .spand-product__trust li {
+    position: relative;
+    padding-left: 0.85rem;
+  }
+
+  .spand-product__trust li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    opacity: 0.55;
   }
 
   .spand-modal {
@@ -1371,41 +2233,206 @@
     right: 0;
     bottom: 0;
     z-index: 35;
-    background-color: var(--spand-color-surface);
+    background-color: rgb(255 255 255 / 95%);
+    backdrop-filter: blur(12px);
     border-top: 1px solid var(--spand-color-border);
     box-shadow: 0 -10px 28px rgb(34 34 34 / 8%);
-    padding-block: 0.75rem;
+    padding: 0.625rem 0 calc(0.625rem + env(safe-area-inset-bottom, 0px));
   }
 
   .spand-sticky-atc__inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .spand-sticky-atc__product {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    min-width: 0;
+    column-gap: 0.625rem;
+    row-gap: 0.35rem;
   }
 
   .spand-sticky-atc__thumb {
-    width: 2.75rem;
-    flex-shrink: 0;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 2.5rem;
+    align-self: center;
+  }
+
+  .spand-sticky-atc__meta {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .spand-sticky-atc__inner--single .spand-sticky-atc__meta {
+    grid-row: 1 / 3;
+  }
+
+  .spand-sticky-atc__title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
   }
 
   .spand-sticky-atc__title {
+    display: none;
     margin: 0;
     font-family: var(--spand-font-heading);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .spand-sticky-atc__price {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--spand-color-fg);
+    white-space: nowrap;
   }
 
   .spand-sticky-atc__variant {
-    margin: 0;
-    font-size: 0.8125rem;
+    margin: 0.15rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
     color: var(--spand-color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spand-sticky-atc__select-wrap {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .spand-sticky-atc__select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 1.95rem;
+    padding: 0 1.45rem 0 0.5rem;
+    border: 1px solid var(--spand-color-border);
+    border-radius: var(--spand-radius-btn, 0px);
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .spand-sticky-atc__select:focus,
+  .spand-sticky-atc__select:focus-visible {
+    outline: none;
+  }
+
+  .spand-sticky-atc__caret {
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-sticky-atc__btn {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-inline: 0.95rem;
+    min-height: 2.75rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-sticky-atc__inner {
+      grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+      grid-template-rows: auto;
+      column-gap: 1rem;
+      row-gap: 0;
+    }
+
+    .spand-sticky-atc__thumb {
+      grid-column: 1;
+      grid-row: 1;
+      width: 2.75rem;
+    }
+
+    .spand-sticky-atc__meta {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .spand-sticky-atc__inner--single .spand-sticky-atc__meta {
+      grid-row: 1;
+    }
+
+    .spand-sticky-atc__title-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+    }
+
+    .spand-sticky-atc__title {
+      display: block;
+      font-size: 0.9375rem;
+      max-width: 100%;
+    }
+
+    .spand-sticky-atc__price {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--spand-color-muted);
+    }
+
+    .spand-sticky-atc__variant {
+      display: none;
+    }
+
+    .spand-sticky-atc__inner--single .spand-sticky-atc__variant {
+      display: block;
+    }
+
+    .spand-sticky-atc__select-wrap {
+      grid-column: 3;
+      grid-row: 1;
+      width: auto;
+    }
+
+    .spand-sticky-atc__select {
+      width: auto;
+      min-width: 11rem;
+      max-width: 18rem;
+      height: 2.875rem;
+      padding: 0 2.25rem 0 0.875rem;
+      font-size: 0.8125rem;
+    }
+
+    .spand-sticky-atc__caret {
+      right: 0.75rem;
+    }
+
+    .spand-sticky-atc__btn {
+      grid-column: 4;
+      grid-row: 1;
+      padding-inline: 1.625rem;
+      min-height: 2.875rem;
+      font-size: 0.75rem;
+    }
   }
 {% endstylesheet %}
 
@@ -1436,10 +2463,40 @@
       "id": "gallery_layout",
       "label": "t:labels.gallery_layout",
       "options": [
-        { "value": "grid", "label": "t:options.gallery_layout.grid" },
-        { "value": "thumbnails", "label": "t:options.gallery_layout.thumbnails" }
+        { "value": "mosaic", "label": "Mosaic (1 Big, 2 Small, 1 Big)" },
+        { "value": "grid", "label": "2-Column Grid" },
+        { "value": "collage", "label": "Collage (2 Small, 1 Big)" },
+        { "value": "stacked", "label": "Stacked Full-Width" },
+        { "value": "thumbnails", "label": "Main Top, Thumbs Bottom" },
+        { "value": "thumbnails_left", "label": "Thumbs Left, Main Right" },
+        { "value": "slider", "label": "Carousel Slider + Dots" }
       ],
-      "default": "grid"
+      "default": "mosaic"
+    },
+    {
+      "type": "select",
+      "id": "mobile_gallery_layout",
+      "label": "Mobile gallery layout",
+      "options": [
+        { "value": "slider", "label": "Swipe Slider (Arrows + Dots)" },
+        { "value": "peek", "label": "Peek Horizontal Strip" },
+        { "value": "thumbnails", "label": "Slider + Thumbnails" },
+        { "value": "stacked", "label": "Vertical Stack" },
+        { "value": "inherit", "label": "Match desktop layout" }
+      ],
+      "default": "slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_inline_zoom",
+      "label": "Enable inline hover zoom",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_popup_zoom",
+      "label": "Enable popup lightbox zoom",
+      "default": true
     },
     {
       "type": "header",
@@ -1682,6 +2739,43 @@
       ]
     },
     {
+      "type": "delivery_estimate",
+      "name": "Delivery estimate",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "prefix_text",
+          "label": "Label",
+          "default": "Estimated arrival:"
+        },
+        {
+          "type": "range",
+          "id": "min_days",
+          "label": "Minimum business days",
+          "min": 1,
+          "max": 14,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "range",
+          "id": "max_days",
+          "label": "Maximum business days",
+          "min": 2,
+          "max": 21,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "fallback_text",
+          "label": "Fallback note",
+          "default": "Within 3–5 business days"
+        }
+      ]
+    },
+    {
       "type": "fit_scale",
       "name": "t:sections.spand_product.blocks.fit_scale",
       "limit": 1,
@@ -1805,6 +2899,12 @@
           "id": "item_3",
           "label": "t:labels.text",
           "default": "Traceable European natural fibers"
+        },
+        {
+          "type": "text",
+          "id": "item_4",
+          "label": "t:labels.text",
+          "default": "Small-batch atelier tailoring & repairs"
         }
       ]
     }

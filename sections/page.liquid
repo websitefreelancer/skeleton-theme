@@ -5,11 +5,11 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/page
 {% endcomment %}
 
-<section class="spand-section spand-page">
+<section class="spand-section spand-page full-width">
   <div class="spand-container spand-container--narrow spand-page__inner">
     {%- if page.title != blank -%}
       <header class="spand-page__header">
-        <h1 class="spand-h1">{{ page.title | escape }}</h1>
+        <h1 class="spand-page__title">{{ page.title | escape }}</h1>
       </header>
     {%- endif -%}
 
@@ -22,15 +22,27 @@
 </section>
 
 {% stylesheet %}
+  .spand-page {
+    padding-block: clamp(1.75rem, 3.2vw, 2.75rem) clamp(3rem, 5vw, 5rem);
+  }
+
   .spand-page__inner {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.75rem;
   }
 
   .spand-page__header {
-    padding-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-page__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 2.8vw, 2.65rem);
+    line-height: 1.12;
   }
 
   .spand-page__content {

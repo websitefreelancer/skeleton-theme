@@ -6,14 +6,20 @@
   assign drawer_id = 'SpandMobileMenu-' | append: section.id
   assign search_modal_id = 'SpandSearchModal-' | append: section.id
   assign mega_items_raw = section.settings.mega_menu_items | default: 'shop, catalog, catalogue, collections' | downcase | split: ','
+  assign is_transparent_home = false
+  if template.name == 'index' and section.settings.transparent_on_home
+    assign is_transparent_home = true
+  endif
+  assign header_layout = section.settings.header_layout | default: 'logo_left_menu_center'
+  assign mobile_logo = section.settings.mobile_logo_position | default: 'left'
 -%}
 
 <div
-  class="spand-header full-width{% if section.settings.sticky_header %} spand-header--sticky{% endif %}{% if section.settings.show_border %} spand-header--bordered{% endif %}"
+  class="spand-header spand-header--layout-{{ header_layout }} spand-header--mobile-{{ mobile_logo }} full-width{% if section.settings.sticky_header %} spand-header--sticky{% endif %}{% if section.settings.show_border %} spand-header--bordered{% endif %}{% if is_transparent_home %} spand-header--transparent{% endif %}"
   data-spand-header
+  {% if is_transparent_home %}data-spand-transparent-header="true"{% endif %}
 >
   <header class="spand-header__bar spand-container">
-    <div class="spand-header__left">
       <button
         type="button"
         class="spand-header__menu-toggle"
@@ -64,7 +70,6 @@
           </div>
         {% endif %}
       </div>
-    </div>
 
     <nav class="spand-header__nav" aria-label="{{ 'sections.header.main_navigation' | t }}">
       <ul class="spand-header__menu-list">
@@ -240,24 +245,23 @@
       <a
         href="{{ routes.cart_url }}"
         class="spand-header__icon-link spand-header__cart-link"
+        data-spand-cart-trigger
         aria-label="{{ 'cart.title' | t }}"
       >
         {{ 'icon-cart.svg' | inline_asset_content }}
-        {% if cart.item_count > 0 %}
-          <sup class="spand-header__cart-count">{{ cart.item_count }}</sup>
-        {% endif %}
+        <sup class="spand-header__cart-count" data-spand-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</sup>
       </a>
     </div>
   </header>
 
   <dialog
     id="{{ drawer_id }}"
-    class="spand-drawer"
+    class="spand-drawer spand-drawer--nav"
     aria-label="{{ 'sections.header.main_navigation' | t }}"
   >
-    <div class="spand-drawer__panel">
+    <div class="spand-drawer__panel spand-drawer__panel--nav">
       <div class="spand-drawer__head">
-        <span class="spand-eyebrow">{{ shop.name | escape }}</span>
+        <span class="spand-drawer__brand-label">{{ shop.name | escape }}</span>
         <button
           type="button"
           class="spand-drawer__close"
@@ -272,42 +276,71 @@
         <ul class="spand-drawer__list">
           {% if header_menu != blank and header_menu.links.size > 0 %}
             {% for link in header_menu.links %}
+              {%- liquid
+                assign has_children = false
+                if link.links.size > 0
+                  assign has_children = true
+                endif
+                assign has_grouped_children = false
+                for child in link.links
+                  if child.links.size > 0
+                    assign has_grouped_children = true
+                    break
+                  endif
+                endfor
+              -%}
               <li class="spand-drawer__item">
-                {% if link.links.size > 0 %}
-                  <details class="spand-drawer__accordion">
+                {% if has_children %}
+                  <details class="spand-drawer__accordion"{% if forloop.index == 2 %} open{% endif %}>
                     <summary class="spand-drawer__link">
                       <span>{{ link.title | escape }}</span>
-                      <span aria-hidden="true">+</span>
+                      <svg class="spand-drawer__chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
                     </summary>
-                    <ul class="spand-drawer__sublist">
-                      <li>
-                        <a href="{{ link.url }}" class="spand-drawer__sublink">
-                          {{ link.title | escape }}
-                        </a>
-                      </li>
-                      {% for child_link in link.links %}
-                        <li>
-                          <a href="{{ child_link.url }}" class="spand-drawer__sublink">
-                            {{ child_link.title | escape }}
-                          </a>
-                          {% if child_link.links.size > 0 %}
-                            <ul class="spand-drawer__sublist spand-drawer__sublist--nested">
-                              {% for grandchild_link in child_link.links %}
-                                <li>
-                                  <a href="{{ grandchild_link.url }}" class="spand-drawer__sublink">
-                                    {{ grandchild_link.title | escape }}
-                                  </a>
-                                </li>
-                              {% endfor %}
-                            </ul>
-                          {% endif %}
-                        </li>
-                      {% endfor %}
-                    </ul>
+                    <div class="spand-drawer__submenu">
+                      {% if has_grouped_children %}
+                        <div class="spand-drawer__groups">
+                          {% for child_link in link.links %}
+                            <div class="spand-drawer__group">
+                              <a href="{{ child_link.url }}" class="spand-drawer__group-heading">
+                                {{ child_link.title | escape }}
+                              </a>
+                              {% if child_link.links.size > 0 %}
+                                <ul class="spand-drawer__sublist">
+                                  {% for grandchild_link in child_link.links %}
+                                    <li>
+                                      <a href="{{ grandchild_link.url }}" class="spand-drawer__sublink">
+                                        {{ grandchild_link.title | escape }}
+                                      </a>
+                                    </li>
+                                  {% endfor %}
+                                </ul>
+                              {% endif %}
+                            </div>
+                          {% endfor %}
+                        </div>
+                      {% else %}
+                        <ul class="spand-drawer__sublist">
+                          <li>
+                            <a href="{{ link.url }}" class="spand-drawer__sublink spand-drawer__sublink--all">
+                              Shop All {{ link.title | escape }}
+                            </a>
+                          </li>
+                          {% for child_link in link.links %}
+                            <li>
+                              <a href="{{ child_link.url }}" class="spand-drawer__sublink">
+                                {{ child_link.title | escape }}
+                              </a>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+                    </div>
                   </details>
                 {% else %}
                   <a href="{{ link.url }}" class="spand-drawer__link">
-                    {{ link.title | escape }}
+                    <span>{{ link.title | escape }}</span>
                   </a>
                 {% endif %}
               </li>
@@ -321,21 +354,36 @@
                     <details class="spand-drawer__accordion">
                       <summary class="spand-drawer__link">
                         <span>{{ block.settings.title | escape }}</span>
-                        <span aria-hidden="true">+</span>
+                        <svg class="spand-drawer__chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                       </summary>
-                      <ul class="spand-drawer__sublist">
-                        {% for child_link in b_menu.links %}
-                          <li>
-                            <a href="{{ child_link.url }}" class="spand-drawer__sublink">
-                              {{ child_link.title | escape }}
-                            </a>
-                          </li>
-                        {% endfor %}
-                      </ul>
+                      <div class="spand-drawer__submenu">
+                        <ul class="spand-drawer__sublist">
+                          {% for child_link in b_menu.links %}
+                            <li>
+                              <a href="{{ child_link.url }}" class="spand-drawer__sublink">
+                                {{ child_link.title | escape }}
+                              </a>
+                              {% if child_link.links.size > 0 %}
+                                <ul class="spand-drawer__sublist spand-drawer__sublist--nested">
+                                  {% for grandchild_link in child_link.links %}
+                                    <li>
+                                      <a href="{{ grandchild_link.url }}" class="spand-drawer__sublink">
+                                        {{ grandchild_link.title | escape }}
+                                      </a>
+                                    </li>
+                                  {% endfor %}
+                                </ul>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      </div>
                     </details>
                   {% else %}
                     <a href="{{ block.settings.url | default: routes.root_url }}" class="spand-drawer__link">
-                      {{ block.settings.title | escape }}
+                      <span>{{ block.settings.title | escape }}</span>
                     </a>
                   {% endif %}
                 </li>
@@ -372,54 +420,142 @@
               </a>
             </li>
           {% endif %}
-
-          {%- assign drawer_swatches = settings.custom_color_swatches | default: '' | newline_to_br | split: '<br />' -%}
-          {%- if drawer_swatches.size > 0 -%}
-            <li class="spand-drawer__item">
-              <details class="spand-drawer__accordion">
-                <summary class="spand-drawer__link">
-                  <span>Shop by Color</span>
-                  <span aria-hidden="true">+</span>
-                </summary>
-                <ul class="spand-drawer__sublist">
-                  {%- for rule in drawer_swatches limit: 8 -%}
-                    {%- assign clean_rule = rule | strip -%}
-                    {%- if clean_rule contains ':' -%}
-                      {%- assign r_parts = clean_rule | split: ':' -%}
-                      {%- assign r_name = r_parts[0] | strip -%}
-                      {%- assign r_hex = r_parts[1] | strip -%}
-                      {%- assign r_words = r_name | downcase | split: ' ' -%}
-                      {%- assign r_query = r_words[0] | url_encode -%}
-                      {%- if r_name != '' and r_hex != '' -%}
-                        <li>
-                          <a href="{{ routes.all_products_collection_url }}?color={{ r_query }}" class="spand-drawer__sublink spand-megamenu__color-link">
-                            <span class="spand-megamenu__color-dot" style="background-color: {{ r_hex }};" aria-hidden="true"></span>
-                            <span>{{ r_name | escape }}</span>
-                          </a>
-                        </li>
-                      {%- endif -%}
-                    {%- endif -%}
-                  {%- endfor -%}
-                </ul>
-              </details>
-            </li>
-          {%- endif -%}
         </ul>
+
+        {%- assign drawer_swatches = settings.custom_color_swatches | default: '' | newline_to_br | split: '<br />' -%}
+        {%- if drawer_swatches.size > 0 -%}
+          <div class="spand-drawer__section">
+            <span class="spand-drawer__group-heading">Shop by Color</span>
+            <ul class="spand-drawer__colors-grid">
+              {%- assign color_shown = 0 -%}
+              {%- for rule in drawer_swatches -%}
+                {%- assign clean_rule = rule | strip -%}
+                {%- if clean_rule contains ':' and color_shown < 6 -%}
+                  {%- assign r_parts = clean_rule | split: ':' -%}
+                  {%- assign r_name = r_parts[0] | strip -%}
+                  {%- assign r_hex = r_parts[1] | strip -%}
+                  {%- assign r_words = r_name | downcase | split: ' ' -%}
+                  {%- assign r_query = r_words[0] | url_encode -%}
+                  {%- if r_name != '' and r_hex != '' -%}
+                    {%- assign color_shown = color_shown | plus: 1 -%}
+                    <li>
+                      <a href="{{ routes.all_products_collection_url }}?color={{ r_query }}" class="spand-drawer__color-item">
+                        <span class="spand-megamenu__color-dot" style="background-color: {{ r_hex }};" aria-hidden="true"></span>
+                        <span>{{ r_name | escape }}</span>
+                      </a>
+                    </li>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- assign promo_blocks = section.blocks | where: 'type', 'mega_menu_promo' -%}
+        {%- if promo_blocks.size > 0 -%}
+          <div class="spand-drawer__section">
+            <span class="spand-drawer__group-heading">Editorial Chapters</span>
+            <div class="spand-drawer__promos-grid">
+              {%- for block in promo_blocks limit: 2 -%}
+                {%- liquid
+                  assign promo_col = block.settings.collection
+                  if promo_col == blank and block.settings.link contains '/collections/'
+                    assign promo_handle = block.settings.link | split: '/collections/' | last | split: '?' | first | split: '#' | first | strip
+                    assign promo_col = collections[promo_handle]
+                  endif
+                  assign promo_img = block.settings.image
+                  if promo_img == blank and promo_col != blank
+                    assign promo_img = promo_col.image
+                  endif
+                  assign promo_url = block.settings.link | default: promo_col.url | default: routes.collections_url
+                  assign promo_heading = block.settings.heading | default: promo_col.title
+                  assign promo_fb = 'spand-look-1.jpg'
+                  if forloop.index == 2
+                    assign promo_fb = 'spand-look-2.jpg'
+                  endif
+                -%}
+                <a href="{{ promo_url }}" class="spand-drawer__promo-card" {{ block.shopify_attributes }}>
+                  {% render 'spand-image',
+                    image: promo_img,
+                    context: 'editorial',
+                    ratio: '4/5',
+                    mobile_ratio: '4/5',
+                    widths: '220, 360',
+                    sizes: '180px',
+                    max_width: 360,
+                    loading: 'lazy',
+                    alt: promo_heading,
+                    fallback_asset: promo_fb,
+                    fallback_width: 900,
+                    fallback_height: 1200
+                  %}
+                  <div class="spand-megamenu__promo-overlay">
+                    {%- if block.settings.eyebrow != blank -%}
+                      <span class="spand-megamenu__promo-eyebrow">{{ block.settings.eyebrow | escape }}</span>
+                    {%- endif -%}
+                    {%- if promo_heading != blank -%}
+                      <span class="spand-megamenu__promo-title">{{ promo_heading | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </a>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if collections['all'] != blank and collections['all'].products_count > 0 -%}
+          <div class="spand-drawer__section">
+            <span class="spand-drawer__group-heading">{{ 'sections.header.featured_pieces' | t }}</span>
+            <div class="spand-drawer__focus-grid">
+              {%- for prod in collections['all'].products limit: 2 -%}
+                {%- assign prod_img = prod.featured_media.preview_image | default: prod.featured_image -%}
+                <a href="{{ prod.url }}" class="spand-drawer__focus-card">
+                  <div class="spand-drawer__focus-media">
+                    {% render 'spand-image',
+                      image: prod_img,
+                      context: 'product',
+                      ratio: '4/5',
+                      mobile_ratio: '4/5',
+                      widths: '160, 260',
+                      sizes: '140px',
+                      max_width: 260,
+                      loading: 'lazy',
+                      alt: prod.title,
+                      fallback_asset: 'spand-look-1.jpg',
+                      fallback_width: 900,
+                      fallback_height: 1200
+                    %}
+                  </div>
+                  <span class="spand-drawer__focus-title">{{ prod.title | escape }}</span>
+                  <span class="spand-drawer__focus-price">{{ prod.price | money }}</span>
+                </a>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
       </nav>
 
       <div class="spand-drawer__footer">
         {% if section.settings.show_search %}
           <button
             type="button"
-            class="spand-btn spand-btn--outline"
+            class="spand-drawer__utility-btn"
             data-spand-search-open="{{ search_modal_id }}"
           >
-            {{ 'search.title' | t }}
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.8-3.8" stroke-linecap="round"/>
+            </svg>
+            <span>{{ 'search.title' | t }}</span>
           </button>
         {% endif %}
         {% if shop.customer_accounts_enabled %}
-          <a href="{{ routes.account_url }}" class="spand-btn spand-btn--underline">
-            {{ 'sections.header.account' | t }}
+          <a href="{{ routes.account_url }}" class="spand-drawer__utility-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke-linecap="round"/>
+            </svg>
+            <span>{{ 'sections.header.account' | t }}</span>
           </a>
         {% endif %}
       </div>
@@ -439,10 +575,16 @@
     z-index: 40;
   }
 
-  .spand-header--sticky {
+  .spand-header-section:has(.spand-header--sticky):not(:has(.spand-header--transparent)),
+  .shopify-section:has(> .spand-header--sticky):not(:has(> .spand-header--transparent)) {
     position: sticky;
     top: 0;
-    background-color: rgb(248 246 241 / 90%);
+    z-index: 55;
+  }
+
+  .spand-header--sticky {
+    position: relative;
+    background-color: rgb(248 246 241 / 94%);
     backdrop-filter: blur(14px);
   }
 
@@ -450,31 +592,66 @@
     border-bottom: 1px solid var(--spand-color-border);
   }
 
+  .spand-header-section:has(.spand-header--transparent),
+  .shopify-section:has(.spand-header--transparent) {
+    position: relative;
+    z-index: 60;
+    height: 0;
+    overflow: visible;
+  }
+
+  .spand-header--transparent {
+    position: relative;
+    width: 100%;
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, rgb(18 18 16 / 46%) 0%, rgb(18 18 16 / 16%) 65%, transparent 100%);
+    color: #ffffff;
+    border-bottom-color: rgb(255 255 255 / 14%);
+    backdrop-filter: none;
+    transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease, backdrop-filter 280ms ease;
+  }
+
+  .spand-header--transparent.is-scrolled {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+  }
+
+  .spand-header--transparent.is-scrolled,
+  .spand-header--transparent.has-open-menu,
+  .spand-header--transparent:has(details[open]),
+  .spand-header--transparent:hover,
+  .spand-header--transparent:focus-within {
+    background-color: rgb(248 246 241 / 97%);
+    background-image: none;
+    color: var(--spand-color-fg);
+    border-bottom-color: var(--spand-color-border);
+    backdrop-filter: blur(14px);
+  }
+
+  .spand-header--transparent .spand-megamenu,
+  .spand-header--transparent .spand-submenu {
+    color: var(--spand-color-fg);
+  }
+
   .spand-header__bar {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 1.5rem;
-    min-height: 4.5rem;
-  }
-
-  @media (min-width: 64rem) {
-    .spand-header__bar {
-      grid-template-columns: auto 1fr auto;
-      min-height: 5rem;
-    }
-  }
-
-  .spand-header__left {
-    display: flex;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 0.875rem;
+    min-height: 4.5rem;
   }
 
   .spand-header__menu-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    margin-inline-start: -0.5rem;
     padding: 0.375rem;
     border: 0;
     background: transparent;
@@ -482,9 +659,164 @@
     cursor: pointer;
   }
 
+  .spand-header__brand {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .spand-header__icons {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  @media (max-width: 63.99rem) {
+    .spand-header--mobile-center .spand-header__bar {
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    .spand-header--mobile-center .spand-header__brand {
+      justify-self: center;
+    }
+  }
+
   @media (min-width: 64rem) {
+    .spand-header__bar {
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.5rem;
+      min-height: 5rem;
+    }
+
     .spand-header__menu-toggle {
       display: none;
+    }
+
+    .spand-header__brand {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+    }
+
+    .spand-header__nav {
+      display: flex;
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+      justify-content: center;
+    }
+
+    .spand-header__icons {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    /* 2. Logo left, Menu left, Icons right */
+    .spand-header--layout-logo_left_menu_left .spand-header__bar {
+      grid-template-columns: auto 1fr auto;
+      gap: 2.5rem;
+    }
+
+    .spand-header--layout-logo_left_menu_left .spand-header__nav {
+      justify-self: start;
+      justify-content: flex-start;
+    }
+
+    .spand-header--layout-logo_left_menu_left .spand-header__menu-list {
+      justify-content: flex-start;
+    }
+
+    /* 3. Logo center, Menu left, Icons right */
+    .spand-header--layout-logo_center_menu_left .spand-header__bar {
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    .spand-header--layout-logo_center_menu_left .spand-header__nav {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      justify-content: flex-start;
+    }
+
+    .spand-header--layout-logo_center_menu_left .spand-header__menu-list {
+      justify-content: flex-start;
+      gap: 1.375rem;
+    }
+
+    .spand-header--layout-logo_center_menu_left .spand-header__brand {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    /* 4. Logo center, Menu centered below */
+    .spand-header--layout-logo_center_menu_below .spand-header__bar {
+      grid-template-columns: 1fr auto 1fr;
+      row-gap: 0.65rem;
+      padding-block: 0.875rem 0.625rem;
+    }
+
+    .spand-header--layout-logo_center_menu_below .spand-header__brand {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    .spand-header--layout-logo_center_menu_below .spand-header__nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: stretch;
+      padding-top: 0.625rem;
+      border-top: 1px solid rgb(128 128 128 / 15%);
+    }
+
+    /* 5. Hamburger left, Logo center, Icons right */
+    .spand-header--layout-logo_center_drawer .spand-header__bar {
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    .spand-header--layout-logo_center_drawer .spand-header__nav {
+      display: none;
+    }
+
+    .spand-header--layout-logo_center_drawer .spand-header__menu-toggle {
+      display: inline-flex;
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+    }
+
+    .spand-header--layout-logo_center_drawer .spand-header__brand {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    /* 6. Logo left, Icons & Hamburger right */
+    .spand-header--layout-logo_left_drawer .spand-header__bar {
+      grid-template-columns: 1fr auto auto;
+      gap: 1.25rem;
+    }
+
+    .spand-header--layout-logo_left_drawer .spand-header__nav {
+      display: none;
+    }
+
+    .spand-header--layout-logo_left_drawer .spand-header__icons {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      margin-inline-end: 0;
+    }
+
+    .spand-header--layout-logo_left_drawer .spand-header__menu-toggle {
+      display: inline-flex;
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+      margin-inline-start: 0;
+      margin-inline-end: -0.5rem;
     }
   }
 
@@ -1117,6 +1449,7 @@
     display: flex;
     align-items: center;
     gap: 1.125rem;
+    margin-inline-end: -0.2rem;
   }
 
   .spand-header__icon-link {
@@ -1148,9 +1481,41 @@
     text-align: center;
   }
 
-  /* Mobile drawer lists */
+  /* Navigation drawer lists & rich showcase */
+  .spand-drawer--nav {
+    width: min(27rem, 92vw);
+  }
+
+  .spand-drawer__panel--nav {
+    padding: 0;
+    gap: 0;
+  }
+
+  .spand-drawer__panel--nav .spand-drawer__head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 1.125rem 1.5rem;
+    background-color: var(--spand-color-bg);
+  }
+
+  .spand-drawer__brand-label {
+    font-family: var(--spand-font-heading);
+    font-size: 1.125rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .spand-drawer__nav {
+    padding: 0.5rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
   .spand-drawer__list,
-  .spand-drawer__sublist {
+  .spand-drawer__sublist,
+  .spand-drawer__colors-grid {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1164,7 +1529,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: 0.875rem;
+    padding-block: 0.95rem;
     font-family: var(--spand-font-heading);
     font-size: 1.125rem;
     color: inherit;
@@ -1177,33 +1542,220 @@
     display: none;
   }
 
-  .spand-drawer__sublist {
-    padding-left: 1rem;
-    padding-bottom: 0.75rem;
+  .spand-drawer__chevron {
+    transition: transform 220ms ease;
+    opacity: 0.68;
+  }
+
+  .spand-drawer__accordion[open] > summary .spand-drawer__chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+
+  .spand-drawer__submenu {
+    padding-bottom: 1.125rem;
+  }
+
+  .spand-drawer__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .spand-drawer__group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.55rem;
+  }
+
+  .spand-drawer__group-heading {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+    text-decoration: none;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-drawer__sublist {
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .spand-drawer__sublist--nested {
+    padding-left: 0.75rem;
+    padding-top: 0.35rem;
   }
 
   .spand-drawer__sublink {
-    font-size: 0.9375rem;
-    color: var(--spand-color-muted);
+    font-size: 0.875rem;
+    color: var(--spand-color-fg);
+    text-decoration: none;
+    transition: opacity 160ms ease;
+  }
+
+  .spand-drawer__sublink:hover {
+    opacity: 0.68;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .spand-drawer__sublink--all {
+    font-weight: 500;
+  }
+
+  .spand-drawer__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .spand-drawer__colors-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 1rem;
+  }
+
+  .spand-drawer__color-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8125rem;
+    color: var(--spand-color-fg);
     text-decoration: none;
   }
 
-  .spand-drawer__footer {
-    margin-top: auto;
+  .spand-drawer__color-item:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .spand-drawer__promos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .spand-drawer__promo-card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    color: #ffffff;
+    text-decoration: none;
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-drawer__promo-card img {
+    transition: transform 550ms var(--spand-motion-ease);
+  }
+
+  .spand-drawer__promo-card:hover img {
+    transform: scale(1.04);
+  }
+
+  .spand-drawer__focus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .spand-drawer__focus-card {
     display: flex;
     flex-direction: column;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .spand-drawer__focus-media {
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-drawer__focus-title {
+    font-family: var(--spand-font-heading);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .spand-drawer__focus-price {
+    font-size: 0.75rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-drawer__panel--nav .spand-drawer__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin-top: auto;
+    padding: 0.875rem 1.5rem;
+    border-top: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-bg);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-    align-items: flex-start;
+    width: 100%;
+  }
+
+  .spand-drawer__utility-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .spand-drawer__utility-btn:hover {
+    background-color: var(--spand-color-fg);
+    border-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.header",
+  "class": "spand-header-section",
   "settings": [
+    {
+      "type": "select",
+      "id": "header_layout",
+      "label": "Desktop header layout",
+      "options": [
+        { "value": "logo_left_menu_center", "label": "Logo left, menu center" },
+        { "value": "logo_left_menu_left", "label": "Logo left, menu left" },
+        { "value": "logo_center_menu_left", "label": "Logo center, menu left" },
+        { "value": "logo_center_menu_below", "label": "Logo center, menu below" },
+        { "value": "logo_center_drawer", "label": "Logo center, hamburger drawer" },
+        { "value": "logo_left_drawer", "label": "Logo left, hamburger right" }
+      ],
+      "default": "logo_left_menu_center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "label": "Mobile logo alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
     {
       "type": "link_list",
       "id": "menu",
@@ -1221,6 +1773,12 @@
       "type": "checkbox",
       "id": "sticky_header",
       "label": "t:labels.sticky_header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "label": "Transparent over homepage hero",
       "default": true
     },
     {

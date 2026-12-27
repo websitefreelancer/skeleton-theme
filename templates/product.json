@@ -29,7 +29,7 @@
         "related_colors": {
           "type": "related_colors",
           "settings": {
-            "heading": "Colorway",
+            "heading": "Related Styles",
             "swatch_style": "color",
             "show_collection_fallback": true
           }
@@ -46,6 +46,15 @@
           "type": "buy_buttons",
           "settings": {
             "show_dynamic_checkout": true
+          }
+        },
+        "delivery_estimate": {
+          "type": "delivery_estimate",
+          "settings": {
+            "prefix_text": "Estimated arrival:",
+            "min_days": 3,
+            "max_days": 5,
+            "fallback_text": "Within 3–5 business days"
           }
         },
         "fit_scale": {
@@ -102,7 +111,8 @@
           "settings": {
             "item_1": "Complimentary express shipping on orders over $250",
             "item_2": "30-day complimentary returns & exchanges",
-            "item_3": "Traceable European natural fibers"
+            "item_3": "Traceable European natural fibers",
+            "item_4": "Small-batch atelier tailoring & repairs"
           }
         }
       },
@@ -114,6 +124,7 @@
         "variant_picker",
         "quantity",
         "buy_buttons",
+        "delivery_estimate",
         "fit_scale",
         "description",
         "tab_color_materials",
@@ -126,7 +137,7 @@
         "show_breadcrumbs": true,
         "show_size_guide": true,
         "enable_sticky_atc": true,
-        "gallery_layout": "grid",
+        "gallery_layout": "mosaic",
         "desktop_image_ratio": "4/5",
         "mobile_image_ratio": "inherit",
         "thumbnail_image_ratio": "4/5",

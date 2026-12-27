@@ -2,10 +2,10 @@
   SPAND 404 Page
 {% endcomment %}
 
-<section class="spand-section spand-404">
+<section class="spand-section spand-404 full-width">
   <div class="spand-container spand-container--narrow spand-404__inner">
     <p class="spand-eyebrow">{{ '404.title' | t }}</p>
-    <h1 class="spand-h1">{{ '404.not_found' | t }}</h1>
+    <h1 class="spand-404__title">{{ '404.not_found' | t }}</h1>
     <p class="spand-lead">{{ '404.subtitle' | t }}</p>
     <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
       {{ '404.back_to_shopping' | t }}
@@ -14,13 +14,24 @@
 </section>
 
 {% stylesheet %}
+  .spand-404 {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3.5rem, 6vw, 5.5rem);
+  }
+
   .spand-404__inner {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 1.25rem;
-    padding-block: clamp(3rem, 8vw, 6rem);
+    gap: 1.125rem;
+  }
+
+  .spand-404__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(2rem, 3.2vw, 2.85rem);
+    line-height: 1.12;
   }
 {% endstylesheet %}
 

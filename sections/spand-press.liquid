@@ -1,0 +1,224 @@
+{%- liquid
+  assign surface_tone = section.settings.surface_tone | default: 'dark'
+  assign heading_id = 'spand-press-heading-' | append: section.id
+-%}
+
+<section
+  class="spand-section spand-press spand-press--{{ surface_tone }} full-width"
+  aria-labelledby="{{ heading_id }}"
+  data-spand-section="press"
+  data-spand-press
+>
+  <div class="spand-container spand-press__inner">
+    {%- if section.settings.eyebrow != blank -%}
+      <p id="{{ heading_id }}" class="spand-eyebrow spand-press__eyebrow">
+        {{ section.settings.eyebrow | escape }}
+      </p>
+    {%- else -%}
+      <h2 id="{{ heading_id }}" class="visually-hidden">Press Mentions</h2>
+    {%- endif -%}
+
+    <div class="spand-press__quotes">
+      {%- for block in section.blocks -%}
+        <blockquote
+          class="spand-press__quote{% if forloop.first %} is-active{% endif %}"
+          data-spand-press-panel="{{ forloop.index0 }}"
+          {% unless forloop.first %}hidden{% endunless %}
+          {{ block.shopify_attributes }}
+        >
+          “{{ block.settings.quote | escape }}”
+        </blockquote>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.blocks.size > 1 -%}
+      <div class="spand-press__tabs" role="tablist" aria-label="Press Publications">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            role="tab"
+            class="spand-press__tab{% if forloop.first %} is-active{% endif %}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            data-spand-press-tab="{{ forloop.index0 }}"
+          >
+            {{ block.settings.publication | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- elsif section.blocks.size == 1 -%}
+      <p class="spand-press__single-source">{{ section.blocks.first.settings.publication | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-press {
+    text-align: center;
+  }
+
+  .spand-press--dark {
+    background-color: #191917;
+    color: #f8f6f1;
+  }
+
+  .spand-press--sand {
+    background-color: var(--spand-color-sand);
+    color: var(--spand-color-foreground);
+  }
+
+  .spand-press--surface {
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-foreground);
+  }
+
+  .spand-press__inner {
+    max-width: 56rem;
+    padding-block: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .spand-press__eyebrow {
+    opacity: 0.7;
+    margin-bottom: 1.75rem;
+  }
+
+  .spand-press__quotes {
+    min-height: 7.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spand-press__quote {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+    animation: spandPressFade 0.35s ease;
+  }
+
+  @keyframes spandPressFade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .spand-press__tabs {
+    margin-top: 2.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem 2.75rem;
+  }
+
+  .spand-press__tab {
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font-family: var(--spand-font-heading);
+    font-size: 1.05rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.42;
+    cursor: pointer;
+    transition: opacity 0.25s ease, border-color 0.25s ease;
+  }
+
+  .spand-press__tab:hover,
+  .spand-press__tab.is-active {
+    opacity: 1;
+    border-bottom-color: currentColor;
+  }
+
+  .spand-press__single-source {
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Editorial Press",
+  "class": "spand-press-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "As Seen In"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "Surface background",
+      "options": [
+        { "value": "dark", "label": "Deep Charcoal" },
+        { "value": "sand", "label": "Sand" },
+        { "value": "surface", "label": "Pure Surface" }
+      ],
+      "default": "dark"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "publication",
+      "name": "Publication",
+      "settings": [
+        {
+          "type": "text",
+          "id": "publication",
+          "label": "Publication name",
+          "default": "Vogue"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Editorial quote",
+          "default": "SPAND distills everyday dressing to quiet architectural poise and tactile integrity."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial Press",
+      "blocks": [
+        {
+          "type": "publication",
+          "settings": {
+            "publication": "Vogue",
+            "quote": "SPAND distills everyday dressing to quiet architectural poise, undyed textiles, and effortless longevity."
+          }
+        },
+        {
+          "type": "publication",
+          "settings": {
+            "publication": "Harper's Bazaar",
+            "quote": "The Belgian flax trench and brushed alpaca knitwear redefine what restrained modern luxury feels like."
+          }
+        },
+        {
+          "type": "publication",
+          "settings": {
+            "publication": "GQ",
+            "quote": "Impeccable shoulder proportion meets honest small-batch craftsmanship built to patina for decades."
+          }
+        },
+        {
+          "type": "publication",
+          "settings": {
+            "publication": "Financial Times",
+            "quote": "An antidote to seasonal noise: neutral-toned tailoring executed with architectural discipline."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

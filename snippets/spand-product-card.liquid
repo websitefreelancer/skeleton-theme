@@ -17,6 +17,7 @@
   @param {string} [video_mode] - 'hover' | 'autoplay'
   @param {boolean} [enable_quick_view] - Enable Quick View modal trigger
   @param {boolean} [enable_quick_add] - Show Add to Cart button on card
+  @param {boolean} [show_vendor] - Show vendor label above title
   @param {string} [sizes] - Responsive sizes attribute
   @param {string} [loading] - 'lazy' | 'eager'
 {% enddoc %}
@@ -233,6 +234,32 @@
       {%- if card_size_option != blank and card_size_option.values.size > 1 -%}
         {%- assign has_multi_sizes = true -%}
       {%- endif -%}
+
+      {%- if product.media.size > 1 -%}
+        <div class="spand-product-card__arrows">
+          <button
+            type="button"
+            class="spand-arrow-btn spand-product-card__arrow spand-product-card__arrow--prev"
+            data-spand-card-prev
+            aria-label="Previous image for {{ product.title | escape }}"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="spand-arrow-btn spand-product-card__arrow spand-product-card__arrow--next"
+            data-spand-card-next
+            aria-label="Next image for {{ product.title | escape }}"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      {%- endif -%}
+
       {%- if enable_quick_view -%}
         <div class="spand-product-card__hover-dock">
           <button
@@ -240,14 +267,18 @@
             class="spand-btn spand-btn--light-solid spand-product-card__quick-view-btn"
             data-spand-quick-view-trigger="{{ dialog_id }}"
           >
-            {{ 'products.product.quick_view' | t }}
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <path d="M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4S1.5 8 1.5 8Z" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="8" cy="8" r="1.75"/>
+            </svg>
+            <span>{{ 'products.product.quick_view' | t }}</span>
           </button>
         </div>
       {%- endif -%}
     </div>
 
     <div class="spand-product-card__info">
-      {%- if product.vendor != blank -%}
+      {%- if show_vendor and product.vendor != blank -%}
         <span class="spand-product-card__vendor">{{ product.vendor | escape }}</span>
       {%- endif -%}
 
@@ -337,7 +368,7 @@
               {%- endfor -%}
             </div>
             <span class="spand-product-card__swatch-label" data-spand-card-color-label>
-              {%- if opt_name_down == 'colorway' -%}Colorway: {% endif %}{{ option.values.first | escape }}
+              {{ option.values.first | escape }}
             </span>
           </div>
           {%- break -%}
@@ -398,6 +429,24 @@
               "available": {{ v.available }},
               "options": {{ v.options | json }}
             }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      </script>
+    {%- endif -%}
+
+    {%- if product.media.size > 1 -%}
+      <script type="application/json" data-spand-card-media>
+        [
+          {%- assign wrote_media = false -%}
+          {%- for m in product.media -%}
+            {%- if m.preview_image != blank -%}
+              {%- if wrote_media -%},{%- endif -%}
+              {%- assign wrote_media = true -%}
+              {
+                "src": {{ m.preview_image | image_url: width: 900 | json }},
+                "alt": {{ m.alt | default: '' | json }}
+              }
+            {%- endif -%}
           {%- endfor -%}
         ]
       </script>

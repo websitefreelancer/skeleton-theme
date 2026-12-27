@@ -14,6 +14,8 @@
   assign v_align = section.settings.vertical_alignment | default: 'bottom'
   assign heading_tag = section.settings.heading_tag | default: 'h1'
   assign heading_id = 'SpandHeroHeading-' | append: section.id
+  assign slide_blocks = section.blocks | where: 'type', 'slide'
+  assign slide_count = slide_blocks.size
 
   if section.settings.eager_load or section.index == 1
     assign img_loading = 'eager'
@@ -48,12 +50,189 @@
     --spand-hero-text-color: {{ text_color }};
     {% if desktop_aspect != blank %}--spand-hero-aspect: {{ desktop_aspect }};{% endif %}
   "
+  {% if slide_count > 1 %}
+    data-spand-hero-slider
+    data-autoplay-seconds="{{ section.settings.autoplay_seconds | default: 6 }}"
+  {% endif %}
   {% if section.settings.heading != blank %}
     aria-labelledby="{{ heading_id }}"
   {% else %}
     aria-label="{{ 'sections.spand_editorial_hero.name' | t }}"
   {% endif %}
 >
+  {%- if slide_count > 0 -%}
+    <div class="spand-hero__slides">
+      {%- for block in slide_blocks -%}
+        {%- liquid
+          assign slide_img = block.settings.image | default: hero_image
+          assign slide_mobile_img = block.settings.mobile_image | default: mobile_image
+          assign slide_eyebrow = block.settings.eyebrow
+          assign slide_heading = block.settings.heading
+          assign slide_desc = block.settings.description
+          assign slide_cta_label = block.settings.cta_label
+          assign slide_cta_url = block.settings.cta_url | default: section.settings.cta_url
+          assign slide_sec_label = block.settings.cta_secondary_label
+          assign slide_sec_url = block.settings.cta_secondary_url
+          assign slide_alt = slide_heading | default: section.settings.heading | default: shop.name | strip_html
+          assign slide_tag = 'h2'
+          if forloop.first
+            assign slide_tag = heading_tag
+          endif
+          assign slide_loading = 'lazy'
+          assign slide_fetch = ''
+          assign slide_decoding = 'async'
+          if forloop.first and section.settings.eager_load
+            assign slide_loading = 'eager'
+            assign slide_fetch = 'high'
+            assign slide_decoding = 'sync'
+          endif
+          assign slide_fallback = 'spand-hero.jpg'
+          assign slide_fb_w = 1600
+          assign slide_fb_h = 900
+          if forloop.index == 2
+            assign slide_fallback = 'spand-banner.jpg'
+          elsif forloop.index >= 3
+            assign slide_fallback = 'spand-atelier.jpg'
+            assign slide_fb_w = 960
+            assign slide_fb_h = 1280
+          endif
+        -%}
+        <div
+          class="spand-hero__slide{% if forloop.first %} is-active{% endif %}"
+          data-spand-hero-slide="{{ forloop.index0 }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="spand-hero__media">
+            {%- if block.settings.video != blank -%}
+              <div class="spand-hero__video-wrap spand-image spand-ratio-mobile--portrait-4-5 spand-ratio-desktop--wide-16-9 spand-fit--cover">
+                {{
+                  block.settings.video
+                  | video_tag:
+                    autoplay: true,
+                    loop: true,
+                    muted: true,
+                    playsinline: true,
+                    controls: false,
+                    class: 'spand-hero__video',
+                    image_size: '1780x'
+                }}
+              </div>
+            {%- elsif forloop.first and section.settings.video != blank and block.settings.image == blank -%}
+              <div class="spand-hero__video-wrap spand-image spand-ratio-mobile--portrait-4-5 spand-ratio-desktop--wide-16-9 spand-fit--cover">
+                {{
+                  section.settings.video
+                  | video_tag:
+                    autoplay: true,
+                    loop: true,
+                    muted: true,
+                    playsinline: true,
+                    controls: false,
+                    class: 'spand-hero__video',
+                    image_size: '1780x'
+                }}
+              </div>
+            {%- else -%}
+              {% render 'spand-image',
+                image: slide_img,
+                mobile_image: slide_mobile_img,
+                context: 'editorial',
+                ratio: section.settings.desktop_image_ratio,
+                mobile_ratio: section.settings.mobile_image_ratio,
+                custom_width: section.settings.custom_ratio_width,
+                custom_height: section.settings.custom_ratio_height,
+                mobile_custom_width: section.settings.mobile_custom_ratio_width,
+                mobile_custom_height: section.settings.mobile_custom_ratio_height,
+                fit: section.settings.image_fit,
+                position: section.settings.image_position,
+                widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000',
+                sizes: '100vw',
+                loading: slide_loading,
+                fetchpriority: slide_fetch,
+                decoding: slide_decoding,
+                class: 'spand-hero__image-wrap',
+                img_class: 'spand-hero__img',
+                alt: slide_alt,
+                fallback_asset: slide_fallback,
+                fallback_width: slide_fb_w,
+                fallback_height: slide_fb_h,
+                placeholder: 'lifestyle-1'
+              %}
+            {%- endif -%}
+            <div class="spand-hero__overlay" aria-hidden="true"></div>
+          </div>
+
+          <div class="spand-hero__inner spand-container">
+            <div class="spand-hero__content">
+              {%- if slide_eyebrow != blank -%}
+                <p class="spand-hero__eyebrow spand-eyebrow">{{ slide_eyebrow | escape }}</p>
+              {%- endif -%}
+
+              {%- if slide_heading != blank -%}
+                <{{ slide_tag }} {% if forloop.first %}id="{{ heading_id }}"{% endif %} class="spand-hero__heading spand-h1">
+                  {{ slide_heading }}
+                </{{ slide_tag }}>
+              {%- endif -%}
+
+              {%- if slide_desc != blank -%}
+                <div class="spand-hero__description spand-lead spand-rte">
+                  {{ slide_desc }}
+                </div>
+              {%- endif -%}
+
+              {%- if slide_cta_label != blank and slide_cta_url != blank -%}
+                <div class="spand-hero__actions">
+                  <a href="{{ slide_cta_url }}" class="spand-btn {{ cta_class }}">
+                    {{ slide_cta_label | escape }}
+                  </a>
+                  {%- if slide_sec_label != blank and slide_sec_url != blank -%}
+                    <a href="{{ slide_sec_url }}" class="spand-btn spand-btn--outline">
+                      {{ slide_sec_label | escape }}
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if slide_count > 1 -%}
+      <button
+        type="button"
+        class="spand-hero__arrow spand-hero__arrow--prev"
+        data-spand-hero-prev
+        aria-label="Previous slide"
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M12.5 4.5L7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="spand-hero__arrow spand-hero__arrow--next"
+        data-spand-hero-next
+        aria-label="Next slide"
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M7.5 4.5L13 10l-5.5 5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div class="spand-hero__dots" role="tablist" aria-label="Hero slides">
+        {%- for block in slide_blocks -%}
+          <button
+            type="button"
+            role="tab"
+            class="spand-hero__dot{% if forloop.first %} is-active{% endif %}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-label="Go to slide {{ forloop.index }}"
+            data-spand-hero-dot="{{ forloop.index0 }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  {%- else -%}
   <div class="spand-hero__media">
     {%- assign hero_alt = section.settings.heading | default: shop.name | strip_html -%}
     {%- if section.settings.video != blank -%}
@@ -135,6 +314,20 @@
       {%- endif -%}
     </div>
   </div>
+  {%- endif -%}
+
+  {%- if section.settings.show_scroll_cue -%}
+    <button
+      type="button"
+      class="spand-hero__scroll-cue"
+      data-spand-hero-scroll
+      aria-label="Scroll to content"
+    >
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+        <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  {%- endif -%}
 </section>
 
 {% stylesheet %}
@@ -149,19 +342,19 @@
 
   @media (max-width: 47.99rem) {
     .spand-hero--mobile-small {
-      min-height: clamp(20rem, 52svh, 28rem);
+      height: clamp(20rem, 52svh, 28rem);
     }
 
     .spand-hero--mobile-medium {
-      min-height: clamp(24rem, 64svh, 36rem);
+      height: clamp(24rem, 64svh, 36rem);
     }
 
     .spand-hero--mobile-large {
-      min-height: clamp(28rem, 76svh, 44rem);
+      height: clamp(28rem, 76svh, 42rem);
     }
 
     .spand-hero--mobile-full {
-      min-height: clamp(32rem, 90svh, 52rem);
+      height: clamp(32rem, 88svh, 50rem);
     }
 
     .spand-hero--mobile-adapt {
@@ -169,7 +362,13 @@
       min-height: 22rem;
     }
 
-    .spand-hero:not(.spand-hero--mobile-ratio) .spand-hero__image-wrap {
+    .spand-hero:not(.spand-hero--mobile-ratio):not(.spand-hero--mobile-adapt) .spand-hero__media {
+      position: absolute;
+      inset: 0;
+    }
+
+    .spand-hero:not(.spand-hero--mobile-ratio) .spand-hero__image-wrap,
+    .spand-hero:not(.spand-hero--mobile-ratio) .spand-hero__image-wrap img {
       height: 100%;
       aspect-ratio: auto;
     }
@@ -177,19 +376,19 @@
 
   @media (min-width: 48rem) {
     .spand-hero--desktop-small {
-      min-height: clamp(24rem, 52svh, 36rem);
+      height: clamp(22rem, 52svh, 34rem);
     }
 
     .spand-hero--desktop-medium {
-      min-height: clamp(28rem, 66svh, 44rem);
+      height: clamp(26rem, 66svh, 42rem);
     }
 
     .spand-hero--desktop-large {
-      min-height: clamp(32rem, 80svh, 56rem);
+      height: clamp(32rem, 84svh, 50rem);
     }
 
     .spand-hero--desktop-full {
-      min-height: clamp(34rem, 92svh, 64rem);
+      height: clamp(34rem, 92svh, 58rem);
     }
 
     .spand-hero--desktop-adapt {
@@ -197,7 +396,13 @@
       min-height: 24rem;
     }
 
-    .spand-hero:not(.spand-hero--desktop-ratio) .spand-hero__image-wrap {
+    .spand-hero:not(.spand-hero--desktop-ratio):not(.spand-hero--desktop-adapt) .spand-hero__media {
+      position: absolute;
+      inset: 0;
+    }
+
+    .spand-hero:not(.spand-hero--desktop-ratio) .spand-hero__image-wrap,
+    .spand-hero:not(.spand-hero--desktop-ratio) .spand-hero__image-wrap img {
       height: 100%;
       aspect-ratio: auto;
     }
@@ -291,6 +496,151 @@
     flex-wrap: wrap;
     gap: 0.875rem;
     margin-top: 0.5rem;
+  }
+
+  .spand-hero__inner {
+    padding-top: clamp(5.5rem, 11vh, 8.5rem);
+  }
+
+  .spand-hero__heading em,
+  .spand-hero__heading i {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .spand-hero__slides {
+    position: relative;
+    grid-area: 1 / 1;
+    display: grid;
+    width: 100%;
+    height: 100%;
+  }
+
+  .spand-hero__slide {
+    grid-area: 1 / 1;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 750ms ease;
+    z-index: 1;
+  }
+
+  .spand-hero__slide > .spand-hero__media,
+  .spand-hero__slide > .spand-hero__inner {
+    grid-area: 1 / 1;
+  }
+
+  .spand-hero__slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .spand-hero__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 32%);
+    background: rgb(25 25 23 / 28%);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 240ms ease, background-color 240ms ease, border-color 240ms ease;
+  }
+
+  .spand-hero:hover .spand-hero__arrow,
+  .spand-hero:focus-within .spand-hero__arrow {
+    opacity: 1;
+  }
+
+  .spand-hero__arrow:hover {
+    background: rgb(25 25 23 / 62%);
+    border-color: rgb(255 255 255 / 72%);
+  }
+
+  .spand-hero__arrow--prev {
+    left: clamp(1rem, 2.5vw, 2.25rem);
+  }
+
+  .spand-hero__arrow--next {
+    right: clamp(1rem, 2.5vw, 2.25rem);
+  }
+
+  .spand-hero__dots {
+    position: absolute;
+    bottom: clamp(1.25rem, 3vh, 2.25rem);
+    right: clamp(1.25rem, 4vw, 4rem);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .spand-hero__dot {
+    width: 1.5rem;
+    height: 2px;
+    padding: 0.35rem 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .spand-hero__dot::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: rgb(255 255 255 / 42%);
+    transition: background-color 240ms ease, transform 240ms ease;
+  }
+
+  .spand-hero__dot.is-active::before {
+    background: #ffffff;
+  }
+
+  .spand-hero__scroll-cue {
+    position: absolute;
+    bottom: clamp(1rem, 2.5vh, 1.75rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 32%);
+    background: rgb(25 25 23 / 24%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 240ms ease, transform 240ms ease;
+  }
+
+  .spand-hero__scroll-cue:hover {
+    background: rgb(25 25 23 / 55%);
+    transform: translate(-50%, 2px);
+  }
+
+  @media (max-width: 47.99rem) {
+    .spand-hero__arrow,
+    .spand-hero__scroll-cue {
+      display: none;
+    }
   }
 
   .spand-hero__video-wrap {
@@ -597,6 +947,85 @@
       "label": "t:labels.eager_load",
       "info": "t:info.eager_load",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_cue",
+      "label": "Show bottom scroll cue",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "label": "Slide auto-advance (seconds)",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    }
+  ],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Hero Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.desktop_image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "t:labels.mobile_image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:labels.video"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Autumn / Winter Edition"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Quiet Tailoring & <em>Tactile</em> Essentials"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Architectural silhouettes crafted in Belgian flax, undyed cashmere, and vegetable-tanned leather.</p>"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Primary CTA label",
+          "default": "Explore Collection"
+        },
+        {
+          "type": "url",
+          "id": "cta_url",
+          "label": "Primary CTA link"
+        },
+        {
+          "type": "text",
+          "id": "cta_secondary_label",
+          "label": "Secondary CTA label"
+        },
+        {
+          "type": "url",
+          "id": "cta_secondary_url",
+          "label": "Secondary CTA link"
+        }
+      ]
     }
   ],
   "presets": [

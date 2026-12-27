@@ -81,7 +81,7 @@
                 {%- endif -%}
 
                 <ul class="spand-footer__menu">
-                  {%- if block_menu != blank and block_menu.links.size > 0 -%}
+                  {%- if block_menu != blank and block_menu.links.size > 1 -%}
                     {%- for link in block_menu.links -%}
                       <li>
                         <a href="{{ link.url }}" class="spand-footer__link" {% if link.current %}aria-current="page"{% endif %}>
@@ -91,9 +91,19 @@
                     {%- endfor -%}
                   {%- elsif block.settings.fallback_preset == 'shop' -%}
                     <li><a href="{{ routes.all_products_collection_url }}" class="spand-footer__link">{{ 'sections.footer.fallback_shop_all' | t }}</a></li>
+                    {%- if collections['outerwear'] != blank -%}
+                      <li><a href="{{ collections['outerwear'].url }}" class="spand-footer__link">{{ collections['outerwear'].title | escape }}</a></li>
+                    {%- endif -%}
+                    {%- if collections['knitwear'] != blank -%}
+                      <li><a href="{{ collections['knitwear'].url }}" class="spand-footer__link">{{ collections['knitwear'].title | escape }}</a></li>
+                    {%- endif -%}
+                    {%- if collections['tailoring'] != blank -%}
+                      <li><a href="{{ collections['tailoring'].url }}" class="spand-footer__link">{{ collections['tailoring'].title | escape }}</a></li>
+                    {%- endif -%}
+                    {%- if collections['leather-goods'] != blank -%}
+                      <li><a href="{{ collections['leather-goods'].url }}" class="spand-footer__link">{{ collections['leather-goods'].title | escape }}</a></li>
+                    {%- endif -%}
                     <li><a href="{{ routes.collections_url }}" class="spand-footer__link">{{ 'sections.footer.fallback_collections' | t }}</a></li>
-                    <li><a href="{{ routes.search_url }}" class="spand-footer__link">{{ 'search.title' | t }}</a></li>
-                    <li><a href="{{ routes.cart_url }}" class="spand-footer__link">{{ 'cart.title' | t }}</a></li>
                   {%- elsif block.settings.fallback_preset == 'care' -%}
                     {%- if pages['about-us'] != blank -%}
                       <li><a href="{{ pages['about-us'].url }}" class="spand-footer__link">{{ pages['about-us'].title | escape }}</a></li>
@@ -101,17 +111,27 @@
                     {%- if pages['contact'] != blank -%}
                       <li><a href="{{ pages['contact'].url }}" class="spand-footer__link">{{ pages['contact'].title | escape }}</a></li>
                     {%- endif -%}
+                    {%- if blogs['news'] != blank -%}
+                      <li><a href="{{ blogs['news'].url }}" class="spand-footer__link">{{ blogs['news'].title | escape }}</a></li>
+                    {%- endif -%}
                     {%- if shop.customer_accounts_enabled -%}
                       <li><a href="{{ routes.account_url }}" class="spand-footer__link">{{ 'sections.header.account' | t }}</a></li>
                     {%- endif -%}
+                    <li><a href="{{ routes.cart_url }}" class="spand-footer__link">{{ 'cart.title' | t }}</a></li>
+                    <li><a href="{{ routes.search_url }}" class="spand-footer__link">{{ 'search.title' | t }}</a></li>
                     {%- for policy in shop.policies -%}
                       {%- if policy != blank -%}
                         <li><a href="{{ policy.url }}" class="spand-footer__link">{{ policy.title | escape }}</a></li>
                       {%- endif -%}
                     {%- endfor -%}
-                    {%- if shop.policies.size == 0 -%}
-                      <li><a href="{{ routes.search_url }}" class="spand-footer__link">{{ 'search.title' | t }}</a></li>
-                    {%- endif -%}
+                  {%- elsif block_menu != blank and block_menu.links.size > 0 -%}
+                    {%- for link in block_menu.links -%}
+                      <li>
+                        <a href="{{ link.url }}" class="spand-footer__link" {% if link.current %}aria-current="page"{% endif %}>
+                          {{ link.title | escape }}
+                        </a>
+                      </li>
+                    {%- endfor -%}
                   {%- endif -%}
                 </ul>
               </div>

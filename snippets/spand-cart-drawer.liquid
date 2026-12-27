@@ -1,0 +1,196 @@
+{% doc %}
+  SPAND Mini Cart Drawer & Editorial Cart Notification Bar.
+  Supports drawer, notification bar, and standard cart page modes configured
+  in Theme Settings > Cart.
+{% enddoc %}
+
+{%- liquid
+  assign cart_type = settings.cart_type | default: 'drawer'
+  assign upsell_collection = settings.cart_upsell_collection
+  if upsell_collection == blank and collections['all'] != blank
+    assign upsell_collection = collections['all']
+  endif
+-%}
+
+<dialog
+  id="SpandCartDrawer"
+  class="spand-cart-drawer"
+  aria-label="{{ 'cart.title' | t }}"
+  data-spand-cart-drawer
+>
+  <div class="spand-cart-drawer__panel">
+    <header class="spand-cart-drawer__head">
+      <div class="spand-cart-drawer__title-group">
+        <h2 class="spand-cart-drawer__title">{{ 'cart.title' | t }}</h2>
+        <span class="spand-cart-drawer__count" data-spand-cart-drawer-count>{{ cart.item_count }}</span>
+      </div>
+      <button
+        type="button"
+        class="spand-cart-drawer__close"
+        data-spand-cart-drawer-close
+        aria-label="{{ 'products.product.close' | t }}"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="spand-cart-drawer__shipping" data-spand-cart-shipping hidden>
+      <p class="spand-cart-drawer__shipping-text" data-spand-cart-shipping-text></p>
+      <div class="spand-cart-drawer__shipping-track" aria-hidden="true">
+        <span class="spand-cart-drawer__shipping-bar" data-spand-cart-shipping-bar></span>
+      </div>
+    </div>
+
+    <div class="spand-cart-drawer__body" data-spand-cart-drawer-body>
+      <div class="spand-cart-drawer__empty" data-spand-cart-empty{% if cart.item_count > 0 %} hidden{% endif %}>
+        <div class="spand-cart-drawer__empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M5 8h14l-1.2 12H6.2L5 8Z" stroke-linejoin="round"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="spand-h4 spand-cart-drawer__empty-title">{{ 'cart.empty' | t }}</h3>
+        <p class="spand-cart-drawer__empty-copy">Discover our architectural outerwear, undyed knitwear, and Italian leather essentials.</p>
+        <a
+          href="{{ routes.all_products_collection_url }}"
+          class="spand-btn spand-btn--solid spand-cart-drawer__empty-cta"
+          data-spand-cart-continue
+        >
+          {{ 'cart.continue_shopping' | t }}
+        </a>
+      </div>
+
+      <div class="spand-cart-drawer__items" data-spand-cart-items></div>
+
+      <section class="spand-cart-drawer__upsells" data-spand-cart-upsells-section hidden aria-label="Complete Your Look">
+        <div class="spand-cart-drawer__upsells-head">
+          <span class="spand-eyebrow">Complete Your Look</span>
+        </div>
+        <div class="spand-cart-drawer__upsells-list" data-spand-cart-upsells-list></div>
+      </section>
+    </div>
+
+    <footer class="spand-cart-drawer__footer" data-spand-cart-footer{% if cart.item_count == 0 %} hidden{% endif %}>
+      {%- if settings.cart_show_note -%}
+        <details class="spand-cart-drawer__note-details">
+          <summary class="spand-cart-drawer__note-summary">
+            <span>{{ 'cart.note_label' | t }}</span>
+            <span class="spand-cart-drawer__note-status" data-spand-cart-note-status></span>
+          </summary>
+          <div class="spand-cart-drawer__note-body">
+            <label for="SpandMiniCartNote" class="visually-hidden">{{ 'cart.note_label' | t }}</label>
+            <textarea
+              id="SpandMiniCartNote"
+              name="note"
+              rows="2"
+              class="spand-cart-drawer__note-input"
+              placeholder="{{ 'cart.note_placeholder' | t }}"
+              data-spand-cart-note
+            >{{ cart.note }}</textarea>
+          </div>
+        </details>
+      {%- endif -%}
+
+      <div class="spand-cart-drawer__savings" data-spand-cart-savings hidden>
+        <span>Savings</span>
+        <span data-spand-cart-savings-amount></span>
+      </div>
+
+      <div class="spand-cart-drawer__subtotal">
+        <span class="spand-eyebrow">{{ 'cart.subtotal' | t }}</span>
+        <strong class="spand-cart-drawer__subtotal-price" data-spand-cart-subtotal>{{ cart.total_price | money }}</strong>
+      </div>
+
+      <p class="spand-cart-drawer__taxes">{{ 'cart.taxes_note' | t }}</p>
+
+      <div class="spand-cart-drawer__actions">
+        <form action="{{ routes.cart_url }}" method="post" class="spand-cart-drawer__checkout-form">
+          <button type="submit" name="checkout" class="spand-btn spand-btn--solid spand-cart-drawer__checkout-btn">
+            {{ 'cart.checkout' | t }}
+          </button>
+        </form>
+        <a href="{{ routes.cart_url }}" class="spand-cart-drawer__view-bag">
+          View Full Bag
+        </a>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<aside
+  id="SpandCartNotification"
+  class="spand-cart-notif"
+  role="status"
+  aria-live="polite"
+  aria-label="Cart notification"
+  data-spand-cart-notif
+  hidden
+>
+  <div class="spand-cart-notif__head">
+    <span class="spand-cart-notif__badge">
+      <span class="spand-cart-notif__dot" aria-hidden="true"></span>
+      <span>Added to your bag</span>
+    </span>
+    <button
+      type="button"
+      class="spand-cart-notif__close"
+      data-spand-cart-notif-close
+      aria-label="{{ 'products.product.close' | t }}"
+    >
+      &times;
+    </button>
+  </div>
+
+  <div class="spand-cart-notif__item">
+    <a href="{{ routes.cart_url }}" class="spand-cart-notif__media" data-spand-notif-link>
+      <img
+        src="{{ 'spand-look-1.jpg' | asset_url }}"
+        alt=""
+        width="64"
+        height="80"
+        loading="lazy"
+        class="spand-cart-notif__img"
+        data-spand-notif-img
+      >
+    </a>
+    <div class="spand-cart-notif__info">
+      <a href="{{ routes.cart_url }}" class="spand-cart-notif__title" data-spand-notif-title></a>
+      <p class="spand-cart-notif__variant" data-spand-notif-variant></p>
+      <p class="spand-cart-notif__price" data-spand-notif-price></p>
+    </div>
+  </div>
+
+  <div class="spand-cart-notif__actions">
+    <a href="{{ routes.cart_url }}" class="spand-btn spand-btn--outline spand-cart-notif__view" data-spand-notif-bag-btn>
+      View Bag (<span data-spand-notif-count>{{ cart.item_count }}</span>)
+    </a>
+    <form action="{{ routes.cart_url }}" method="post" class="spand-cart-notif__checkout-form">
+      <button type="submit" name="checkout" class="spand-btn spand-btn--solid spand-cart-notif__checkout">
+        {{ 'cart.checkout' | t }}
+      </button>
+    </form>
+  </div>
+</aside>
+
+<script type="application/json" data-spand-cart-upsells-data data-cart-type="{{ cart_type }}">
+  [
+    {%- if upsell_collection != blank -%}
+      {%- assign up_count = 0 -%}
+      {%- for prod in upsell_collection.products limit: 10 -%}
+        {%- assign up_var = prod.selected_or_first_available_variant -%}
+        {%- if up_var != blank and up_var.available and up_count < 6 -%}
+          {%- if up_count > 0 -%},{%- endif -%}
+          {%- assign up_count = up_count | plus: 1 -%}
+          {
+            "product_id": {{ prod.id }},
+            "variant_id": {{ up_var.id }},
+            "title": {{ prod.title | json }},
+            "url": {{ prod.url | json }},
+            "price": {{ up_var.price }},
+            "image": {{ prod.featured_media.preview_image | default: prod.featured_image | image_url: width: 220 | json }}
+          }
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  ]
+</script>

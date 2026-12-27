@@ -1,16 +1,72 @@
 {%- liquid
   assign surface_tone = section.settings.surface_tone | default: 'sand'
+  assign show_thumbnails = section.settings.show_thumbnails
+  assign speed_seconds = section.settings.speed_seconds | default: 28
 -%}
 
-<div class="spand-marquee spand-surface--{{ surface_tone }} full-width" aria-label="{{ 'sections.spand_marquee.name' | t }}">
+<div
+  class="spand-marquee spand-surface--{{ surface_tone }} full-width"
+  aria-label="{{ 'sections.spand_marquee.name' | t }}"
+  style="--spand-marquee-duration: {{ speed_seconds }}s;"
+>
   <div class="spand-marquee__track">
     {%- for repeat in (1..2) -%}
       <div class="spand-marquee__group" {% if repeat == 2 %}aria-hidden="true"{% endif %}>
         {%- for block in section.blocks -%}
-          <span class="spand-marquee__item" {{ block.shopify_attributes }}>
-            <span aria-hidden="true">&loz;</span>
-            <span>{{ block.settings.text | escape }}</span>
-          </span>
+          {%- liquid
+            assign item_collection = collections[block.settings.collection]
+            assign item_image = block.settings.image
+            if item_image == blank and item_collection != blank
+              assign item_image = item_collection.featured_image
+            endif
+            assign item_url = block.settings.link
+            if item_url == blank and item_collection != blank
+              assign item_url = item_collection.url
+            endif
+            assign fallback_asset = block.settings.fallback_asset | default: 'none'
+          -%}
+          {%- capture item_inner -%}
+            {%- if show_thumbnails -%}
+              {%- if item_image != blank -%}
+                <span class="spand-marquee__thumb">
+                  {{
+                    item_image
+                    | image_url: width: 120
+                    | image_tag: loading: 'lazy', widths: '72, 120', sizes: '36px', class: 'spand-marquee__thumb-img', alt: ''
+                  }}
+                </span>
+              {%- elsif fallback_asset != 'none' -%}
+                <span class="spand-marquee__thumb">
+                  <img
+                    src="{{ fallback_asset | asset_url }}"
+                    width="36"
+                    height="45"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                    class="spand-marquee__thumb-img"
+                  >
+                </span>
+              {%- endif -%}
+            {%- endif -%}
+            <span class="spand-marquee__sep" aria-hidden="true">&loz;</span>
+            <span class="spand-marquee__label">{{ block.settings.text | escape }}</span>
+          {%- endcapture -%}
+
+          {%- if item_url != blank -%}
+            <a
+              href="{{ item_url }}"
+              class="spand-marquee__item spand-marquee__item--link"
+              {% if repeat == 2 %}tabindex="-1"{% endif %}
+              {{ block.shopify_attributes }}
+            >
+              {{ item_inner }}
+            </a>
+          {%- else -%}
+            <span class="spand-marquee__item" {{ block.shopify_attributes }}>
+              {{ item_inner }}
+            </span>
+          {%- endif -%}
         {%- endfor -%}
       </div>
     {%- endfor -%}
@@ -20,14 +76,14 @@
 {% stylesheet %}
   .spand-marquee {
     overflow: hidden;
-    border-block: 1px solid var(--spand-color-border);
-    padding-block: 1.125rem;
+    padding-block: 0.95rem;
+    border-block: 1px solid rgba(34, 34, 34, 0.08);
   }
 
   .spand-marquee__track {
     display: flex;
     width: max-content;
-    animation: spand-marquee-scroll 34s linear infinite;
+    animation: spandMarqueeScroll var(--spand-marquee-duration, 28s) linear infinite;
   }
 
   .spand-marquee:hover .spand-marquee__track {
@@ -44,33 +100,59 @@
   .spand-marquee__item {
     display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
-    font-family: var(--spand-font-heading);
-    font-size: clamp(1rem, 1.8vw, 1.375rem);
-    letter-spacing: 0.08em;
+    gap: 0.85rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
   }
 
-  @keyframes spand-marquee-scroll {
-    from {
-      transform: translateX(0);
+  .spand-marquee__item--link:hover .spand-marquee__label {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .spand-marquee__thumb {
+    display: inline-flex;
+    width: 34px;
+    height: 42px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: rgba(34, 34, 34, 0.06);
+    flex-shrink: 0;
+  }
+
+  .spand-marquee__thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+
+  .spand-marquee__item--link:hover .spand-marquee__thumb-img {
+    transform: scale(1.06);
+  }
+
+  .spand-marquee__sep {
+    opacity: 0.45;
+    font-size: 0.65rem;
+  }
+
+  @keyframes spandMarqueeScroll {
+    0% {
+      transform: translate3d(0, 0, 0);
     }
-    to {
-      transform: translateX(-50%);
+    100% {
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .spand-marquee__track {
       animation: none;
-      flex-wrap: wrap;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .spand-marquee__group[aria-hidden="true"] {
-      display: none;
     }
   }
 {% endstylesheet %}
@@ -78,17 +160,35 @@
 {% schema %}
 {
   "name": "t:sections.spand_marquee.name",
+  "class": "spand-marquee-section",
+  "max_blocks": 10,
   "settings": [
     {
       "type": "select",
       "id": "surface_tone",
-      "label": "t:labels.surface_tone",
+      "label": "Surface background",
       "options": [
-        { "value": "background", "label": "t:labels.background" },
-        { "value": "sand", "label": "t:labels.sand" },
-        { "value": "surface", "label": "t:labels.surface" }
+        { "value": "background", "label": "Warm Alabaster" },
+        { "value": "sand", "label": "Sand" },
+        { "value": "surface", "label": "Pure Surface" }
       ],
       "default": "sand"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbnails",
+      "label": "Show editorial thumbnails",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed_seconds",
+      "label": "Scroll speed (seconds)",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "s",
+      "default": 28
     }
   ],
   "blocks": [
@@ -99,8 +199,36 @@
         {
           "type": "text",
           "id": "text",
-          "label": "t:labels.text",
-          "default": "Traceable Natural Fibers"
+          "label": "Text",
+          "default": "Belgian Linen"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Thumbnail image"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection (optional image & link)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "fallback_asset",
+          "label": "Default preview thumbnail",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "spand-look-1.jpg", "label": "Look 01" },
+            { "value": "spand-look-2.jpg", "label": "Look 02" },
+            { "value": "spand-look-3.jpg", "label": "Look 03" },
+            { "value": "spand-atelier.jpg", "label": "Atelier" }
+          ],
+          "default": "none"
         }
       ]
     }
@@ -108,12 +236,11 @@
   "presets": [
     {
       "name": "t:sections.spand_marquee.name",
-      "category": "t:sections.spand_editorial_hero.category",
       "blocks": [
-        { "type": "item", "settings": { "text": "Autumn / Winter '26 Edition" } },
-        { "type": "item", "settings": { "text": "Belgian Flax & Virgin Wool" } },
-        { "type": "item", "settings": { "text": "Small-Batch Atelier Tailoring" } },
-        { "type": "item", "settings": { "text": "Complimentary Express Shipping" } }
+        { "type": "item", "settings": { "text": "Belgian Linen", "collection": "tailoring", "fallback_asset": "spand-look-1.jpg" } },
+        { "type": "item", "settings": { "text": "Undyed Cashmere", "collection": "knitwear", "fallback_asset": "spand-look-2.jpg" } },
+        { "type": "item", "settings": { "text": "Vegetable-Tanned Leather", "collection": "leather-goods", "fallback_asset": "spand-look-3.jpg" } },
+        { "type": "item", "settings": { "text": "Small-Batch Tailoring", "collection": "outerwear", "fallback_asset": "spand-atelier.jpg" } }
       ]
     }
   ]

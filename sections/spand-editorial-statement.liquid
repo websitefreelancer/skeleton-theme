@@ -1,40 +1,128 @@
 {%- liquid
-  assign heading_id = 'SpandStatement-' | append: section.id
-  assign surface_tone = section.settings.surface_tone | default: 'background'
-  assign cta_class = 'spand-btn--underline'
-  case section.settings.cta_style
-    when 'solid'
+  assign surface_tone = section.settings.surface_tone | default: 'sand'
+  assign cta_style = section.settings.cta_style | default: 'outline'
+  assign cta_class = 'spand-btn--outline'
+  case cta_style
+    when 'solid', 'primary'
       assign cta_class = 'spand-btn--solid'
-    when 'outline'
-      assign cta_class = 'spand-btn--outline'
+    when 'underline', 'minimal'
+      assign cta_class = 'spand-btn--underline'
   endcase
+  assign heading_id = 'spand-statement-heading-' | append: section.id
+  assign show_inline_images = section.settings.show_inline_images
+  assign rendered_quote = section.settings.quote | escape
 -%}
 
+{%- if show_inline_images -%}
+  {%- capture pill_1_html -%}
+    <span class="spand-statement__pill" aria-hidden="true">
+      {%- if section.settings.image_1 != blank -%}
+        {{
+          section.settings.image_1
+          | image_url: width: 240
+          | image_tag: loading: 'lazy', widths: '160, 240', sizes: '110px', class: 'spand-statement__pill-img', alt: ''
+        }}
+      {%- else -%}
+        <img
+          src="{{ 'spand-look-1.jpg' | asset_url }}"
+          width="110"
+          height="64"
+          loading="lazy"
+          decoding="async"
+          alt=""
+          class="spand-statement__pill-img"
+        >
+      {%- endif -%}
+    </span>
+  {%- endcapture -%}
+
+  {%- capture pill_2_html -%}
+    <span class="spand-statement__pill" aria-hidden="true">
+      {%- if section.settings.image_2 != blank -%}
+        {{
+          section.settings.image_2
+          | image_url: width: 240
+          | image_tag: loading: 'lazy', widths: '160, 240', sizes: '110px', class: 'spand-statement__pill-img', alt: ''
+        }}
+      {%- else -%}
+        <img
+          src="{{ 'spand-atelier.jpg' | asset_url }}"
+          width="110"
+          height="64"
+          loading="lazy"
+          decoding="async"
+          alt=""
+          class="spand-statement__pill-img"
+        >
+      {%- endif -%}
+    </span>
+  {%- endcapture -%}
+
+  {%- capture pill_3_html -%}
+    <span class="spand-statement__pill" aria-hidden="true">
+      {%- if section.settings.image_3 != blank -%}
+        {{
+          section.settings.image_3
+          | image_url: width: 240
+          | image_tag: loading: 'lazy', widths: '160, 240', sizes: '110px', class: 'spand-statement__pill-img', alt: ''
+        }}
+      {%- else -%}
+        <img
+          src="{{ 'spand-look-3.jpg' | asset_url }}"
+          width="110"
+          height="64"
+          loading="lazy"
+          decoding="async"
+          alt=""
+          class="spand-statement__pill-img"
+        >
+      {%- endif -%}
+    </span>
+  {%- endcapture -%}
+
+  {%- assign rendered_quote = rendered_quote
+    | replace: '[img1]', pill_1_html
+    | replace: '[img2]', pill_2_html
+    | replace: '[img3]', pill_3_html
+  -%}
+{%- else -%}
+  {%- assign rendered_quote = rendered_quote
+    | replace: '[img1]', ''
+    | replace: '[img2]', ''
+    | replace: '[img3]', ''
+  -%}
+{%- endif -%}
+
 <section
-  id="SpandStatement-{{ section.id }}"
-  class="spand-statement spand-surface--{{ surface_tone }} full-width spand-section"
+  class="spand-section spand-surface--{{ surface_tone }} full-width"
   aria-labelledby="{{ heading_id }}"
+  data-spand-section="editorial-statement"
 >
-  <div class="spand-container spand-container--narrow spand-statement__inner" data-spand-reveal>
+  <div class="spand-container spand-statement__inner">
     {%- if section.settings.eyebrow != blank -%}
-      <p class="spand-eyebrow spand-statement__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <p class="spand-eyebrow spand-reveal" data-spand-reveal>
+        {{ section.settings.eyebrow | escape }}
+      </p>
     {%- endif -%}
 
-    {%- if section.settings.quote != blank -%}
-      <h2 id="{{ heading_id }}" class="spand-statement__quote spand-h2">
-        {{ section.settings.quote }}
+    {%- if rendered_quote != blank -%}
+      <h2 id="{{ heading_id }}" class="spand-statement__quote spand-reveal" data-spand-reveal>
+        {{ rendered_quote }}
       </h2>
     {%- endif -%}
 
     {%- if section.settings.caption != blank -%}
-      <div class="spand-statement__caption spand-rte">
+      <div class="spand-statement__caption spand-rte spand-reveal" data-spand-reveal>
         {{ section.settings.caption }}
       </div>
     {%- endif -%}
 
-    {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
-      <div class="spand-statement__actions">
-        <a href="{{ section.settings.cta_url }}" class="spand-btn {{ cta_class }}">
+    {%- if section.settings.cta_label != blank -%}
+      <div class="spand-statement__actions spand-reveal" data-spand-reveal>
+        <a
+          class="spand-btn {{ cta_class }}"
+          href="{{ section.settings.cta_url | default: routes.collections_url }}"
+        >
           {{ section.settings.cta_label | escape }}
         </a>
       </div>
@@ -43,102 +131,143 @@
 </section>
 
 {% stylesheet %}
-  .spand-statement {
-    border-block: 1px solid var(--spand-color-border);
-  }
-
   .spand-statement__inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    max-width: 58rem;
     text-align: center;
-    gap: 1.5rem;
-  }
-
-  .spand-statement__eyebrow {
-    color: var(--spand-color-muted);
+    padding-block: clamp(1rem, 2.5vw, 2.5rem);
   }
 
   .spand-statement__quote {
-    max-width: 28ch;
-    line-height: 1.2;
+    margin: 1.5rem auto;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 3.6vw, 3.15rem);
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+  }
+
+  .spand-statement__pill {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    width: clamp(3.6rem, 6.2vw, 5.4rem);
+    height: clamp(2.1rem, 3.6vw, 3.1rem);
+    margin: -0.22em 0.18em 0;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(34, 34, 34, 0.08);
+    border: 1px solid rgba(34, 34, 34, 0.08);
+    background-color: var(--spand-color-surface);
+  }
+
+  .spand-statement__pill-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  .spand-statement__pill:hover .spand-statement__pill-img {
+    transform: scale(1.08);
   }
 
   .spand-statement__caption {
-    max-width: 46ch;
-    color: var(--spand-color-muted);
-    font-size: 0.9375rem;
+    max-width: 38rem;
+    margin: 0 auto;
+    font-size: 0.96rem;
+    line-height: 1.72;
+    opacity: 0.78;
+  }
+
+  .spand-statement__actions {
+    margin-top: 2.25rem;
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:sections.spand_editorial_statement.name",
-  "tag": "div",
+  "class": "spand-editorial-statement-section",
   "settings": [
     {
       "type": "text",
       "id": "eyebrow",
-      "label": "t:labels.eyebrow",
-      "default": "Edition 04 · Material Manifesto"
+      "label": "Eyebrow",
+      "default": "Maison Manifesto"
     },
     {
-      "type": "inline_richtext",
+      "type": "textarea",
       "id": "quote",
-      "label": "t:labels.heading",
-      "default": "Designed in quiet proportion—garments that soften, drape, and endure beyond a single season."
+      "label": "Statement quote",
+      "default": "Designed for enduring [img1] proportion in undyed Belgian flax, [img2] fine cashmere, and sculpted [img3] vegetable-tanned leather.",
+      "info": "Use [img1], [img2], and [img3] placeholders to embed inline editorial image pills."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_inline_images",
+      "label": "Enable inline editorial image pills",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Inline image 1 ([img1])"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Inline image 2 ([img2])"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Inline image 3 ([img3])"
     },
     {
       "type": "richtext",
       "id": "caption",
-      "label": "t:labels.description",
-      "default": "<p>Produced in small runs alongside family-owned European mills using undyed and low-impact natural fibers.</p>"
+      "label": "Caption",
+      "default": "<p>Produced in small European workshops with traceable natural fibers, unhurried tailoring, and tactile restraint.</p>"
     },
     {
       "type": "text",
       "id": "cta_label",
-      "label": "t:labels.cta_label",
-      "default": "Explore Our Craft"
+      "label": "Button label",
+      "default": "Discover Our Philosophy"
     },
     {
       "type": "url",
       "id": "cta_url",
-      "label": "t:labels.cta_url"
+      "label": "Button link"
     },
     {
       "type": "select",
       "id": "cta_style",
-      "label": "t:labels.cta_style",
+      "label": "Button style",
       "options": [
-        { "value": "solid", "label": "t:options.button_style.solid" },
-        { "value": "outline", "label": "t:options.button_style.outline" },
-        { "value": "underline", "label": "t:options.button_style.underline" }
+        { "value": "solid", "label": "Solid" },
+        { "value": "outline", "label": "Outline" },
+        { "value": "underline", "label": "Underline" },
+        { "value": "secondary", "label": "Secondary" }
       ],
-      "default": "underline"
+      "default": "outline"
     },
     {
       "type": "select",
       "id": "surface_tone",
-      "label": "t:labels.surface_tone",
+      "label": "Surface background",
       "options": [
-        { "value": "background", "label": "t:labels.background" },
-        { "value": "sand", "label": "t:labels.sand" },
-        { "value": "surface", "label": "t:labels.surface" }
+        { "value": "background", "label": "Warm Alabaster" },
+        { "value": "sand", "label": "Sand" },
+        { "value": "surface", "label": "Pure Surface" }
       ],
-      "default": "background"
+      "default": "surface"
     }
   ],
   "presets": [
     {
-      "name": "t:sections.spand_editorial_statement.presets.centered",
-      "category": "t:sections.spand_editorial_hero.category"
-    },
-    {
-      "name": "t:sections.spand_editorial_statement.presets.sand",
-      "category": "t:sections.spand_editorial_hero.category",
-      "settings": {
-        "surface_tone": "sand"
-      }
+      "name": "t:sections.spand_editorial_statement.presets.centered"
     }
   ]
 }

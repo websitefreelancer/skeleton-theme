@@ -1,121 +1,375 @@
 {% comment %}
-  SPAND Cart Page
-  Supports empty state, quantity stepper, order note, line totals, and checkout.
+  SPAND Smart Editorial Cart Page
+  Supports live AJAX quantity steppers, complimentary shipping progress bar,
+  auto-saving order notes, discount/subtotal breakdown, and in-page recommendations.
 {% endcomment %}
 
-<section class="spand-section spand-cart">
-  <header class="spand-cart__header">
-    <div>
-      <p class="spand-eyebrow">{{ shop.name | escape }}</p>
-      <h1 class="spand-h1">{{ 'cart.title' | t }}</h1>
-    </div>
-    <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--underline">
-      {{ 'cart.continue_shopping' | t }}
-    </a>
-  </header>
+{%- liquid
+  assign threshold = settings.cart_free_shipping_threshold | default: 25000 | plus: 0
+  assign show_shipping = section.settings.show_shipping_bar
+  assign show_note = section.settings.show_order_note
+  assign show_recs = section.settings.show_recommendations
+  assign rec_collection = settings.cart_upsell_collection
+  if rec_collection == blank and collections['all'] != blank
+    assign rec_collection = collections['all']
+  endif
+  assign total_cents = cart.total_price | default: 0
+  assign remaining_cents = threshold | minus: total_cents
+  if remaining_cents < 0
+    assign remaining_cents = 0
+  endif
+  assign shipping_pct = 0
+  if threshold > 0
+    assign shipping_pct = total_cents | times: 100 | divided_by: threshold
+    if shipping_pct > 100
+      assign shipping_pct = 100
+    endif
+  endif
+-%}
 
-  {%- if cart.item_count == 0 -%}
-    <div class="spand-cart__empty">
-      <p class="spand-lead">{{ 'cart.empty' | t }}</p>
-      <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
+<section
+  class="spand-section spand-cart full-width"
+  data-spand-cart-page
+  data-section-id="{{ section.id }}"
+>
+  <div class="spand-container">
+    <header class="spand-cart__header">
+      <div class="spand-cart__title-line">
+        <h1 class="spand-cart__title">{{ 'cart.title' | t }}</h1>
+        {%- if cart.item_count > 0 -%}
+          <span class="spand-cart__count-pill">
+            {{ cart.item_count }} {{ cart.item_count | pluralize: 'Item', 'Items' }}
+          </span>
+        {%- endif -%}
+      </div>
+      <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--underline spand-cart__continue">
         {{ 'cart.continue_shopping' | t }}
       </a>
-    </div>
-  {%- else -%}
-    <form action="{{ routes.cart_url }}" method="post" class="spand-cart__form">
-      <div class="spand-cart__items">
-        {% for item in cart.items %}
-          <article class="spand-cart-item">
-            <div class="spand-cart-item__media">
-              {% render 'spand-image',
-                image: item.image,
-                context: 'product',
-                ratio: section.settings.desktop_image_ratio,
-                mobile_ratio: section.settings.mobile_image_ratio,
-                custom_width: section.settings.custom_ratio_width,
-                custom_height: section.settings.custom_ratio_height,
-                fit: section.settings.image_fit,
-                position: section.settings.image_position,
-                widths: '120, 180, 240, 300',
-                sizes: '110px',
-                max_width: 300,
-                loading: 'eager',
-                url: item.url,
-                alt: item.product.title,
-                fallback_asset: 'spand-look-1.jpg',
-                fallback_width: 900,
-                fallback_height: 1200
-              %}
-            </div>
+    </header>
 
-            <div class="spand-cart-item__details">
-              <div class="spand-cart-item__top">
-                <div>
-                  <a href="{{ item.url }}" class="spand-cart-item__title spand-h4">{{ item.product.title | escape }}</a>
-                  {%- unless item.product.has_only_default_variant -%}
-                    <p class="spand-cart-item__variant">{{ item.variant.title | escape }}</p>
-                  {%- endunless -%}
-                </div>
-                <span class="spand-cart-item__line-price">{{ item.final_line_price | money }}</span>
-              </div>
-
-              <div class="spand-cart-item__actions">
-                <div class="spand-cart-item__qty">
-                  <label for="CartQty-{{ item.index | plus: 1 }}" class="visually-hidden">{{ 'products.product.quantity' | t }}</label>
-                  <input
-                    id="CartQty-{{ item.index | plus: 1 }}"
-                    type="number"
-                    name="updates[]"
-                    min="0"
-                    value="{{ item.quantity }}"
-                  >
-                  <button type="submit" class="spand-btn spand-btn--outline spand-cart-item__update">
-                    {{ 'cart.update' | t }}
-                  </button>
-                </div>
-                <a href="{{ item.url_to_remove }}" class="spand-cart-item__remove">{{ 'cart.remove' | t }}</a>
-              </div>
-            </div>
-          </article>
-        {% endfor %}
+    {%- if cart.item_count == 0 -%}
+      <div class="spand-cart__empty">
+        <div class="spand-cart__empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M5 8h14l-1.2 12H6.2L5 8Z" stroke-linejoin="round"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="spand-h3 spand-cart__empty-title">{{ 'cart.empty' | t }}</h2>
+        <p class="spand-lead spand-cart__empty-copy">
+          Explore our seasonal tailoring, undyed knitwear, and Italian leather staples.
+        </p>
+        <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--solid">
+          {{ 'cart.continue_shopping' | t }}
+        </a>
       </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" class="spand-cart__form" novalidate>
+        <div class="spand-cart__items-col">
+          {%- if show_shipping and threshold > 0 -%}
+            <div class="spand-cart__shipping{% if remaining_cents == 0 %} is-unlocked{% endif %}">
+              <p class="spand-cart__shipping-text">
+                {%- if remaining_cents == 0 -%}
+                  You have unlocked <strong>complimentary express shipping</strong> &check;
+                {%- else -%}
+                  Add <strong>{{ remaining_cents | money }}</strong> more to unlock complimentary express shipping
+                {%- endif -%}
+              </p>
+              <div class="spand-cart__shipping-track" aria-hidden="true">
+                <span class="spand-cart__shipping-bar" style="width: {{ shipping_pct }}%;"></span>
+              </div>
+            </div>
+          {%- endif -%}
 
-      <aside class="spand-cart__summary">
-        <div class="spand-cart__note">
-          <label for="SpandCartNote" class="spand-eyebrow">{{ 'cart.note_label' | t }}</label>
-          <textarea
-            id="SpandCartNote"
-            name="note"
-            rows="3"
-            placeholder="{{ 'cart.note_placeholder' | t }}"
-          >{{ cart.note }}</textarea>
+          <div class="spand-cart__col-labels" aria-hidden="true">
+            <span>Product</span>
+            <span>Quantity</span>
+            <span>Total</span>
+          </div>
+
+          <div class="spand-cart__items">
+            {%- for item in cart.items -%}
+              <article class="spand-cart-item" data-spand-cart-row data-line="{{ forloop.index }}">
+                <div class="spand-cart-item__media">
+                  {% render 'spand-image',
+                    image: item.image,
+                    context: 'product',
+                    ratio: section.settings.desktop_image_ratio,
+                    mobile_ratio: section.settings.mobile_image_ratio,
+                    custom_width: section.settings.custom_ratio_width,
+                    custom_height: section.settings.custom_ratio_height,
+                    fit: section.settings.image_fit,
+                    position: section.settings.image_position,
+                    widths: '140, 220, 320',
+                    sizes: '(min-width: 48rem) 120px, 88px',
+                    max_width: 320,
+                    loading: 'eager',
+                    url: item.url,
+                    alt: item.product.title,
+                    fallback_asset: 'spand-look-1.jpg',
+                    fallback_width: 900,
+                    fallback_height: 1200
+                  %}
+                </div>
+
+                <div class="spand-cart-item__body">
+                  <div class="spand-cart-item__info">
+                    {%- if item.product.vendor != blank -%}
+                      <span class="spand-cart-item__vendor">{{ item.product.vendor | escape }}</span>
+                    {%- endif -%}
+                    <a href="{{ item.url }}" class="spand-cart-item__title">{{ item.product.title | escape }}</a>
+                    {%- unless item.product.has_only_default_variant -%}
+                      <p class="spand-cart-item__variant">{{ item.variant.title | escape }}</p>
+                    {%- endunless -%}
+                    {%- if item.quantity > 1 -%}
+                      <p class="spand-cart-item__unit">{{ item.final_price | money }} each</p>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="spand-cart-item__qty-col">
+                    <div class="spand-cart-stepper">
+                      <button
+                        type="button"
+                        class="spand-cart-stepper__btn"
+                        data-spand-cart-page-qty
+                        data-line="{{ forloop.index }}"
+                        data-quantity="{{ item.quantity | minus: 1 }}"
+                        aria-label="Decrease quantity of {{ item.product.title | escape }}"
+                      >
+                        &minus;
+                      </button>
+                      <label for="CartQty-{{ item.index | plus: 1 }}" class="visually-hidden">{{ 'products.product.quantity' | t }}</label>
+                      <input
+                        id="CartQty-{{ item.index | plus: 1 }}"
+                        type="number"
+                        name="updates[]"
+                        min="0"
+                        value="{{ item.quantity }}"
+                        class="spand-cart-stepper__input"
+                        data-spand-cart-page-input
+                        data-line="{{ forloop.index }}"
+                      >
+                      <button
+                        type="button"
+                        class="spand-cart-stepper__btn"
+                        data-spand-cart-page-qty
+                        data-line="{{ forloop.index }}"
+                        data-quantity="{{ item.quantity | plus: 1 }}"
+                        aria-label="Increase quantity of {{ item.product.title | escape }}"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <a
+                      href="{{ item.url_to_remove }}"
+                      class="spand-cart-item__remove"
+                      data-spand-cart-page-remove
+                      data-line="{{ forloop.index }}"
+                    >
+                      {{ 'cart.remove' | t }}
+                    </a>
+                  </div>
+
+                  <div class="spand-cart-item__price-col">
+                    <span class="spand-cart-item__line-price">{{ item.final_line_price | money }}</span>
+                    {%- if item.original_line_price > item.final_line_price -%}
+                      <span class="spand-cart-item__compare">{{ item.original_line_price | money }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
+            {%- endfor -%}
+          </div>
         </div>
 
-        <div class="spand-cart__subtotal-row">
-          <span class="spand-eyebrow">{{ 'cart.subtotal' | t }}</span>
-          <strong class="spand-h3">{{ cart.total_price | money }}</strong>
-        </div>
+        <aside class="spand-cart__summary">
+          <h2 class="spand-eyebrow spand-cart__summary-heading">Order Summary</h2>
 
-        <p class="spand-cart__taxes">{{ 'cart.taxes_note' | t }}</p>
+          {%- if show_note -%}
+            <details class="spand-cart__note-details"{% if cart.note != blank %} open{% endif %}>
+              <summary class="spand-cart__note-head">
+                <span class="spand-cart__note-label">{{ 'cart.note_label' | t }}</span>
+                <span class="spand-cart__note-meta">
+                  <span class="spand-cart__note-status" data-spand-cart-note-status></span>
+                  <span class="spand-cart__note-plus" aria-hidden="true">+</span>
+                </span>
+              </summary>
+              <div class="spand-cart__note">
+                <label for="SpandCartNote" class="visually-hidden">{{ 'cart.note_label' | t }}</label>
+                <textarea
+                  id="SpandCartNote"
+                  name="note"
+                  rows="2"
+                  placeholder="{{ 'cart.note_placeholder' | t }}"
+                  data-spand-cart-note
+                >{{ cart.note }}</textarea>
+              </div>
+            </details>
+          {%- endif -%}
 
-        <button type="submit" name="checkout" class="spand-btn spand-btn--solid spand-cart__checkout">
-          {{ 'cart.checkout' | t }}
-        </button>
-      </aside>
-    </form>
-  {%- endif -%}
+          <div class="spand-cart__totals">
+            {%- if cart.total_discount > 0 -%}
+              <div class="spand-cart__discount-row">
+                <span>Savings</span>
+                <span>&minus;{{ cart.total_discount | money }}</span>
+              </div>
+            {%- endif -%}
+
+            <div class="spand-cart__subtotal-row">
+              <span class="spand-eyebrow">{{ 'cart.subtotal' | t }} ({{ cart.item_count }})</span>
+              <strong class="spand-cart__subtotal-val">{{ cart.total_price | money }}</strong>
+            </div>
+
+            <p class="spand-cart__taxes">{{ 'cart.taxes_note' | t }}</p>
+          </div>
+
+          <button type="submit" name="checkout" class="spand-btn spand-btn--solid spand-cart__checkout">
+            {{ 'cart.checkout' | t }} &middot; {{ cart.total_price | money }}
+          </button>
+
+          <ul class="spand-cart__trust">
+            <li>Complimentary returns &amp; exchanges within 30 days</li>
+            <li>Traceable European fibers &amp; signature packaging</li>
+            <li>Encrypted checkout &amp; express worldwide courier</li>
+          </ul>
+        </aside>
+      </form>
+    {%- endif -%}
+
+    {%- if show_recs and rec_collection != blank -%}
+      {%- assign cart_product_ids = cart.items | map: 'product_id' -%}
+      {%- assign rec_rendered = 0 -%}
+      {%- capture rec_cards -%}
+        {%- for rec_item in rec_collection.products limit: 12 -%}
+          {%- unless cart_product_ids contains rec_item.id -%}
+            {%- if rec_rendered < 4 -%}
+              {%- assign rec_rendered = rec_rendered | plus: 1 -%}
+              {%- assign rec_var = rec_item.selected_or_first_available_variant -%}
+              {%- assign rec_img = rec_item.featured_media.preview_image | default: rec_item.featured_image -%}
+              <article class="spand-cart-rec-card">
+                <a href="{{ rec_item.url }}" class="spand-cart-rec-card__media">
+                  {% render 'spand-image',
+                    image: rec_img,
+                    context: 'product',
+                    ratio: '4/5',
+                    mobile_ratio: '4/5',
+                    fit: 'cover',
+                    position: 'focal',
+                    widths: '240, 360, 480',
+                    sizes: '(min-width: 64rem) 22vw, 45vw',
+                    max_width: 480,
+                    loading: 'lazy',
+                    alt: rec_item.title,
+                    fallback_asset: 'spand-look-2.jpg',
+                    fallback_width: 900,
+                    fallback_height: 1200
+                  %}
+                </a>
+                <div class="spand-cart-rec-card__body">
+                  <div class="spand-cart-rec-card__meta">
+                    <a href="{{ rec_item.url }}" class="spand-cart-rec-card__title">{{ rec_item.title | escape }}</a>
+                    <span class="spand-cart-rec-card__price">{{ rec_item.price | money }}</span>
+                  </div>
+                  {%- if rec_var != blank and rec_var.available -%}
+                    {%- form 'product', rec_item, id: blank, class: 'spand-cart-rec-card__form', data-spand-cart-page-add: 'true' -%}
+                      <input type="hidden" name="id" value="{{ rec_var.id }}">
+                      <button type="submit" class="spand-btn spand-btn--outline spand-cart-rec-card__btn">+ Add</button>
+                    {%- endform -%}
+                  {%- endif -%}
+                </div>
+              </article>
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if rec_rendered > 0 -%}
+        <section class="spand-cart__recs" aria-label="{{ section.settings.recommendations_heading | default: 'Complete Your Look' | escape }}">
+          <div class="spand-cart__recs-head">
+            <span class="spand-eyebrow">Curated Additions</span>
+            <h2 class="spand-h3">{{ section.settings.recommendations_heading | default: 'Complete Your Look' | escape }}</h2>
+          </div>
+          <div class="spand-cart__recs-grid">
+            {{ rec_cards }}
+          </div>
+        </section>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
 </section>
 
 {% stylesheet %}
+  .spand-cart {
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 5vw, 4.5rem);
+  }
+
   .spand-cart__header {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    padding-bottom: 1.5rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--spand-color-border);
-    margin-bottom: 2.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .spand-cart__title-line {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .spand-cart__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+  }
+
+  .spand-cart__count-pill {
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--spand-color-sand);
+    color: var(--spand-color-fg);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .spand-cart__shipping {
+    padding: 0.75rem 1rem;
+    background-color: var(--spand-color-surface);
+    border: 1px solid var(--spand-color-border);
+    margin-bottom: 1.375rem;
+  }
+
+  .spand-cart__shipping-text {
+    margin: 0 0 0.55rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+
+  .spand-cart__shipping-track {
+    width: 100%;
+    height: 3px;
+    background-color: rgb(34 34 34 / 10%);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .spand-cart__shipping-bar {
+    display: block;
+    height: 100%;
+    background-color: var(--spand-color-accent);
+    transition: width 360ms var(--spand-motion-ease);
+  }
+
+  .spand-cart__shipping.is-unlocked .spand-cart__shipping-bar {
+    background-color: var(--spand-color-fg);
   }
 
   .spand-cart__empty {
@@ -123,21 +377,65 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 1.5rem;
-    padding-block: 4rem;
+    gap: 1rem;
+    padding: clamp(3rem, 7vw, 5.5rem) 1rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+  }
+
+  .spand-cart__empty-icon {
+    color: var(--spand-color-taupe);
+  }
+
+  .spand-cart__empty-title,
+  .spand-cart__empty-copy {
+    margin: 0;
+  }
+
+  .spand-cart__empty-copy {
+    color: var(--spand-color-muted);
+    max-width: 40ch;
   }
 
   .spand-cart__form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+    gap: 2.25rem;
     align-items: start;
   }
 
   @media (min-width: 64rem) {
     .spand-cart__form {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
-      gap: 4rem;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.78fr);
+      gap: 3.5rem;
+    }
+
+    .spand-cart__summary {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .spand-cart__col-labels {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-cart__col-labels {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(8.5rem, 0.75fr) minmax(5rem, auto);
+      gap: 1rem;
+      padding-left: calc(6.75rem + 1.5rem);
+      padding-bottom: 0.625rem;
+      border-bottom: 1px solid var(--spand-color-border);
+      font-size: 0.6875rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--spand-color-muted);
+    }
+
+    .spand-cart__col-labels span:last-child {
+      text-align: right;
     }
   }
 
@@ -148,104 +446,402 @@
 
   .spand-cart-item {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    gap: 1.25rem;
-    padding-block: 1.5rem;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.375rem;
     border-bottom: 1px solid var(--spand-color-border);
+    transition: opacity 180ms ease;
   }
 
-  .spand-cart-item__details {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
+  .spand-cart-item.is-updating {
+    opacity: 0.45;
+    pointer-events: none;
   }
 
-  .spand-cart-item__top {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+  @media (min-width: 48rem) {
+    .spand-cart-item {
+      grid-template-columns: 6.75rem minmax(0, 1fr);
+      gap: 1.5rem;
+      padding-block: 1.625rem;
+    }
+  }
+
+  .spand-cart-item__media {
+    display: block;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+    overflow: hidden;
+  }
+
+  .spand-cart-item__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'info price'
+      'qty price';
+    gap: 0.75rem 1rem;
+    align-items: start;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-cart-item__body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(8.5rem, 0.75fr) minmax(5rem, auto);
+      grid-template-areas: 'info qty price';
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+
+  .spand-cart-item__info {
+    grid-area: info;
+    min-width: 0;
+  }
+
+  .spand-cart-item__vendor {
+    display: block;
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+    margin-bottom: 0.25rem;
   }
 
   .spand-cart-item__title {
+    display: block;
+    font-family: var(--spand-font-heading);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.25;
     color: inherit;
     text-decoration: none;
   }
 
-  .spand-cart-item__variant {
-    margin-top: 0.25rem;
-    font-size: 0.875rem;
-    color: var(--spand-color-muted);
-  }
-
-  .spand-cart-item__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .spand-cart-item__qty {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .spand-cart-item__qty input {
-    width: 4.25rem;
-    text-align: center;
-  }
-
-  .spand-cart-item__update {
-    padding-block: 0.55rem;
-    padding-inline: 1rem;
-    font-size: 0.75rem;
-  }
-
-  .spand-cart-item__remove {
-    font-size: 0.8125rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--spand-color-muted);
+  .spand-cart-item__title:hover {
+    text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 
+  .spand-cart-item__variant,
+  .spand-cart-item__unit {
+    margin: 0.3rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-cart-item__qty-col {
+    grid-area: qty;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 0.875rem;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-cart-item__qty-col {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+  }
+
+  .spand-cart-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+  }
+
+  .spand-cart-stepper__btn {
+    width: 2.125rem;
+    height: 2.125rem;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--spand-color-fg);
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .spand-cart-stepper__btn:hover {
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-cart-stepper__input {
+    width: 2.5rem;
+    height: 2.125rem;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    text-align: center;
+    font-size: 0.875rem;
+    -moz-appearance: textfield;
+  }
+
+  .spand-cart-stepper__input::-webkit-outer-spin-button,
+  .spand-cart-stepper__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .spand-cart-item__remove {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .spand-cart-item__remove:hover {
+    color: var(--spand-color-fg);
+  }
+
+  .spand-cart-item__price-col {
+    grid-area: price;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .spand-cart-item__line-price {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .spand-cart-item__compare {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--spand-color-muted);
+    text-decoration: line-through;
+  }
+
   .spand-cart__summary {
-    padding: clamp(1.5rem, 3vw, 2.25rem);
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
     background-color: var(--spand-color-surface);
     border: 1px solid var(--spand-color-border);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
+  }
+
+  .spand-cart__summary-heading {
+    margin: 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-cart__note-details {
+    border-bottom: 1px solid var(--spand-color-border);
+    padding-bottom: 0.5rem;
+  }
+
+  .spand-cart__note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    padding-block: 0.2rem;
+  }
+
+  .spand-cart__note-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .spand-cart__note-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .spand-cart__note-plus {
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--spand-color-muted);
+    transition: transform 180ms ease;
+  }
+
+  .spand-cart__note-details[open] .spand-cart__note-plus {
+    transform: rotate(45deg);
   }
 
   .spand-cart__note {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .spand-cart__note-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-cart__note-status {
+    font-size: 0.72rem;
+    color: var(--spand-color-accent);
   }
 
   .spand-cart__note textarea {
     width: 100%;
+    font-size: 0.875rem;
+    background-color: var(--spand-color-bg);
+  }
+
+  .spand-cart__totals {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  }
+
+  .spand-cart__discount-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    color: var(--spand-color-accent);
   }
 
   .spand-cart__subtotal-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding-top: 1rem;
-    border-top: 1px solid var(--spand-color-border);
+    gap: 1rem;
+  }
+
+  .spand-cart__subtotal-val {
+    font-family: var(--spand-font-heading);
+    font-size: 1.5rem;
+    font-weight: 400;
   }
 
   .spand-cart__taxes {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--spand-color-muted);
   }
 
   .spand-cart__checkout {
     width: 100%;
+    min-height: 3.125rem;
+  }
+
+  .spand-cart__trust {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0.875rem 0 0;
+    border-top: 1px solid var(--spand-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-cart__trust li {
+    position: relative;
+    padding-left: 0.95rem;
+  }
+
+  .spand-cart__trust li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    opacity: 0.55;
+  }
+
+  .spand-cart__recs {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-cart__recs-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .spand-cart__recs-head h2 {
+    margin: 0;
+  }
+
+  .spand-cart__recs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-cart__recs-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .spand-cart-rec-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .spand-cart-rec-card__media {
+    display: block;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-cart-rec-card__media img {
+    transition: transform 420ms var(--spand-motion-ease);
+  }
+
+  .spand-cart-rec-card:hover .spand-cart-rec-card__media img {
+    transform: scale(1.04);
+  }
+
+  .spand-cart-rec-card__body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.625rem;
+  }
+
+  .spand-cart-rec-card__meta {
+    min-width: 0;
+  }
+
+  .spand-cart-rec-card__title {
+    display: block;
+    font-family: var(--spand-font-heading);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-cart-rec-card__title:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .spand-cart-rec-card__price {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-cart-rec-card__btn {
+    flex-shrink: 0;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
   }
 {% endstylesheet %}
 
@@ -253,6 +849,30 @@
 {
   "name": "t:general.cart",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_shipping_bar",
+      "label": "Show complimentary shipping bar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_order_note",
+      "label": "Enable order note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_recommendations",
+      "label": "Show curated recommendations",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "recommendations_heading",
+      "label": "Recommendations heading",
+      "default": "Complete Your Look"
+    },
     {
       "type": "header",
       "content": "t:general.image_display"

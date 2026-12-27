@@ -5,10 +5,11 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
-<div class="spand-section">
+<div class="spand-section spand-collections full-width">
+  <div class="spand-container">
   <header class="spand-collections__header">
     <p class="spand-eyebrow">{{ shop.name | escape }}</p>
-    <h1 class="spand-h1">{{ 'collections.title' | t }}</h1>
+    <h1 class="spand-collections__title">{{ 'collections.title' | t }}</h1>
   </header>
 
   <div
@@ -94,15 +95,28 @@
       {% endfor %}
     {% endif %}
   </div>
+  </div>
 </div>
 
 {% stylesheet %}
+  .spand-collections {
+    padding-block: clamp(1.75rem, 3.2vw, 2.75rem) clamp(3rem, 5vw, 5rem);
+  }
+
   .spand-collections__header {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-collections__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 2.8vw, 2.65rem);
+    line-height: 1.12;
   }
 
   .collections {

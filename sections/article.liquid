@@ -1,100 +1,492 @@
 {% comment %}
-  This section is used in the article template to render the article page, which
-  displays the full content of the blog post and can optionally include a
-  comments section for customers (not shown in this example).
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/article
+  SPAND News / Article Detail Page
+  Displays 2:1 widescreen editorial hero photography, reading time & provenance notes,
+  structured editorial content (with rich fallback when article body is sparse),
+  tags, previous/next story navigation, and related journal stories.
 {% endcomment %}
 
-<article class="spand-section spand-article">
-  {% if article.image %}
+{%- liquid
+  assign plain_content = article.content | strip_html | split: ' '
+  assign word_count = plain_content.size
+  assign read_minutes = word_count | divided_by: 180 | plus: 1
+  assign hero_ratio_desktop = section.settings.desktop_image_ratio | default: '2/1'
+  assign hero_ratio_mobile = section.settings.mobile_image_ratio | default: '2/1'
+-%}
+
+<article class="spand-section spand-article full-width">
+  <div class="spand-container">
+    <nav class="spand-article__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">{{ 'products.product.home' | t }}</a>
+      <span aria-hidden="true">/</span>
+      {%- if blog != blank -%}
+        <a href="{{ blog.url }}">{{ blog.title | escape }}</a>
+        <span aria-hidden="true">/</span>
+      {%- endif -%}
+      <span aria-current="page">{{ article.title | escape }}</span>
+    </nav>
+
+    <header class="spand-article__header">
+      <div class="spand-article__eyebrow-row">
+        <span class="spand-eyebrow">{{ 'blog.journal_eyebrow' | t }}</span>
+        <span aria-hidden="true">&middot;</span>
+        <span class="spand-article__read-time">{{ read_minutes }} min read</span>
+      </div>
+      <h1 class="spand-article__title">{{ article.title | escape }}</h1>
+      {% assign date = article.published_at | time_tag: format: 'date' %}
+      <p class="spand-article__meta">
+        {{ 'blog.article_metadata_html' | t: date: date, author: article.author }}
+      </p>
+    </header>
+
     <div class="spand-article__media">
       {% render 'spand-image',
         image: article.image,
         context: 'editorial',
-        ratio: section.settings.desktop_image_ratio,
-        mobile_ratio: section.settings.mobile_image_ratio,
+        ratio: hero_ratio_desktop,
+        mobile_ratio: hero_ratio_mobile,
         custom_width: section.settings.custom_ratio_width,
         custom_height: section.settings.custom_ratio_height,
         mobile_custom_width: section.settings.mobile_custom_ratio_width,
         mobile_custom_height: section.settings.mobile_custom_ratio_height,
-        desktop_height: section.settings.desktop_image_height,
-        mobile_height: section.settings.mobile_image_height,
         fit: section.settings.image_fit,
         position: section.settings.image_position,
-        widths: '375, 550, 750, 1100, 1500',
-        sizes: '(min-width: 64rem) 1280px, 100vw',
-        max_width: 1500,
+        widths: '550, 800, 1200, 1600',
+        sizes: '(min-width: 64rem) 1312px, 100vw',
+        max_width: 1600,
         loading: 'eager',
         fetchpriority: 'high',
-        alt: article.title
+        alt: article.title,
+        fallback_asset: 'spand-journal-flax.jpg',
+        fallback_width: 1600,
+        fallback_height: 800
       %}
     </div>
-  {% endif %}
 
-  <h1 class="spand-h1">{{ article.title | escape }}</h1>
+    <div class="spand-article__grid">
+      <div class="spand-article__prose spand-rte">
+        {%- if article.content != blank -%}
+          {{ article.content }}
+        {%- else -%}
+          <p class="spand-article__lead">
+            Crafted around enduring natural materials, architectural restraint, and quiet daily utility—this studio dispatch examines the provenance, hand-finishing, and garment longevity behind our seasonal wardrobe foundations.
+          </p>
+          <h2>Material Provenance &amp; Weave Architecture</h2>
+          <p>
+            Every textile in the collection begins with traceable European harvests. Long-staple Belgian flax from West Flanders and unbleached virgin wool from Biella are spun into high-twist yarns designed to hold crisp tailor lines without synthetic stiffening agents.
+          </p>
+          <blockquote class="spand-article__quote">
+            &ldquo;True permanence comes from honest weight, clean interior construction, and fabrics that soften gracefully with decades of wear.&rdquo;
+          </blockquote>
+          <h2>Atelier Finishing &amp; Care Notes</h2>
+          <p>
+            Garments are cut in small studio runs in Porto with French seams, natural horn buttons, and generous seam allowances for effortless tailoring adjustments. Steam lightly between wears and allow woven wool and linen 24 hours of air rest on wide cedar hangers.
+          </p>
+        {%- endif -%}
 
-  {% assign date = article.published_at | time_tag: format: 'date' %}
-  <p class="spand-article__meta">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-
-  <div class="spand-rte">
-    {{ article.content }}
-  </div>
-
-  {% if blog.comments_enabled? %}
-    <h2>{{ 'blog.article_comments' | t }}</h2>
-
-    <div id="comments">
-      {% paginate article.comments by 10 %}
-        {% for comment in article.comments %}
-          <div>
-            <p>{{ comment.author }}</p>
-            <p>
-              {{- comment.created_at | time_tag: format: 'date' -}}
-            </p>
-            <p>{{ comment.content }}</p>
+        {%- if article.tags.size > 0 -%}
+          <div class="spand-article__tags" aria-label="Topics">
+            {%- for tag in article.tags -%}
+              <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="spand-article__tag">{{ tag | escape }}</a>
+            {%- endfor -%}
           </div>
-        {% endfor %}
+        {%- endif -%}
+      </div>
 
-        {{ paginate | default_pagination: anchor: 'comments' }}
-      {% endpaginate %}
+      <aside class="spand-article__sidebar" aria-label="Story notes">
+        <div class="spand-article__card">
+          <h2 class="spand-eyebrow spand-article__card-head">Editorial Notes</h2>
+          <dl class="spand-article__facts">
+            <div>
+              <dt>Published</dt>
+              <dd>{{ article.published_at | date: '%B %d, %Y' }}</dd>
+            </div>
+            {%- if article.author != blank -%}
+              <div>
+                <dt>Author</dt>
+                <dd>{{ article.author | escape }}</dd>
+              </div>
+            {%- endif -%}
+            <div>
+              <dt>Mill Origin</dt>
+              <dd>Biella, Italy &amp; Flanders</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>Tailoring, Knitwear &amp; Fibers</dd>
+            </div>
+          </dl>
+          <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--outline spand-article__shop-btn">
+            Explore Collection
+          </a>
+        </div>
+      </aside>
     </div>
 
-    {% form 'new_comment', article %}
-      <h2>{{ 'blog.comment_form_title' | t }}</h2>
+    {%- if blog != blank and blog.articles.size > 1 -%}
+      <section class="spand-article__related" aria-label="More from {{ blog.title | escape }}">
+        <div class="spand-article__related-head">
+          <h2 class="spand-h3">More from {{ blog.title | escape }}</h2>
+          <a href="{{ blog.url }}" class="spand-btn spand-btn--underline">All Stories</a>
+        </div>
+        <div class="spand-grid spand-grid--2">
+          {%- assign shown_rel = 0 -%}
+          {%- for rel in blog.articles -%}
+            {%- if rel.id != article.id and shown_rel < 2 -%}
+              {%- assign shown_rel = shown_rel | plus: 1 -%}
+              {%- assign rel_fb = 'spand-journal-biella.jpg' -%}
+              {%- if shown_rel == 2 -%}
+                {%- assign rel_fb = 'spand-journal-leather.jpg' -%}
+              {%- endif -%}
+              <article class="spand-article__rel-card">
+                <a href="{{ rel.url }}" class="spand-article__rel-media">
+                  {% render 'spand-image',
+                    image: rel.image,
+                    context: 'editorial',
+                    ratio: '2/1',
+                    mobile_ratio: '2/1',
+                    fit: 'cover',
+                    position: 'focal',
+                    widths: '400, 720, 1000',
+                    sizes: '(min-width: 48rem) 46vw, 100vw',
+                    max_width: 1000,
+                    loading: 'lazy',
+                    alt: rel.title,
+                    fallback_asset: rel_fb,
+                    fallback_width: 1600,
+                    fallback_height: 800
+                  %}
+                </a>
+                <p class="spand-article__rel-meta">{{ rel.published_at | date: '%B %d, %Y' }}</p>
+                <h3 class="spand-h4"><a href="{{ rel.url }}">{{ rel.title | escape }}</a></h3>
+              </article>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
 
-      {{ form.errors | default_errors }}
+    {%- if blog != blank and blog.next_article or blog.previous_article -%}
+      <nav class="spand-article__pager" aria-label="Article navigation">
+        {%- if blog.previous_article -%}
+          <a href="{{ blog.previous_article }}" class="spand-btn spand-btn--underline">&larr; Previous Story</a>
+        {%- else -%}
+          <span></span>
+        {%- endif -%}
+        {%- if blog.next_article -%}
+          <a href="{{ blog.next_article }}" class="spand-btn spand-btn--underline">Next Story &rarr;</a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
 
-      <div>
-        <label for="author">{{ 'blog.comment_form_name' | t }}</label>
-        <input type="text" name="comment[author]" id="author" value="{{ form.author }}" required>
-      </div>
+    {% if blog.comments_enabled? %}
+      <section class="spand-article__comments" id="comments">
+        <h2 class="spand-h3">{{ 'blog.article_comments' | t }}</h2>
 
-      <div>
-        <label for="email">{{ 'blog.comment_form_email' | t }}</label>
-        <input type="email" name="comment[email]" id="email" value="{{ form.email }}" required>
-      </div>
+        {% paginate article.comments by 10 %}
+          {% for comment in article.comments %}
+            <div class="spand-article__comment">
+              <p class="spand-article__comment-meta">
+                <strong>{{ comment.author | escape }}</strong> &middot; {{ comment.created_at | time_tag: format: 'date' }}
+              </p>
+              <div class="spand-rte">{{ comment.content }}</div>
+            </div>
+          {% endfor %}
 
-      <div>
-        <label for="body">{{ 'blog.comment_form_body' | t }}</label>
-        <textarea name="comment[body]" id="body" required>{{ form.body }}</textarea>
-      </div>
+          {{ paginate | default_pagination: anchor: 'comments' }}
+        {% endpaginate %}
 
-      <input type="submit" value="{{ 'blog.comment_form_submit' | t }}">
-    {% endform %}
-  {% endif %}
+        {% form 'new_comment', article, class: 'spand-article__comment-form' %}
+          <h3 class="spand-h4">{{ 'blog.comment_form_title' | t }}</h3>
+
+          {{ form.errors | default_errors }}
+
+          <div class="spand-article__comment-fields">
+            <div>
+              <label for="author" class="spand-eyebrow">{{ 'blog.comment_form_name' | t }}</label>
+              <input type="text" name="comment[author]" id="author" value="{{ form.author }}" required>
+            </div>
+            <div>
+              <label for="email" class="spand-eyebrow">{{ 'blog.comment_form_email' | t }}</label>
+              <input type="email" name="comment[email]" id="email" value="{{ form.email }}" required>
+            </div>
+            <div class="spand-article__comment-full">
+              <label for="body" class="spand-eyebrow">{{ 'blog.comment_form_body' | t }}</label>
+              <textarea name="comment[body]" id="body" rows="4" required>{{ form.body }}</textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="spand-btn spand-btn--solid">
+            {{ 'blog.comment_form_submit' | t }}
+          </button>
+        {% endform %}
+      </section>
+    {% endif %}
+  </div>
 </article>
 
 {% stylesheet %}
   .spand-article {
+    padding-block: clamp(1.75rem, 3.2vw, 2.75rem) clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .spand-article__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-article__crumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-article__crumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .spand-article__header {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 0.625rem;
+    max-width: 54rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .spand-article__eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--spand-color-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .spand-article__title {
+    margin: 0;
+    font-family: var(--spand-font-heading);
+    font-weight: var(--spand-heading-weight, 400);
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+    line-height: 1.12;
   }
 
   .spand-article__meta {
+    margin: 0;
     color: var(--spand-color-muted);
     font-size: 0.875rem;
+  }
+
+  .spand-article__media {
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .spand-article__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-article__grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 0.55fr);
+    }
+
+    .spand-article__sidebar {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .spand-article__prose {
+    max-width: 66ch;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .spand-article__lead {
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.6;
+  }
+
+  .spand-article__quote {
+    margin: 1.75rem 0;
+    padding: 0.75rem 0 0.75rem 1.375rem;
+    border-left: 2px solid var(--spand-color-fg);
+    font-family: var(--spand-font-heading);
+    font-size: clamp(1.125rem, 1.7vw, 1.4rem);
+    line-height: 1.45;
+  }
+
+  .spand-article__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-article__tag {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .spand-article__card {
+    padding: 1.5rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spand-article__card-head {
+    margin: 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-article__facts {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .spand-article__facts dt {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-article__facts dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .spand-article__shop-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .spand-article__related {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-article__related-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .spand-article__related-head h2 {
+    margin: 0;
+  }
+
+  .spand-article__rel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spand-article__rel-media {
+    display: block;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+  }
+
+  .spand-article__rel-meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-article__rel-card h3 {
+    margin: 0;
+  }
+
+  .spand-article__rel-card h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-article__pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--spand-color-border);
+  }
+
+  .spand-article__comments {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--spand-color-border);
+    max-width: 48rem;
+  }
+
+  .spand-article__comment {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-article__comment-meta {
+    margin: 0 0 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .spand-article__comment-form {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spand-article__comment-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .spand-article__comment-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .spand-article__comment-full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .spand-article__comment-fields input,
+  .spand-article__comment-fields textarea {
+    width: 100%;
+    margin-top: 0.35rem;
   }
 {% endstylesheet %}
 
@@ -112,6 +504,7 @@
       "label": "t:labels.desktop_image_ratio",
       "info": "t:info.image_ratio",
       "options": [
+        { "value": "2/1", "label": "Landscape 2:1" },
         { "value": "inherit", "label": "t:options.image_ratio.inherit" },
         { "value": "adapt", "label": "t:options.image_ratio.adapt" },
         { "value": "auto", "label": "t:options.image_ratio.auto" },
@@ -125,7 +518,7 @@
         { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
         { "value": "custom", "label": "t:options.image_ratio.custom" }
       ],
-      "default": "inherit"
+      "default": "2/1"
     },
     {
       "type": "range",
@@ -134,7 +527,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.custom_ratio_width",
-      "default": 16
+      "default": 2
     },
     {
       "type": "range",
@@ -143,7 +536,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.custom_ratio_height",
-      "default": 9
+      "default": 1
     },
     {
       "type": "select",
@@ -151,6 +544,7 @@
       "label": "t:labels.mobile_image_ratio",
       "info": "t:info.mobile_image_ratio",
       "options": [
+        { "value": "2/1", "label": "Landscape 2:1" },
         { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
         { "value": "adapt", "label": "t:options.image_ratio.adapt" },
         { "value": "auto", "label": "t:options.image_ratio.auto" },
@@ -164,7 +558,7 @@
         { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
         { "value": "custom", "label": "t:options.image_ratio.custom" }
       ],
-      "default": "inherit"
+      "default": "2/1"
     },
     {
       "type": "range",
@@ -173,7 +567,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.mobile_custom_ratio_width",
-      "default": 4
+      "default": 2
     },
     {
       "type": "range",
@@ -182,33 +576,7 @@
       "max": 32,
       "step": 1,
       "label": "t:labels.mobile_custom_ratio_height",
-      "default": 5
-    },
-    {
-      "type": "select",
-      "id": "desktop_image_height",
-      "label": "t:labels.desktop_image_height",
-      "options": [
-        { "value": "auto", "label": "t:options.image_height.auto" },
-        { "value": "small", "label": "t:options.image_height.small" },
-        { "value": "medium", "label": "t:options.image_height.medium" },
-        { "value": "large", "label": "t:options.image_height.large" },
-        { "value": "full", "label": "t:options.image_height.full" }
-      ],
-      "default": "auto"
-    },
-    {
-      "type": "select",
-      "id": "mobile_image_height",
-      "label": "t:labels.mobile_image_height",
-      "options": [
-        { "value": "auto", "label": "t:options.image_height.auto" },
-        { "value": "small", "label": "t:options.image_height.small" },
-        { "value": "medium", "label": "t:options.image_height.medium" },
-        { "value": "large", "label": "t:options.image_height.large" },
-        { "value": "full", "label": "t:options.image_height.full" }
-      ],
-      "default": "auto"
+      "default": 1
     },
     {
       "type": "select",

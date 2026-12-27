@@ -48,7 +48,10 @@
     "product_card_image_ratio": "4/5",
     "collection_card_image_ratio": "3/4",
     "editorial_image_ratio": "adapt",
-    "image_loading_default": "lazy"
+    "image_loading_default": "lazy",
+    "cart_type": "drawer",
+    "cart_free_shipping_threshold": 25000,
+    "cart_show_note": true
   },
   "presets": {
     "Atelier": {

@@ -11,6 +11,43 @@
   "sections": {
     "editorial_hero": {
       "type": "spand-editorial-hero",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Autumn / Winter Collection",
+            "heading": "Quiet Tailoring & <em>Tactile</em> Essentials",
+            "description": "<p>Architectural silhouettes crafted in Belgian flax, undyed cashmere, and vegetable-tanned leather.</p>",
+            "cta_label": "Explore Collection",
+            "cta_url": "/collections/all",
+            "cta_secondary_label": "Shop Outerwear",
+            "cta_secondary_url": "/collections/outerwear"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Chapter 02 · Knitwear & Drape",
+            "heading": "Undyed <em>Cashmere</em> & Alpaca",
+            "description": "<p>Tactile cold-weather layers spun without synthetic dyes for soft breathability and enduring warmth.</p>",
+            "cta_label": "Shop Knitwear",
+            "cta_url": "/collections/knitwear",
+            "cta_secondary_label": "Shop by Color",
+            "cta_secondary_url": "#shopify-section-shop_by_color"
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Chapter 03 · Atelier Craft",
+            "heading": "Tailoring Built to <em>Endure</em>",
+            "description": "<p>Unhurried European tailoring cut in double-faced wool, poplin, and bridal-grade leather.</p>",
+            "cta_label": "Explore Tailoring",
+            "cta_url": "/collections/tailoring"
+          }
+        }
+      },
+      "block_order": ["slide_1", "slide_2", "slide_3"],
       "settings": {
         "desktop_image_ratio": "inherit",
         "mobile_image_ratio": "inherit",
@@ -24,7 +61,7 @@
         "cta_url": "/collections/all",
         "cta_style": "light_solid",
         "cta_secondary_label": "Shop Outerwear",
-        "cta_secondary_url": "/collections/all",
+        "cta_secondary_url": "/collections/outerwear",
         "hero_height": "large",
         "mobile_hero_height": "inherit",
         "horizontal_alignment": "left",
@@ -32,20 +69,131 @@
         "text_color": "#FFFFFF",
         "overlay_color": "#222222",
         "overlay_opacity": 25,
-        "eager_load": true
+        "eager_load": true,
+        "show_scroll_cue": true,
+        "autoplay_seconds": 6
       }
     },
     "marquee_ribbon": {
       "type": "spand-marquee",
       "blocks": {
-        "m1": { "type": "item", "settings": { "text": "Autumn / Winter '26 Edition" } },
-        "m2": { "type": "item", "settings": { "text": "Belgian Flax & Virgin Wool" } },
-        "m3": { "type": "item", "settings": { "text": "Small-Batch Atelier Tailoring" } },
-        "m4": { "type": "item", "settings": { "text": "Complimentary Express Shipping" } }
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Autumn / Winter '26 Edition",
+            "collection": "outerwear",
+            "fallback_asset": "spand-look-1.jpg"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "Belgian Flax & Virgin Wool",
+            "collection": "tailoring",
+            "fallback_asset": "spand-atelier.jpg"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Undyed Cashmere Layers",
+            "collection": "knitwear",
+            "fallback_asset": "spand-look-2.jpg"
+          }
+        },
+        "m4": {
+          "type": "item",
+          "settings": {
+            "text": "Vegetable-Tanned Leather",
+            "collection": "leather-goods",
+            "fallback_asset": "spand-look-3.jpg"
+          }
+        }
       },
       "block_order": ["m1", "m2", "m3", "m4"],
       "settings": {
-        "surface_tone": "sand"
+        "surface_tone": "sand",
+        "show_thumbnails": true,
+        "speed_seconds": 28
+      }
+    },
+    "featured_split": {
+      "type": "spand-featured-collection",
+      "settings": {
+        "eyebrow": "Lookbook Spotlight",
+        "heading": "The Autumn Silhouette",
+        "description": "<p>Four signature arrivals paired alongside our seasonal campaign study in oatmeal flax and olive gabardine.</p>",
+        "products_to_show": 4,
+        "columns_desktop": "4",
+        "view_all_label": "Explore Campaign",
+        "cta_style": "underline",
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "focal",
+        "enable_hover_media": true,
+        "enable_card_video": true,
+        "video_mode": "autoplay",
+        "enable_quick_view": true,
+        "enable_quick_add": true,
+        "surface_tone": "background",
+        "enable_feature_card": true,
+        "feature_position": "right",
+        "feature_eyebrow": "Campaign Study 01",
+        "feature_heading": "Structured Outerwear & Tactile Neutrals",
+        "feature_description": "Cut cleanly from heavyweight Belgian linen, Italian virgin wool, and softly brushed alpaca.",
+        "feature_cta_label": "Shop Outerwear",
+        "feature_cta_url": "/collections/outerwear",
+        "feature_overlay_opacity": 30
+      }
+    },
+    "bento_collections": {
+      "type": "spand-bento-collections",
+      "blocks": {
+        "b_outerwear": {
+          "type": "tile",
+          "settings": {
+            "collection": "outerwear",
+            "fallback_asset": "spand-look-1.jpg",
+            "eyebrow": "Chapter 01",
+            "heading": "Architectural Outerwear",
+            "cta_label": "Shop Coats & Trenches",
+            "overlay_opacity": 30
+          }
+        },
+        "b_knitwear": {
+          "type": "tile",
+          "settings": {
+            "collection": "knitwear",
+            "fallback_asset": "spand-look-2.jpg",
+            "eyebrow": "Chapter 02",
+            "heading": "Undyed Cashmere",
+            "cta_label": "Shop Knitwear",
+            "overlay_opacity": 30
+          }
+        },
+        "b_leather": {
+          "type": "tile",
+          "settings": {
+            "collection": "leather-goods",
+            "fallback_asset": "spand-look-3.jpg",
+            "eyebrow": "Chapter 03",
+            "heading": "Sculpted Leather Objects",
+            "cta_label": "Shop Bags & Belts",
+            "overlay_opacity": 30
+          }
+        }
+      },
+      "block_order": ["b_outerwear", "b_knitwear", "b_leather"],
+      "settings": {
+        "eyebrow": "Wardrobe Pillars",
+        "heading": "Explore by Chapter",
+        "cta_label": "All Collections",
+        "cta_url": "/collections",
+        "surface_tone": "surface",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "top"
       }
     },
     "featured_collection": {
@@ -64,7 +212,7 @@
         "description": "<p>Timeless wardrobe foundations cut for effortless layering from morning through evening.</p>",
         "products_to_show": 4,
         "columns_desktop": "4",
-        "view_all_label": "Shop All",
+        "view_all_label": "",
         "cta_style": "underline",
         "desktop_image_ratio": "4/5",
         "mobile_image_ratio": "inherit",
@@ -74,27 +222,45 @@
         "enable_card_video": true,
         "video_mode": "autoplay",
         "enable_quick_view": true,
-        "enable_quick_add": true
+        "enable_quick_add": true,
+        "surface_tone": "background",
+        "enable_feature_card": false
       }
     },
-    "shop_by_color": {
-      "type": "spand-shop-by-color",
-      "blocks": {
-        "c_oatmeal": { "type": "color_swatch", "settings": { "color_name": "Oatmeal Sand", "match_keyword": "oatmeal", "color_code": "#E8E0D4" } },
-        "c_olive": { "type": "color_swatch", "settings": { "color_name": "Olive Sage", "match_keyword": "olive", "color_code": "#777B68" } },
-        "c_taupe": { "type": "color_swatch", "settings": { "color_name": "Warm Taupe", "match_keyword": "taupe", "color_code": "#A99B8B" } },
-        "c_charcoal": { "type": "color_swatch", "settings": { "color_name": "Charcoal", "match_keyword": "charcoal", "color_code": "#222222" } },
-        "c_ivory": { "type": "color_swatch", "settings": { "color_name": "Ivory", "match_keyword": "ivory", "color_code": "#F8F6F1" } }
-      },
-      "block_order": ["c_oatmeal", "c_olive", "c_taupe", "c_charcoal", "c_ivory"],
+    "editorial_statement": {
+      "type": "spand-editorial-statement",
       "settings": {
-        "eyebrow": "Color Palette Archive",
-        "heading": "Shop by Color",
-        "description": "<p>Select any signature color code below to filter garments and accessories in that shade.</p>",
-        "products_to_show": 8,
-        "columns_desktop": "4",
-        "surface_tone": "surface",
-        "desktop_image_ratio": "4/5"
+        "eyebrow": "Edition 04 · Material Manifesto",
+        "quote": "Designed for enduring [img1] proportion in undyed Belgian flax, [img2] fine cashmere, and sculpted [img3] vegetable-tanned leather.",
+        "show_inline_images": true,
+        "caption": "<p>Produced in small runs alongside family-owned European mills using undyed and low-impact natural fibers.</p>",
+        "cta_label": "Explore Our Craft",
+        "cta_url": "/pages/about-us",
+        "cta_style": "underline",
+        "surface_tone": "surface"
+      }
+    },
+    "before_after": {
+      "type": "spand-before-after",
+      "settings": {
+        "eyebrow": "Craft & Provenance",
+        "heading": "From Raw Belgian Flax to Architectural Tailoring",
+        "description": "<p>Slide across the frame to compare unbleached raw weave texture beside our finished double-faced atelier tailoring.</p>",
+        "spec_1_label": "Weave Density",
+        "spec_1_value": "340 GSM Heavy Flax",
+        "spec_2_label": "Atelier Finish",
+        "spec_2_value": "Zero Synthetic Dyes",
+        "cta_label": "Explore Tailoring",
+        "cta_url": "/collections/tailoring",
+        "layout": "text_left",
+        "surface_tone": "sand",
+        "before_label": "Raw Textile",
+        "after_label": "Finished Piece",
+        "initial_position": 52,
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "top"
       }
     },
     "horizontal_lookbook": {
@@ -163,23 +329,6 @@
         "image_position": "focal"
       }
     },
-    "atelier_story": {
-      "type": "spand-image-with-text",
-      "settings": {
-        "desktop_image_ratio": "3/4",
-        "mobile_image_ratio": "4/5",
-        "image_fit": "cover",
-        "image_position": "focal",
-        "desktop_layout": "image_first",
-        "surface_tone": "sand",
-        "eyebrow": "Atelier Philosophy",
-        "heading": "Material Honesty & Considered Proportion",
-        "description": "<p>Every piece begins with traceable natural fibers—Belgian flax, unbleached organic cotton, and fine merino—woven for quiet movement and enduring form.</p>",
-        "cta_label": "Discover the Archive",
-        "cta_url": "/collections/all",
-        "cta_style": "outline"
-      }
-    },
     "shop_the_look": {
       "type": "spand-shop-the-look",
       "blocks": {
@@ -222,79 +371,62 @@
         "image_position": "focal"
       }
     },
-    "editorial_statement": {
-      "type": "spand-editorial-statement",
+    "shop_by_color": {
+      "type": "spand-shop-by-color",
+      "blocks": {
+        "c_oatmeal": { "type": "color_swatch", "settings": { "color_name": "Oatmeal Sand", "match_keyword": "oatmeal", "color_code": "#E8E0D4" } },
+        "c_olive": { "type": "color_swatch", "settings": { "color_name": "Olive Sage", "match_keyword": "olive", "color_code": "#777B68" } },
+        "c_taupe": { "type": "color_swatch", "settings": { "color_name": "Warm Taupe", "match_keyword": "taupe", "color_code": "#A99B8B" } },
+        "c_charcoal": { "type": "color_swatch", "settings": { "color_name": "Charcoal", "match_keyword": "charcoal", "color_code": "#222222" } },
+        "c_ivory": { "type": "color_swatch", "settings": { "color_name": "Ivory", "match_keyword": "ivory", "color_code": "#F8F6F1" } }
+      },
+      "block_order": ["c_oatmeal", "c_olive", "c_taupe", "c_charcoal", "c_ivory"],
       "settings": {
-        "eyebrow": "Edition 04 · Material Manifesto",
-        "quote": "Designed in <em>quiet proportion</em>—garments that soften, drape, and endure beyond a single season.",
-        "caption": "<p>Produced in small runs alongside family-owned European mills using undyed and low-impact natural fibers.</p>",
-        "cta_label": "Explore Our Craft",
-        "cta_url": "/collections/all",
-        "cta_style": "underline",
-        "surface_tone": "background"
+        "eyebrow": "Color Palette Archive",
+        "heading": "Shop by Color",
+        "description": "<p>Select any signature color code below to filter garments and accessories in that shade.</p>",
+        "products_to_show": 8,
+        "columns_desktop": "4",
+        "surface_tone": "background",
+        "desktop_image_ratio": "4/5"
       }
     },
-    "lookbook_pillars": {
-      "type": "spand-multicolumn",
+    "press_mentions": {
+      "type": "spand-press",
       "blocks": {
-        "pillar_tailoring": {
-          "type": "column",
+        "p_vogue": {
+          "type": "publication",
           "settings": {
-            "eyebrow": "01 / Tailoring",
-            "heading": "Architectural Coats",
-            "text": "<p>Double-faced wool and crisp cotton gabardine tailored with soft shoulders.</p>",
-            "link_label": "Shop Outerwear",
-            "link_url": "/collections/outerwear"
+            "publication": "Vogue",
+            "quote": "SPAND distills everyday dressing to quiet architectural poise, undyed textiles, and effortless longevity."
           }
         },
-        "pillar_knitwear": {
-          "type": "column",
+        "p_bazaar": {
+          "type": "publication",
           "settings": {
-            "eyebrow": "02 / Knitwear",
-            "heading": "Fine Gauge Layers",
-            "text": "<p>Spun from undyed merino and Mongolian cashmere in tonal neutrals.</p>",
-            "link_label": "Shop Knitwear",
-            "link_url": "/collections/knitwear"
+            "publication": "Harper's Bazaar",
+            "quote": "The Belgian flax trench and brushed alpaca knitwear redefine what restrained modern luxury feels like."
           }
         },
-        "pillar_leather": {
-          "type": "column",
+        "p_gq": {
+          "type": "publication",
           "settings": {
-            "eyebrow": "03 / Leather Goods",
-            "heading": "Carry & Objects",
-            "text": "<p>Vegetable-tanned totes and minimal accessories built to patina gracefully.</p>",
-            "link_label": "Shop Accessories",
-            "link_url": "/collections/leather-goods"
+            "publication": "GQ",
+            "quote": "Impeccable shoulder proportion meets honest small-batch craftsmanship built to patina for decades."
+          }
+        },
+        "p_ft": {
+          "type": "publication",
+          "settings": {
+            "publication": "Financial Times",
+            "quote": "An antidote to seasonal noise: neutral-toned tailoring executed with architectural discipline."
           }
         }
       },
-      "block_order": [
-        "pillar_tailoring",
-        "pillar_knitwear",
-        "pillar_leather"
-      ],
+      "block_order": ["p_vogue", "p_bazaar", "p_gq", "p_ft"],
       "settings": {
-        "eyebrow": "Lookbook",
-        "heading": "Studies in Form & Texture",
-        "description": "<p>Three chapters of tactile craft from our latest studio edition.</p>",
-        "columns_desktop": "3",
-        "text_alignment": "left",
-        "surface_tone": "background",
-        "desktop_image_ratio": "4/5",
-        "mobile_image_ratio": "inherit",
-        "image_fit": "cover",
-        "image_position": "focal"
-      }
-    },
-    "collections_showcase": {
-      "type": "collections",
-      "settings": {
-        "grid_item_width": "collections--full",
-        "grid_gap": 25,
-        "desktop_image_ratio": "3/4",
-        "mobile_image_ratio": "inherit",
-        "image_fit": "cover",
-        "image_position": "focal"
+        "eyebrow": "Editorial Praise",
+        "surface_tone": "dark"
       }
     },
     "client_reviews": {
@@ -386,14 +518,15 @@
   "order": [
     "editorial_hero",
     "marquee_ribbon",
+    "featured_split",
+    "bento_collections",
     "featured_collection",
-    "shop_by_color",
-    "horizontal_lookbook",
-    "atelier_story",
-    "shop_the_look",
     "editorial_statement",
-    "lookbook_pillars",
-    "collections_showcase",
+    "before_after",
+    "horizontal_lookbook",
+    "shop_the_look",
+    "shop_by_color",
+    "press_mentions",
     "client_reviews",
     "closing_banner",
     "trust_bar"

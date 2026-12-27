@@ -15,6 +15,7 @@
         "show_banner": true,
         "fallback_banner": true,
         "enable_filtering": true,
+        "filter_layout": "sidebar",
         "enable_sorting": true,
         "columns_desktop": "4",
         "desktop_image_ratio": "4/5",
@@ -32,9 +33,111 @@
         "promo_cta": "Explore Edit",
         "promo_link": "/collections/all"
       }
+    },
+    "collection_bento": {
+      "type": "spand-bento-collections",
+      "blocks": {
+        "b_outerwear": {
+          "type": "tile",
+          "settings": {
+            "collection": "outerwear",
+            "fallback_asset": "spand-look-1.jpg",
+            "eyebrow": "Chapter 01",
+            "heading": "Architectural Outerwear",
+            "cta_label": "Shop Outerwear",
+            "overlay_opacity": 30
+          }
+        },
+        "b_knitwear": {
+          "type": "tile",
+          "settings": {
+            "collection": "knitwear",
+            "fallback_asset": "spand-look-2.jpg",
+            "eyebrow": "Chapter 02",
+            "heading": "Undyed Cashmere & Alpaca",
+            "cta_label": "Shop Knitwear",
+            "overlay_opacity": 30
+          }
+        },
+        "b_leather": {
+          "type": "tile",
+          "settings": {
+            "collection": "leather-goods",
+            "fallback_asset": "spand-look-3.jpg",
+            "eyebrow": "Chapter 03",
+            "heading": "Sculpted Leather Objects",
+            "cta_label": "Shop Accessories",
+            "overlay_opacity": 30
+          }
+        }
+      },
+      "block_order": ["b_outerwear", "b_knitwear", "b_leather"],
+      "settings": {
+        "eyebrow": "Continue Exploring",
+        "heading": "Curated Chapters",
+        "cta_label": "All Collections",
+        "cta_url": "/collections",
+        "surface_tone": "surface",
+        "mobile_image_ratio": "4/5",
+        "image_fit": "cover",
+        "image_position": "top"
+      }
+    },
+    "collection_craft": {
+      "type": "spand-before-after",
+      "settings": {
+        "eyebrow": "Material Study",
+        "heading": "Natural Fibers Woven to Endure",
+        "description": "<p>Compare raw unbleached textile texture against our softly pressed atelier tailoring.</p>",
+        "spec_1_label": "Provenance",
+        "spec_1_value": "European Mills",
+        "spec_2_label": "Construction",
+        "spec_2_value": "French Seams & Horn",
+        "cta_label": "Discover Tailoring",
+        "cta_url": "/collections/tailoring",
+        "layout": "text_right",
+        "surface_tone": "sand",
+        "before_label": "Raw Weave",
+        "after_label": "Finished Garment",
+        "initial_position": 50,
+        "desktop_image_ratio": "4/5",
+        "mobile_image_ratio": "inherit",
+        "image_fit": "cover",
+        "image_position": "top"
+      }
+    },
+    "collection_statement": {
+      "type": "spand-editorial-statement",
+      "settings": {
+        "eyebrow": "SPAND Maison",
+        "quote": "Designed for effortless [img1] layering in Belgian flax, [img2] fine cashmere, and sculpted [img3] leather.",
+        "show_inline_images": true,
+        "caption": "<p>Every garment is produced in small seasonal editions for quiet longevity across years of wear.</p>",
+        "cta_label": "Our Philosophy",
+        "cta_url": "/pages/about-us",
+        "cta_style": "underline",
+        "surface_tone": "background"
+      }
+    },
+    "collection_trust": {
+      "type": "spand-trust-bar",
+      "blocks": {
+        "t1": { "type": "guarantee", "settings": { "icon": "exchange", "title": "Size Exchange", "text": "Complimentary exchanges when adjusting your tailored fit." } },
+        "t2": { "type": "guarantee", "settings": { "icon": "repair", "title": "Atelier Repairs", "text": "Hardware and lining restoration on all SPAND outerwear." } },
+        "t3": { "type": "guarantee", "settings": { "icon": "care", "title": "Specialist Care", "text": "Garment care guidance for natural wool, flax, and leather." } },
+        "t4": { "type": "guarantee", "settings": { "icon": "returns", "title": "30-Day Returns", "text": "Prepaid courier returns within thirty days of delivery." } }
+      },
+      "block_order": ["t1", "t2", "t3", "t4"],
+      "settings": {
+        "surface_tone": "surface"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "collection_bento",
+    "collection_craft",
+    "collection_statement",
+    "collection_trust"
   ]
 }

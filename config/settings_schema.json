@@ -538,6 +538,51 @@
     ]
   },
   {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Add to cart action",
+        "info": "Choose what happens after a shopper clicks Add to cart.",
+        "options": [
+          {
+            "value": "drawer",
+            "label": "Show mini cart"
+          },
+          {
+            "value": "notification",
+            "label": "Show notification bar"
+          },
+          {
+            "value": "page",
+            "label": "Show cart page"
+          }
+        ],
+        "default": "drawer"
+      },
+      {
+        "type": "number",
+        "id": "cart_free_shipping_threshold",
+        "label": "Complimentary shipping threshold (cents)",
+        "info": "Enter threshold in cents (e.g. 25000 for 250.00). Enter 0 to hide the shipping bar.",
+        "default": 25000
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_note",
+        "label": "Enable order note in mini cart",
+        "default": true
+      },
+      {
+        "type": "collection",
+        "id": "cart_upsell_collection",
+        "label": "Mini cart recommendations",
+        "info": "Curated pieces shown inside the mini cart drawer."
+      }
+    ]
+  },
+  {
     "name": "t:general.color_swatches",
     "settings": [
       {

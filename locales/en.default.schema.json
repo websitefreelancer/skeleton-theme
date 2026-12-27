@@ -331,7 +331,7 @@
   },
   "blocks": {
     "spand_image": {
-      "name": "SPAND Image"
+      "name": "Image"
     }
   },
   "sections": {
@@ -345,21 +345,21 @@
       }
     },
     "spand_announcement": {
-      "name": "SPAND Announcement Bar"
+      "name": "Announcement Bar"
     },
     "spand_contact": {
       "atelier_header": "Atelier information",
-      "name": "SPAND Contact & Concierge"
+      "name": "Contact & Concierge"
     },
     "spand_editorial_banner": {
-      "name": "SPAND Editorial Banner",
+      "name": "Editorial Banner",
       "presets": {
         "left_aligned": "Banner (Left Aligned)",
         "wide": "Banner (Centered Wide)"
       }
     },
     "spand_editorial_hero": {
-      "name": "SPAND Editorial Hero",
+      "name": "Editorial Hero",
       "category": "Editorial",
       "presets": {
         "bottom_left": "Hero (Bottom Left)",
@@ -368,7 +368,7 @@
       }
     },
     "spand_editorial_statement": {
-      "name": "SPAND Statement",
+      "name": "Statement",
       "presets": {
         "centered": "Statement (Minimal)",
         "sand": "Statement (Sand)"
@@ -378,7 +378,7 @@
       "blocks": {
         "tab": "Collection tab"
       },
-      "name": "SPAND Featured Grid",
+      "name": "Featured Grid",
       "presets": {
         "four_column": "Featured (4 Columns)",
         "three_column": "Featured (3 Columns)"
@@ -394,10 +394,10 @@
       "blocks": {
         "look": "Look slide"
       },
-      "name": "SPAND Horizontal Scroll"
+      "name": "Horizontal Scroll"
     },
     "spand_image_with_text": {
-      "name": "SPAND Image with Text",
+      "name": "Image with Text",
       "presets": {
         "image_left": "Split (Image Left)",
         "image_right": "Split (Image Right)"
@@ -407,10 +407,10 @@
       "blocks": {
         "item": "Ticker item"
       },
-      "name": "SPAND Editorial Ticker"
+      "name": "Editorial Ticker"
     },
     "spand_multicolumn": {
-      "name": "SPAND Editorial Grid",
+      "name": "Editorial Grid",
       "presets": {
         "three_column": "Pillars (3 Columns)",
         "two_column": "Lookbook (2 Columns)"
@@ -432,19 +432,19 @@
       }
     },
     "spand_recommendations": {
-      "name": "SPAND Recommendations"
+      "name": "Recommendations"
     },
     "spand_shop_by_color": {
       "blocks": {
         "swatch": "Color swatch"
       },
-      "name": "SPAND Shop by Color"
+      "name": "Shop by Color"
     },
     "spand_shop_look": {
       "blocks": {
         "hotspot": "Product hotspot"
       },
-      "name": "SPAND Shop the Look"
+      "name": "Shop the Look"
     },
     "spand_testimonials": {
       "author": "Reviewer name",
@@ -452,13 +452,13 @@
         "review": "Client review"
       },
       "meta": "Location / verified label",
-      "name": "SPAND Client Reviews"
+      "name": "Client Reviews"
     },
     "spand_trust": {
       "blocks": {
         "item": "Guarantee item"
       },
-      "name": "SPAND Guarantees Bar"
+      "name": "Guarantees Bar"
     }
   }
 }

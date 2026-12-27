@@ -1,98 +1,368 @@
 {%- liquid
   assign surface_tone = section.settings.surface_tone | default: 'dark'
+  assign display_mode = section.settings.display_mode | default: 'rotate'
+  assign marquee_speed = section.settings.marquee_speed | default: 26
+  assign pause_on_hover = section.settings.pause_on_hover
+  assign announcement_blocks = section.blocks | where: 'type', 'announcement'
+  assign slide_count = announcement_blocks.size
 -%}
 
-<div class="spand-announcement spand-announcement--{{ surface_tone }} full-width" role="region" aria-label="{{ 'sections.spand_announcement.name' | t }}">
-  <div class="spand-container spand-announcement__inner">
-    {%- if section.settings.link != blank -%}
-      <a href="{{ section.settings.link }}" class="spand-announcement__link">
-        <span>{{ section.settings.text | escape }}</span>
-      </a>
-    {%- else -%}
-      <p class="spand-announcement__text">{{ section.settings.text | escape }}</p>
-    {%- endif -%}
-  </div>
+<div
+  class="spand-announcement spand-announcement--{{ surface_tone }} spand-announcement--{{ display_mode }} full-width{% if pause_on_hover %} is-pause-hover{% endif %}"
+  role="region"
+  aria-label="{{ 'sections.spand_announcement.name' | t }}"
+  {% if display_mode == 'rotate' %}
+    data-spand-announcement-bar
+    data-autoplay-seconds="{{ section.settings.autoplay_seconds | default: 5 }}"
+  {% endif %}
+  style="--spand-ann-duration: {{ marquee_speed }}s;"
+>
+  {%- if display_mode == 'marquee' -%}
+    <div class="spand-announcement__marquee">
+      <div class="spand-announcement__marquee-track">
+        {%- for repeat in (1..2) -%}
+          <div class="spand-announcement__marquee-group" {% if repeat == 2 %}aria-hidden="true"{% endif %}>
+            {%- if slide_count > 0 -%}
+              {%- assign inner_loops = 1 -%}
+              {%- if slide_count == 1 -%}
+                {%- assign inner_loops = 4 -%}
+              {%- endif -%}
+              {%- for pass in (1..inner_loops) -%}
+                {%- for block in announcement_blocks -%}
+                  <span class="spand-announcement__marquee-item" {% if repeat == 1 and pass == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                    <span class="spand-announcement__marquee-sep" aria-hidden="true">&loz;</span>
+                    {%- if block.settings.link != blank -%}
+                      <a href="{{ block.settings.link }}" class="spand-announcement__link" {% if repeat == 2 %}tabindex="-1"{% endif %}>
+                        {{ block.settings.text | escape }}
+                      </a>
+                    {%- else -%}
+                      <span class="spand-announcement__text">{{ block.settings.text | escape }}</span>
+                    {%- endif -%}
+                  </span>
+                {%- endfor -%}
+              {%- endfor -%}
+            {%- elsif section.settings.text != blank -%}
+              {%- for pass in (1..4) -%}
+                <span class="spand-announcement__marquee-item">
+                  <span class="spand-announcement__marquee-sep" aria-hidden="true">&loz;</span>
+                  {%- if section.settings.link != blank -%}
+                    <a href="{{ section.settings.link }}" class="spand-announcement__link" {% if repeat == 2 %}tabindex="-1"{% endif %}>
+                      {{ section.settings.text | escape }}
+                    </a>
+                  {%- else -%}
+                    <span class="spand-announcement__text">{{ section.settings.text | escape }}</span>
+                  {%- endif -%}
+                </span>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- else -%}
+    <div class="spand-container spand-announcement__inner">
+      {%- if slide_count > 1 -%}
+        <button
+          type="button"
+          class="spand-announcement__nav spand-announcement__nav--prev"
+          data-spand-ann-prev
+          aria-label="Previous announcement"
+        >
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M10 3.5L5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      {%- endif -%}
+
+      <div class="spand-announcement__viewport">
+        {%- if slide_count > 0 -%}
+          {%- for block in announcement_blocks -%}
+            <div
+              class="spand-announcement__slide{% if forloop.first %} is-active{% endif %}"
+              data-spand-ann-slide
+              {% unless forloop.first %}hidden{% endunless %}
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}" class="spand-announcement__link">
+                  {{ block.settings.text | escape }}
+                </a>
+              {%- else -%}
+                <p class="spand-announcement__text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- elsif section.settings.text != blank -%}
+          <div class="spand-announcement__slide is-active" data-spand-ann-slide>
+            {%- if section.settings.link != blank -%}
+              <a href="{{ section.settings.link }}" class="spand-announcement__link">
+                {{ section.settings.text | escape }}
+              </a>
+            {%- else -%}
+              <p class="spand-announcement__text">{{ section.settings.text | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if slide_count > 1 -%}
+        <button
+          type="button"
+          class="spand-announcement__nav spand-announcement__nav--next"
+          data-spand-ann-next
+          aria-label="Next announcement"
+        >
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M6 3.5L10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
 </div>
 
 {% stylesheet %}
   .spand-announcement {
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    line-height: 1.4;
-    border-bottom: 1px solid var(--spand-color-border);
+    padding-block: 0.5rem;
+    border-bottom: 1px solid rgba(34, 34, 34, 0.08);
   }
 
   .spand-announcement--dark {
-    background-color: #222222;
-    color: #f8f6f1;
-    border-bottom-color: rgb(248 246 241 / 12%);
+    background-color: #191917;
+    color: var(--spand-color-surface);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
   }
 
   .spand-announcement--sand {
     background-color: var(--spand-color-sand);
-    color: var(--spand-color-fg);
+    color: var(--spand-color-foreground);
   }
 
   .spand-announcement--accent {
     background-color: var(--spand-color-accent);
-    color: #ffffff;
+    color: var(--spand-color-surface);
   }
 
   .spand-announcement__inner {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-announcement__inner {
+      gap: 1.25rem;
+    }
+  }
+
+  .spand-announcement__marquee {
+    overflow: hidden;
+    width: 100%;
+    mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  }
+
+  .spand-announcement__marquee-track {
+    display: flex;
+    width: max-content;
+    animation: spandAnnMarqueeScroll var(--spand-ann-duration, 26s) linear infinite;
+    will-change: transform;
+  }
+
+  .spand-announcement.is-pause-hover:hover .spand-announcement__marquee-track,
+  .spand-announcement.is-pause-hover:focus-within .spand-announcement__marquee-track {
+    animation-play-state: paused;
+  }
+
+  .spand-announcement__marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+    padding-right: 2.25rem;
+  }
+
+  .spand-announcement__marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.25rem;
+    white-space: nowrap;
+  }
+
+  .spand-announcement__marquee-sep {
+    opacity: 0.45;
+    font-size: 0.5625rem;
+  }
+
+  @keyframes spandAnnMarqueeScroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spand-announcement__marquee-track {
+      animation: none;
+    }
+  }
+
+  .spand-announcement__viewport {
+    flex: 1 1 auto;
+    min-width: 0;
     text-align: center;
-    min-height: 2.375rem;
-    padding-block: 0.45rem;
   }
 
-  .spand-announcement__text {
-    margin: 0;
+  .spand-announcement__slide {
+    animation: spandAnnFade 0.3s ease;
   }
 
+  @keyframes spandAnnFade {
+    from { opacity: 0; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .spand-announcement__text,
   .spand-announcement__link {
+    margin: 0;
     color: inherit;
     text-decoration: none;
+    line-height: 1.4;
+    display: inline-block;
   }
 
   .spand-announcement__link:hover {
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
+
+  .spand-announcement__nav {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 0.68;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .spand-announcement__nav:hover {
+    opacity: 1;
+  }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:sections.spand_announcement.name",
+  "class": "spand-announcement-section",
+  "max_blocks": 5,
   "settings": [
     {
       "type": "text",
       "id": "text",
-      "label": "t:labels.text",
-      "default": "Complimentary Express Shipping on Orders Over $250 · Autumn / Winter Edition"
+      "label": "Message",
+      "default": "Complimentary express shipping on orders over $250 · Autumn / Winter Edition"
     },
     {
       "type": "url",
       "id": "link",
-      "label": "t:labels.cta_url"
+      "label": "Link"
     },
     {
       "type": "select",
       "id": "surface_tone",
-      "label": "t:labels.surface_tone",
+      "label": "Surface background",
       "options": [
-        { "value": "dark", "label": "t:options.surface_tone.dark" },
-        { "value": "sand", "label": "t:labels.sand" },
-        { "value": "accent", "label": "t:labels.accent" }
+        { "value": "dark", "label": "Deep Charcoal" },
+        { "value": "sand", "label": "Sand" },
+        { "value": "accent", "label": "Sage Accent" }
       ],
       "default": "dark"
+    },
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Display mode",
+      "options": [
+        { "value": "rotate", "label": "Rotating slides with arrows" },
+        { "value": "marquee", "label": "Continuous scrolling ticker" }
+      ],
+      "default": "rotate"
+    },
+    {
+      "type": "range",
+      "id": "marquee_speed",
+      "label": "Continuous scroll speed",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "s",
+      "default": 26
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause scrolling on hover",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "label": "Auto-rotate interval (seconds)",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Message",
+          "default": "Complimentary express shipping on orders over $250"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.spand_announcement.name"
+      "name": "Announcement Bar",
+      "blocks": [
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Complimentary express shipping on orders over $250 · Autumn / Winter Edition"
+          }
+        },
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Chapter I: Undyed Belgian Flax & Brushed Cashmere — Explore Now"
+          }
+        }
+      ]
     }
   ]
 }
