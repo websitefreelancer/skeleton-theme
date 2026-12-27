@@ -1,0 +1,178 @@
+{%- liquid
+  assign heading_id = 'SpandNewsletterHeading-' | append: section.id
+  assign form_id = 'SpandNewsletterForm-' | append: section.id
+  assign surface_tone = section.settings.surface_tone | default: 'sand'
+-%}
+
+<section
+  id="SpandNewsletter-{{ section.id }}"
+  class="spand-section spand-surface--{{ surface_tone }} spand-newsletter full-width"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-container spand-container--narrow spand-newsletter__inner">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h2 id="{{ heading_id }}" class="spand-h2 spand-newsletter__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.text != blank -%}
+      <div class="spand-lead spand-rte spand-newsletter__copy">
+        {{ section.settings.text }}
+      </div>
+    {%- endif -%}
+
+    {%- form 'customer', id: form_id, class: 'spand-newsletter__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <div class="spand-newsletter__row">
+        <label for="{{ form_id }}-Email" class="visually-hidden">{{ 'sections.footer.newsletter_email' | t }}</label>
+        <input
+          id="{{ form_id }}-Email"
+          type="email"
+          name="contact[email]"
+          class="spand-newsletter__input"
+          value="{{ form.email }}"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="email"
+          placeholder="{{ section.settings.placeholder | default: 'Enter your email' | escape }}"
+          required
+        >
+        <button type="submit" class="spand-btn spand-btn--solid spand-newsletter__submit">
+          {{ section.settings.button_label | default: 'Subscribe' | escape }}
+        </button>
+      </div>
+
+      {%- if form.errors -%}
+        <p class="spand-newsletter__msg spand-newsletter__msg--error" role="alert">
+          {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+        </p>
+      {%- endif -%}
+
+      {%- if form.posted_successfully? -%}
+        <p class="spand-newsletter__msg spand-newsletter__msg--success" role="status">
+          {{ 'sections.footer.newsletter_success' | t }}
+        </p>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-newsletter__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.875rem;
+  }
+
+  .spand-newsletter__heading {
+    margin: 0;
+  }
+
+  .spand-newsletter__copy {
+    color: var(--spand-color-muted);
+    max-width: 48ch;
+  }
+
+  .spand-newsletter__form {
+    width: 100%;
+    max-width: 34rem;
+    margin-top: 0.5rem;
+  }
+
+  .spand-newsletter__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 36rem) {
+    .spand-newsletter__row {
+      flex-direction: row;
+    }
+  }
+
+  .spand-newsletter__input {
+    flex: 1 1 auto;
+    min-height: 3rem;
+  }
+
+  .spand-newsletter__submit {
+    flex-shrink: 0;
+    min-height: 3rem;
+  }
+
+  .spand-newsletter__msg {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .spand-newsletter__msg--error {
+    color: #9b2c2c;
+  }
+
+  .spand-newsletter__msg--success {
+    color: var(--spand-color-accent);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_newsletter.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Private Dispatches"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Receive Atelier Invitations"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.description",
+      "default": "<p>Subscribe for seasonal lookbook releases, archival releases, and private fitting previews.</p>"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "t:sections.spand_newsletter.placeholder",
+      "default": "Enter your email"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.cta_label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "sand", "label": "t:labels.sand" },
+        { "value": "surface", "label": "t:labels.surface" },
+        { "value": "background", "label": "t:labels.background" }
+      ],
+      "default": "sand"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_newsletter.name"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header"]
+  }
+}
+{% endschema %}

@@ -1,0 +1,747 @@
+{%- liquid
+  assign feat_product = section.settings.product
+  if feat_product == blank and collections['all'] != blank
+    assign feat_product = collections['all'].products.first
+  endif
+  assign surface_tone = section.settings.surface_tone | default: 'surface'
+  assign media_position = section.settings.media_position | default: 'left'
+  assign product_form_id = 'SpandFeaturedProductForm-' | append: section.id
+  assign heading_id = 'SpandFeaturedProductTitle-' | append: section.id
+-%}
+
+<section
+  id="SpandFeaturedProduct-{{ section.id }}"
+  class="spand-section spand-surface--{{ surface_tone }} spand-fp full-width"
+  {% if feat_product != blank %}
+    data-spand-product-section
+    data-gallery-layout="thumbnails"
+    data-money-format="{{ shop.money_format | escape }}"
+  {% endif %}
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-container spand-fp__grid{% if media_position == 'right' %} spand-fp__grid--media-right{% endif %}">
+    {%- if feat_product != blank -%}
+      {%- assign current_variant = feat_product.selected_or_first_available_variant -%}
+      {%- assign fp_media = current_variant.featured_media | default: feat_product.featured_media -%}
+
+      <div class="spand-fp__media-col" data-spand-product-gallery data-desktop-layout="thumbnails" data-mobile-layout="thumbnails" data-active-gallery-mode="thumbnails">
+        <div class="spand-fp__stage-wrap">
+          <div class="spand-fp__stage">
+            {%- if feat_product.media.size > 0 -%}
+              {%- for media in feat_product.media -%}
+                <div
+                  class="spand-fp__slide"
+                  data-spand-media-id="{{ media.id }}"
+                  {% unless forloop.first %}hidden{% endunless %}
+                >
+                  {%- case media.media_type -%}
+                    {%- when 'image' -%}
+                      {% render 'spand-image',
+                        image: media.preview_image,
+                        context: 'product',
+                        ratio: section.settings.desktop_image_ratio,
+                        mobile_ratio: section.settings.mobile_image_ratio,
+                        custom_width: section.settings.custom_ratio_width,
+                        custom_height: section.settings.custom_ratio_height,
+                        fit: section.settings.image_fit,
+                        position: section.settings.image_position,
+                        widths: '375, 550, 750, 1100',
+                        sizes: '(min-width: 64rem) 46vw, 100vw',
+                        max_width: 1100,
+                        loading: 'lazy',
+                        url: feat_product.url,
+                        alt: media.alt | default: feat_product.title,
+                        fallback_asset: 'spand-look-1.jpg',
+                        fallback_width: 900,
+                        fallback_height: 1200
+                      %}
+                    {%- when 'video' -%}
+                      <div class="spand-fp__video-box" data-spand-pdp-video>
+                        {{ media | video_tag: controls: true, autoplay: false, loop: true, muted: true, playsinline: true, preload: 'metadata', image_size: '900x' }}
+                      </div>
+                    {%- when 'external_video' -%}
+                      <div class="spand-fp__video-box">
+                        {{ media | external_video_tag: loading: 'lazy' }}
+                      </div>
+                    {%- when 'model' -%}
+                      <div class="spand-fp__video-box">
+                        {{ media | model_viewer_tag }}
+                      </div>
+                  {%- endcase -%}
+                </div>
+              {%- endfor -%}
+            {%- else -%}
+              {% render 'spand-image',
+                image: fp_media.preview_image,
+                context: 'product',
+                ratio: section.settings.desktop_image_ratio,
+                mobile_ratio: section.settings.mobile_image_ratio,
+                fit: section.settings.image_fit,
+                position: section.settings.image_position,
+                loading: 'lazy',
+                url: feat_product.url,
+                alt: feat_product.title,
+                fallback_asset: 'spand-look-1.jpg',
+                fallback_width: 900,
+                fallback_height: 1200
+              %}
+            {%- endif -%}
+          </div>
+
+          {%- if feat_product.media.size > 1 -%}
+            <button type="button" class="spand-arrow-btn spand-fp__arrow spand-fp__arrow--prev" data-spand-gallery-prev aria-label="Previous media">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button type="button" class="spand-arrow-btn spand-fp__arrow spand-fp__arrow--next" data-spand-gallery-next aria-label="Next media">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          {%- endif -%}
+        </div>
+
+        {%- if feat_product.media.size > 1 -%}
+          <div class="spand-fp__thumbs">
+            {%- for media in feat_product.media limit: 6 -%}
+              <button
+                type="button"
+                class="spand-fp__thumb"
+                data-spand-thumb-target="{{ media.id }}"
+                aria-label="{{ 'products.product.gallery_thumbnail' | t: index: forloop.index }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                {% render 'spand-image',
+                  image: media.preview_image,
+                  context: 'product',
+                  ratio: '4/5',
+                  mobile_ratio: '4/5',
+                  fit: 'cover',
+                  widths: '100, 160',
+                  sizes: '72px',
+                  max_width: 160,
+                  loading: 'lazy',
+                  alt: media.alt
+                %}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="spand-fp__info-col">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'vendor' -%}
+              {%- if feat_product.vendor != blank -%}
+                <p class="spand-eyebrow spand-fp__vendor" {{ block.shopify_attributes }}>
+                  {{ feat_product.vendor | escape }}
+                </p>
+              {%- endif -%}
+
+            {%- when 'title' -%}
+              <h2 id="{{ heading_id }}" class="spand-h2 spand-fp__title" {{ block.shopify_attributes }}>
+                <a href="{{ feat_product.url }}">{{ feat_product.title | escape }}</a>
+              </h2>
+
+            {%- when 'price' -%}
+              <div class="spand-fp__price-wrap" {{ block.shopify_attributes }}>
+                <div class="spand-fp__price-row">
+                  <span class="spand-fp__price" data-spand-price>{{ current_variant.price | money }}</span>
+                  {%- if current_variant.compare_at_price > current_variant.price -%}
+                    <s class="spand-fp__compare" data-spand-compare-price>{{ current_variant.compare_at_price | money }}</s>
+                  {%- else -%}
+                    <s class="spand-fp__compare" data-spand-compare-price hidden></s>
+                  {%- endif -%}
+                  <span class="spand-fp__stock" data-spand-stock-badge>
+                    {%- if current_variant.available -%}
+                      {{ 'products.product.in_stock' | t }}
+                    {%- else -%}
+                      {{ 'products.product.sold_out' | t }}
+                    {%- endif -%}
+                  </span>
+                </div>
+                <p
+                  class="spand-fp__unit-price"
+                  data-spand-unit-price
+                  {% unless current_variant.unit_price_measurement %}hidden{% endunless %}
+                >
+                  {%- if current_variant.unit_price_measurement -%}
+                    {{ current_variant.unit_price | money }} /
+                    {%- if current_variant.unit_price_measurement.reference_value != 1 -%}
+                      {{ current_variant.unit_price_measurement.reference_value }}
+                    {%- endif -%}
+                    {{ current_variant.unit_price_measurement.reference_unit }}
+                  {%- endif -%}
+                </p>
+              </div>
+
+            {%- when 'text' -%}
+              {%- if block.settings.text != blank -%}
+                <div class="spand-fp__desc spand-rte" {{ block.shopify_attributes }}>
+                  {{ block.settings.text }}
+                </div>
+              {%- elsif feat_product.description != blank -%}
+                <p class="spand-fp__desc">{{ feat_product.description | strip_html | truncatewords: 32 }}</p>
+              {%- endif -%}
+
+            {%- when 'variant_picker' -%}
+              <div class="spand-fp__variants" data-spand-variant-picker {{ block.shopify_attributes }}>
+                {%- unless feat_product.has_only_default_variant -%}
+                  {%- for option in feat_product.options_with_values -%}
+                    {%- assign opt_down = option.name | downcase -%}
+                    {%- assign is_color = false -%}
+                    {%- if opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'shade' -%}
+                      {%- assign is_color = true -%}
+                    {%- endif -%}
+                    <fieldset
+                      class="spand-fp__option"
+                      data-option-index="{{ forloop.index0 }}"
+                      data-is-color="{{ is_color }}"
+                    >
+                      <legend class="spand-fp__option-label">
+                        <span>{{ option.name | escape }}:</span>
+                        <strong data-spand-option-value>{{ option.selected_value | escape }}</strong>
+                      </legend>
+                      <div class="spand-fp__option-values">
+                        {%- for value in option.values -%}
+                          {%- assign swatch_bg = blank -%}
+                          {%- if is_color -%}
+                            {%- capture swatch_bg -%}{%- render 'spand-swatch-style', color_name: value -%}{%- endcapture -%}
+                            {%- assign swatch_bg = swatch_bg | strip -%}
+                          {%- endif -%}
+                          <label class="{% if is_color %}spand-fp__swatch-btn{% else %}spand-fp__pill-btn{% endif %}">
+                            <input
+                              type="radio"
+                              name="options-{{ section.id }}-{{ option.position }}"
+                              value="{{ value | escape }}"
+                              data-spand-option-input
+                              data-color-handle="{{ value | handle }}"
+                              {% if option.selected_value == value %}checked{% endif %}
+                            >
+                            {%- if is_color -%}
+                              <span class="spand-fp__swatch-dot" style="background: {{ swatch_bg }};"></span>
+                              <span class="visually-hidden">{{ value | escape }}</span>
+                            {%- else -%}
+                              <span>{{ value | escape }}</span>
+                            {%- endif -%}
+                          </label>
+                        {%- endfor -%}
+                      </div>
+                    </fieldset>
+                  {%- endfor -%}
+                {%- endunless -%}
+              </div>
+
+            {%- when 'quantity_selector' -%}
+              <div class="spand-fp__qty" data-spand-qty-wrap {{ block.shopify_attributes }}>
+                <label for="SpandFpQty-{{ section.id }}" class="spand-eyebrow">{{ 'products.product.quantity' | t }}</label>
+                <div class="spand-fp__stepper">
+                  <button type="button" class="spand-fp__stepper-btn" data-spand-qty-dec aria-label="{{ 'products.product.decrease_quantity' | t }}">&minus;</button>
+                  <input
+                    id="SpandFpQty-{{ section.id }}"
+                    type="number"
+                    name="quantity"
+                    form="{{ product_form_id }}"
+                    min="1"
+                    value="1"
+                    class="spand-fp__stepper-input"
+                  >
+                  <button type="button" class="spand-fp__stepper-btn" data-spand-qty-inc aria-label="{{ 'products.product.increase_quantity' | t }}">+</button>
+                </div>
+              </div>
+
+            {%- when 'buy_buttons' -%}
+              <div class="spand-fp__buy" data-spand-main-buy {{ block.shopify_attributes }}>
+                {% form 'product', feat_product, id: product_form_id %}
+                  <input type="hidden" name="id" value="{{ current_variant.id }}" data-spand-variant-id-input>
+                  <div class="spand-fp__buy-actions">
+                    <button
+                      type="submit"
+                      class="spand-btn spand-btn--solid spand-fp__atc"
+                      data-spand-atc-btn
+                      {% unless current_variant.available %}disabled{% endunless %}
+                    >
+                      {%- if current_variant.available -%}
+                        {{ 'products.product.add_to_cart' | t }} &middot; {{ current_variant.price | money }}
+                      {%- else -%}
+                        {{ 'products.product.sold_out' | t }}
+                      {%- endif -%}
+                    </button>
+                    {%- if block.settings.show_dynamic_checkout -%}
+                      {{ form | payment_button }}
+                    {%- endif -%}
+                  </div>
+                {% endform %}
+              </div>
+
+            {%- when 'link_to_product' -%}
+              <div class="spand-fp__details-link" {{ block.shopify_attributes }}>
+                <a href="{{ feat_product.url }}" class="spand-btn spand-btn--underline">
+                  {{ 'products.product.view_full_details' | t }} &rarr;
+                </a>
+              </div>
+
+            {%- when '@app' -%}
+              <div class="spand-fp__app" {{ block.shopify_attributes }}>
+                {% render block %}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+
+      <script type="application/json" data-spand-product-variants>
+        {{ feat_product.variants | json }}
+      </script>
+      <script type="application/json" data-spand-unit-price-map>
+        {
+          {%- for v in feat_product.variants -%}
+            "{{ v.id }}": {%- if v.unit_price_measurement -%}
+              {{ v.unit_price | money | append: ' / ' | append: v.unit_price_measurement.reference_value | append: v.unit_price_measurement.reference_unit | json }}
+            {%- else -%}
+              null
+            {%- endif -%}{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        }
+      </script>
+    {%- else -%}
+      <div class="spand-fp__media-col">
+        {% render 'spand-image',
+          context: 'product',
+          ratio: section.settings.desktop_image_ratio,
+          mobile_ratio: section.settings.mobile_image_ratio,
+          fit: section.settings.image_fit,
+          alt: 'Featured Piece',
+          fallback_asset: 'spand-look-1.jpg',
+          fallback_width: 900,
+          fallback_height: 1200,
+          placeholder: 'product-1'
+        %}
+      </div>
+      <div class="spand-fp__info-col">
+        <p class="spand-eyebrow spand-fp__vendor">{{ 'products.product.atelier_piece' | t }}</p>
+        <h2 id="{{ heading_id }}" class="spand-h2 spand-fp__title">{{ 'sections.spand_featured_product.placeholder_title' | t }}</h2>
+        <p class="spand-fp__price">{{ 39000 | money }}</p>
+        <p class="spand-fp__desc">{{ 'sections.spand_featured_product.placeholder_text' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="spand-btn spand-btn--outline">
+          {{ 'cart.continue_shopping' | t }}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-fp__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .spand-fp__grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    }
+
+    .spand-fp__grid--media-right .spand-fp__media-col {
+      order: 2;
+    }
+
+    .spand-fp__grid--media-right .spand-fp__info-col {
+      order: 1;
+    }
+  }
+
+  .spand-fp__media-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .spand-fp__stage-wrap {
+    position: relative;
+  }
+
+  .spand-fp__slide {
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-fp__video-box video,
+  .spand-fp__video-box iframe {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .spand-fp__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    background-color: rgb(255 255 255 / 90%);
+  }
+
+  .spand-fp__arrow--prev {
+    left: 0.75rem;
+  }
+
+  .spand-fp__arrow--next {
+    right: 0.75rem;
+  }
+
+  .spand-fp__thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 4.75rem));
+    gap: 0.625rem;
+  }
+
+  .spand-fp__thumb {
+    padding: 0;
+    border: 1px solid var(--spand-color-border);
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 160ms ease, border-color 160ms ease;
+  }
+
+  .spand-fp__thumb[aria-current="true"],
+  .spand-fp__thumb:hover {
+    opacity: 1;
+    border-color: var(--spand-color-fg);
+  }
+
+  .spand-fp__info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spand-fp__vendor {
+    margin: 0;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-fp__title {
+    margin: 0;
+  }
+
+  .spand-fp__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-fp__title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .spand-fp__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--spand-color-border);
+  }
+
+  .spand-fp__price {
+    font-size: 1.25rem;
+  }
+
+  .spand-fp__compare {
+    color: var(--spand-color-muted);
+    font-size: 1rem;
+  }
+
+  .spand-fp__stock {
+    margin-left: auto;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spand-color-accent);
+  }
+
+  .spand-fp__unit-price {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-fp__desc {
+    margin: 0;
+    color: var(--spand-color-muted);
+    line-height: 1.65;
+  }
+
+  .spand-fp__variants {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .spand-fp__option {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spand-fp__option-label {
+    display: flex;
+    gap: 0.375rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .spand-fp__option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .spand-fp__swatch-btn,
+  .spand-fp__pill-btn {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .spand-fp__swatch-btn input,
+  .spand-fp__pill-btn input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .spand-fp__swatch-dot {
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1px solid rgb(34 34 34 / 22%);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  .spand-fp__swatch-btn:has(input:checked) .spand-fp__swatch-dot {
+    outline-color: var(--spand-color-fg);
+  }
+
+  .spand-fp__pill-btn span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--spand-color-border);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .spand-fp__pill-btn:has(input:checked) span {
+    background-color: var(--spand-color-fg);
+    border-color: var(--spand-color-fg);
+    color: var(--spand-color-surface);
+  }
+
+  .spand-fp__qty {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .spand-fp__stepper {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+  }
+
+  .spand-fp__stepper-btn {
+    width: 2.35rem;
+    height: 2.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  .spand-fp__stepper-input {
+    width: 2.75rem;
+    border: 0 !important;
+    text-align: center;
+    padding: 0.25rem !important;
+    background: transparent !important;
+  }
+
+  .spand-fp__buy-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .spand-fp__atc {
+    width: 100%;
+    min-height: 3rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_featured_product.name",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.spand_featured_product.product"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "t:sections.spand_featured_product.media_position",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "surface", "label": "t:labels.surface" },
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "sand", "label": "t:labels.sand" }
+      ],
+      "default": "surface"
+    },
+    {
+      "type": "header",
+      "content": "t:general.image_display"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" },
+        { "value": "3/4", "label": "t:options.image_ratio.portrait_3_4" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "custom", "label": "t:options.image_ratio.custom" }
+      ],
+      "default": "4/5"
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_width",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_width",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "custom_ratio_height",
+      "min": 1,
+      "max": 32,
+      "step": 1,
+      "label": "t:labels.custom_ratio_height",
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" },
+        { "value": "1/1", "label": "t:options.image_ratio.square" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:labels.image_fit",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_fit.inherit" },
+        { "value": "cover", "label": "t:options.image_fit.cover" },
+        { "value": "contain", "label": "t:options.image_fit.contain" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_position.inherit" },
+        { "value": "focal", "label": "t:options.image_position.focal" },
+        { "value": "center", "label": "t:options.image_position.center" }
+      ],
+      "default": "focal"
+    }
+  ],
+  "blocks": [
+    { "type": "vendor", "name": "t:sections.spand_product.blocks.vendor", "limit": 1 },
+    { "type": "title", "name": "t:sections.spand_product.blocks.title", "limit": 1 },
+    { "type": "price", "name": "t:sections.spand_product.blocks.price", "limit": 1 },
+    {
+      "type": "text",
+      "name": "t:general.text",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "t:labels.text" }
+      ]
+    },
+    { "type": "variant_picker", "name": "t:sections.spand_product.blocks.variant_picker", "limit": 1 },
+    { "type": "quantity_selector", "name": "t:sections.spand_product.blocks.quantity", "limit": 1 },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.spand_product.blocks.buy_buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:labels.show_dynamic_checkout",
+          "default": true
+        }
+      ]
+    },
+    { "type": "link_to_product", "name": "t:sections.spand_featured_product.view_details", "limit": 1 },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_featured_product.name",
+      "blocks": [
+        { "type": "vendor" },
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "text" },
+        { "type": "variant_picker" },
+        { "type": "quantity_selector" },
+        { "type": "buy_buttons" },
+        { "type": "link_to_product" }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

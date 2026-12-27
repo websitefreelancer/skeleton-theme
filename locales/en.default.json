@@ -5,6 +5,11 @@
   "general": {
     "social_media": "Social media"
   },
+  "localization": {
+    "country_label": "Country/region",
+    "language_label": "Language",
+    "update": "Update"
+  },
   "products": {
     "product": {
       "add_to_cart": "Add to cart",
@@ -20,9 +25,19 @@
       "home": "Home",
       "in_stock": "In stock",
       "increase_quantity": "Increase quantity",
+      "link_copied": "Link copied",
       "new_badge": "New",
+      "one_time_purchase": "One-time purchase",
+      "pickup_available_at": "Pickup available at {{ location }}",
+      "pickup_unavailable_at": "Pickup currently unavailable at {{ location }}",
+      "purchase_options": "Purchase options",
       "quantity": "Quantity",
       "quick_view": "Quick view",
+      "recipient_checkbox": "I want to send this as a gift",
+      "recipient_email": "Recipient email",
+      "recipient_message": "Message (optional)",
+      "recipient_name": "Recipient name (optional)",
+      "recipient_send_on": "Send on (optional)",
       "sale": "Sale",
       "size_guide": "Size guide",
       "sold_out": "Sold out",

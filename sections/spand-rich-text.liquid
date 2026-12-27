@@ -1,0 +1,219 @@
+{%- liquid
+  assign surface_tone = section.settings.surface_tone | default: 'surface'
+  assign align = section.settings.text_alignment | default: 'center'
+-%}
+
+<section class="spand-section spand-surface--{{ surface_tone }} spand-richtext spand-richtext--{{ align }} full-width">
+  <div class="spand-container spand-container--narrow spand-richtext__inner">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'eyebrow' -%}
+          {%- if block.settings.text != blank -%}
+            <p class="spand-eyebrow spand-richtext__eyebrow" {{ block.shopify_attributes }}>
+              {{ block.settings.text | escape }}
+            </p>
+          {%- endif -%}
+
+        {%- when 'heading' -%}
+          {%- if block.settings.heading != blank -%}
+            <h2 class="spand-h2 spand-richtext__heading" {{ block.shopify_attributes }}>
+              {{ block.settings.heading | escape }}
+            </h2>
+          {%- endif -%}
+
+        {%- when 'text' -%}
+          {%- if block.settings.text != blank -%}
+            <div class="spand-lead spand-rte spand-richtext__body" {{ block.shopify_attributes }}>
+              {{ block.settings.text }}
+            </div>
+          {%- endif -%}
+
+        {%- when 'button' -%}
+          <div class="spand-richtext__actions" {{ block.shopify_attributes }}>
+            {%- if block.settings.button_label != blank -%}
+              <a
+                href="{{ block.settings.button_link | default: routes.all_products_collection_url }}"
+                class="spand-btn spand-btn--{{ block.settings.button_style | default: 'solid' }}"
+              >
+                {{ block.settings.button_label | escape }}
+              </a>
+            {%- endif -%}
+            {%- if block.settings.secondary_label != blank -%}
+              <a
+                href="{{ block.settings.secondary_link | default: routes.collections_url }}"
+                class="spand-btn spand-btn--outline"
+              >
+                {{ block.settings.secondary_label | escape }}
+              </a>
+            {%- endif -%}
+          </div>
+
+        {%- when '@app' -%}
+          <div {{ block.shopify_attributes }}>
+            {% render block %}
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-richtext__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .spand-richtext--center .spand-richtext__inner {
+    align-items: center;
+    text-align: center;
+  }
+
+  .spand-richtext--left .spand-richtext__inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .spand-richtext__eyebrow,
+  .spand-richtext__heading {
+    margin: 0;
+  }
+
+  .spand-richtext__body {
+    color: var(--spand-color-muted);
+    max-width: 60ch;
+  }
+
+  .spand-richtext__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.375rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_rich_text.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:labels.horizontal_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "surface", "label": "t:labels.surface" },
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "sand", "label": "t:labels.sand" }
+      ],
+      "default": "surface"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "name": "t:labels.eyebrow",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Editorial Note"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "t:labels.heading",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Designed for Quiet Longevity"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:general.text",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "<p>Every garment in our collection is woven from traceable European natural fibers in small runs to ensure enduring drape and lasting structure.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "t:labels.cta_label",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:labels.cta_label",
+          "default": "Shop All Pieces"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:labels.cta_url"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "t:labels.cta_style",
+          "options": [
+            { "value": "solid", "label": "t:options.button_style.solid" },
+            { "value": "outline", "label": "t:options.button_style.outline" },
+            { "value": "underline", "label": "t:options.button_style.underline" }
+          ],
+          "default": "solid"
+        },
+        {
+          "type": "text",
+          "id": "secondary_label",
+          "label": "t:sections.spand_rich_text.secondary_label"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "t:sections.spand_rich_text.secondary_link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_rich_text.name",
+      "blocks": [
+        { "type": "eyebrow" },
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "button" }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

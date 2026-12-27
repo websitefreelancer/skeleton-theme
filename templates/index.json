@@ -481,6 +481,22 @@
         "desktop_image_ratio": "4/5"
       }
     },
+    "journal_dispatches": {
+      "type": "spand-blog-posts",
+      "settings": {
+        "eyebrow": "From the Journal",
+        "heading": "Atelier Dispatches",
+        "blog": "news",
+        "posts_to_show": 3,
+        "show_view_all": true,
+        "view_all_label": "Read All Stories",
+        "surface_tone": "background",
+        "desktop_image_ratio": "2/1",
+        "mobile_image_ratio": "2/1",
+        "image_fit": "cover",
+        "image_position": "focal"
+      }
+    },
     "closing_banner": {
       "type": "spand-editorial-banner",
       "settings": {
@@ -528,6 +544,7 @@
     "shop_by_color",
     "press_mentions",
     "client_reviews",
+    "journal_dispatches",
     "closing_banner",
     "trust_bar"
   ]

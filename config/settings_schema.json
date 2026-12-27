@@ -543,20 +543,20 @@
       {
         "type": "select",
         "id": "cart_type",
-        "label": "Add to cart action",
-        "info": "Choose what happens after a shopper clicks Add to cart.",
+        "label": "Cart type",
+        "info": "Choose what happens after a shopper adds an item to their bag.",
         "options": [
           {
             "value": "drawer",
-            "label": "Show mini cart"
+            "label": "Drawer"
           },
           {
             "value": "notification",
-            "label": "Show notification bar"
+            "label": "Notification bar"
           },
           {
             "value": "page",
-            "label": "Show cart page"
+            "label": "Page"
           }
         ],
         "default": "drawer"

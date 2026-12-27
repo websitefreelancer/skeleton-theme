@@ -158,8 +158,11 @@
     "reduce_motion": "Force reduced motion",
     "related_color_products": "Color sibling products",
     "sand": "Sand",
+    "scroll_speed": "Scroll speed",
     "section_spacing_desktop": "Desktop section spacing",
     "section_spacing_mobile": "Mobile section spacing",
+    "enable_country_selector": "Enable country/region selector",
+    "enable_language_selector": "Enable language selector",
     "show_banner": "Show collection banner",
     "show_border": "Show bottom hairline border",
     "show_breadcrumbs": "Show breadcrumbs",
@@ -167,6 +170,7 @@
     "show_demo_color_info": "Show demo color swatches when product has one variant",
     "show_dynamic_checkout": "Show dynamic checkout button",
     "show_editorial_card": "Show in-grid editorial card",
+    "show_gift_card_recipient": "Show recipient information form for gift card products",
     "show_image": "Show image",
     "show_large_wordmark": "Show oversized footer wordmark",
     "show_payment_icons": "Show payment icons",
@@ -175,6 +179,7 @@
     "show_size_guide": "Show size guide modal",
     "show_swatch_hex_codes": "Show hex color codes in Shop by Color",
     "show_social": "Show social links",
+    "show_view_all": "Show view all link",
     "social_facebook_link": "Facebook URL",
     "social_instagram_link": "Instagram URL",
     "social_pinterest_link": "Pinterest URL",
@@ -193,7 +198,8 @@
     "use_editorial_serif_headings": "Use Georgia editorial serif for headings",
     "vertical_alignment": "Vertical alignment",
     "video": "Shopify-hosted video",
-    "video_mode": "Card video behavior"
+    "video_mode": "Card video behavior",
+    "view_all_label": "View all link label"
   },
   "info": {
     "custom_color_swatches": "One pair per line in 'Color Name: #HEXCODE' format. Used across product cards, PDP swatches, and Shop by Color.",
@@ -347,6 +353,11 @@
     "spand_announcement": {
       "name": "Announcement Bar"
     },
+    "spand_blog_posts": {
+      "blog": "Blog",
+      "name": "Blog Posts",
+      "posts_to_show": "Posts to show"
+    },
     "spand_contact": {
       "atelier_header": "Atelier information",
       "name": "Contact & Concierge"
@@ -388,7 +399,8 @@
       "blocks": {
         "brand": "Brand & social",
         "newsletter": "Newsletter"
-      }
+      },
+      "localization_header": "Country/region & language selectors"
     },
     "spand_horizontal": {
       "blocks": {
@@ -425,6 +437,7 @@
         "price": "Price & stock",
         "quantity": "Quantity selector",
         "related_colors": "Related colors",
+        "share": "Share",
         "title": "Product title",
         "trust_notes": "Atelier highlights",
         "variant_picker": "Swatches & options",

@@ -452,25 +452,40 @@
             </h1>
 
           {%- when 'price' -%}
-            <div class="spand-product__price-row" data-spand-price-box {{ block.shopify_attributes }}>
-              <span class="spand-product__price" data-spand-price>
-                {{ current_variant.price | money }}
-              </span>
-              {%- if current_variant.compare_at_price > current_variant.price -%}
-                <s class="spand-product__compare-price" data-spand-compare-price>
-                  {{ current_variant.compare_at_price | money }}
-                </s>
-              {%- else -%}
-                <s class="spand-product__compare-price" data-spand-compare-price hidden></s>
-              {%- endif -%}
-
-              <span class="spand-product__stock" data-spand-stock-badge>
-                {%- if current_variant.available -%}
-                  {{ 'products.product.in_stock' | t }}
+            <div class="spand-product__price-wrap" {{ block.shopify_attributes }}>
+              <div class="spand-product__price-row" data-spand-price-box>
+                <span class="spand-product__price" data-spand-price>
+                  {{ current_variant.price | money }}
+                </span>
+                {%- if current_variant.compare_at_price > current_variant.price -%}
+                  <s class="spand-product__compare-price" data-spand-compare-price>
+                    {{ current_variant.compare_at_price | money }}
+                  </s>
                 {%- else -%}
-                  {{ 'products.product.sold_out' | t }}
+                  <s class="spand-product__compare-price" data-spand-compare-price hidden></s>
                 {%- endif -%}
-              </span>
+
+                <span class="spand-product__stock" data-spand-stock-badge>
+                  {%- if current_variant.available -%}
+                    {{ 'products.product.in_stock' | t }}
+                  {%- else -%}
+                    {{ 'products.product.sold_out' | t }}
+                  {%- endif -%}
+                </span>
+              </div>
+              <p
+                class="spand-product__unit-price"
+                data-spand-unit-price
+                {% unless current_variant.unit_price_measurement %}hidden{% endunless %}
+              >
+                {%- if current_variant.unit_price_measurement -%}
+                  {{ current_variant.unit_price | money }} /
+                  {%- if current_variant.unit_price_measurement.reference_value != 1 -%}
+                    {{ current_variant.unit_price_measurement.reference_value }}
+                  {%- endif -%}
+                  {{ current_variant.unit_price_measurement.reference_unit }}
+                {%- endif -%}
+              </p>
             </div>
 
           {%- when 'related_colors' -%}
@@ -645,6 +660,12 @@
             </div>
 
           {%- when 'buy_buttons' -%}
+            {%- liquid
+              assign gift_card_recipient_feature_active = false
+              if block.settings.show_gift_card_recipient and product.gift_card?
+                assign gift_card_recipient_feature_active = true
+              endif
+            -%}
             <div class="product-form spand-product__buy" data-spand-main-buy {{ block.shopify_attributes }}>
               {% form 'product', product, id: product_form_id %}
                 <input
@@ -653,6 +674,56 @@
                   value="{{ current_variant.id }}"
                   data-spand-variant-id-input
                 >
+                {%- if product.selling_plan_groups.size > 0 -%}
+                  <div class="spand-product__selling-plans">
+                    <label for="SpandSellingPlan-{{ section.id }}" class="spand-eyebrow">{{ 'products.product.purchase_options' | t }}</label>
+                    <select id="SpandSellingPlan-{{ section.id }}" name="selling_plan" class="spand-product__selling-select">
+                      {%- unless product.requires_selling_plan -%}
+                        <option value="">{{ 'products.product.one_time_purchase' | t }}</option>
+                      {%- endunless -%}
+                      {%- for group in product.selling_plan_groups -%}
+                        <optgroup label="{{ group.name | escape }}">
+                          {%- for plan in group.selling_plans -%}
+                            <option value="{{ plan.id }}">{{ plan.name | escape }}</option>
+                          {%- endfor -%}
+                        </optgroup>
+                      {%- endfor -%}
+                    </select>
+                  </div>
+                {%- endif -%}
+
+                {%- if gift_card_recipient_feature_active -%}
+                  <div class="spand-recipient" data-spand-recipient-wrap>
+                    <label class="spand-recipient__toggle">
+                      <input
+                        type="checkbox"
+                        name="properties[__shopify_send_gift_card_to_recipient]"
+                        value="true"
+                        data-spand-recipient-checkbox
+                      >
+                      <span>{{ 'products.product.recipient_checkbox' | t }}</span>
+                    </label>
+                    <div class="spand-recipient__fields" data-spand-recipient-fields hidden>
+                      <div class="spand-recipient__field">
+                        <label for="RecipientEmail-{{ section.id }}" class="spand-eyebrow">{{ 'products.product.recipient_email' | t }}</label>
+                        <input id="RecipientEmail-{{ section.id }}" type="email" name="properties[Recipient email]" placeholder="name@example.com">
+                      </div>
+                      <div class="spand-recipient__field">
+                        <label for="RecipientName-{{ section.id }}" class="spand-eyebrow">{{ 'products.product.recipient_name' | t }}</label>
+                        <input id="RecipientName-{{ section.id }}" type="text" name="properties[Recipient name]">
+                      </div>
+                      <div class="spand-recipient__field">
+                        <label for="RecipientMessage-{{ section.id }}" class="spand-eyebrow">{{ 'products.product.recipient_message' | t }}</label>
+                        <textarea id="RecipientMessage-{{ section.id }}" name="properties[Message]" rows="3" maxlength="200"></textarea>
+                      </div>
+                      <div class="spand-recipient__field">
+                        <label for="RecipientSendOn-{{ section.id }}" class="spand-eyebrow">{{ 'products.product.recipient_send_on' | t }}</label>
+                        <input id="RecipientSendOn-{{ section.id }}" type="date" name="properties[Send on]">
+                      </div>
+                    </div>
+                  </div>
+                {%- endif -%}
+
                 <div class="spand-product__buy-actions">
                   <button
                     type="submit"
@@ -668,11 +739,31 @@
                       {{ 'products.product.sold_out' | t }}
                     {%- endif -%}
                   </button>
-                  {%- if block.settings.show_dynamic_checkout -%}
+                  {%- if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false -%}
                     {{ form | payment_button }}
                   {%- endif -%}
                 </div>
               {% endform %}
+
+              {%- assign pick_up_availabilities = current_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+              {%- if pick_up_availabilities.size > 0 -%}
+                <div class="spand-pickup">
+                  <span class="spand-pickup__dot" aria-hidden="true"></span>
+                  <div>
+                    <p class="spand-pickup__status">
+                      {%- assign closest_location = pick_up_availabilities.first -%}
+                      {%- if closest_location.available -%}
+                        {{ 'products.product.pickup_available_at' | t: location: closest_location.location.name }}
+                      {%- else -%}
+                        {{ 'products.product.pickup_unavailable_at' | t: location: closest_location.location.name }}
+                      {%- endif -%}
+                    </p>
+                    {%- if closest_location.pick_up_time != blank -%}
+                      <p class="spand-pickup__time">{{ closest_location.pick_up_time | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
             </div>
 
           {%- when 'fit_scale' -%}
@@ -841,6 +932,29 @@
                 {%- if block.settings.item_4 != blank -%}<li>{{ block.settings.item_4 | escape }}</li>{%- endif -%}
               </ul>
             </div>
+
+          {%- when 'share' -%}
+            <div class="spand-product__share" {{ block.shopify_attributes }}>
+              <button
+                type="button"
+                class="spand-share-btn"
+                data-spand-share-btn
+                data-share-title="{{ product.title | escape }}"
+                data-share-url="{{ shop.url }}{{ product.url }}"
+                data-copied-label="{{ 'products.product.link_copied' | t }}"
+              >
+                <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M9 11V2.5M5.5 6L9 2.5 12.5 6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3 10.5v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span data-spand-share-label>{{ block.settings.share_label | default: 'Share' | escape }}</span>
+              </button>
+            </div>
+
+          {%- when '@app' -%}
+            <div class="spand-product__app-block" {{ block.shopify_attributes }}>
+              {% render block %}
+            </div>
         {%- endcase -%}
       {%- endfor -%}
     </div>
@@ -995,6 +1109,17 @@
 
   <script type="application/json" data-spand-product-variants>
     {{ product.variants | json }}
+  </script>
+  <script type="application/json" data-spand-unit-price-map>
+    {
+      {%- for v in product.variants -%}
+        "{{ v.id }}": {%- if v.unit_price_measurement -%}
+          {{ v.unit_price | money | append: ' / ' | append: v.unit_price_measurement.reference_value | append: v.unit_price_measurement.reference_unit | json }}
+        {%- else -%}
+          null
+        {%- endif -%}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    }
   </script>
 </section>
 
@@ -2005,6 +2130,102 @@
     letter-spacing: 0.06em;
   }
 
+  .spand-product__unit-price {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-product__selling-plans,
+  .spand-recipient {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .spand-product__selling-select {
+    width: 100%;
+  }
+
+  .spand-recipient__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .spand-recipient__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-bg);
+  }
+
+  .spand-recipient__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .spand-recipient__field input,
+  .spand-recipient__field textarea {
+    width: 100%;
+  }
+
+  .spand-pickup {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--spand-color-border);
+    background-color: var(--spand-color-surface);
+    font-size: 0.8125rem;
+  }
+
+  .spand-pickup__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0.35rem;
+    border-radius: 50%;
+    background-color: #5b7256;
+    flex-shrink: 0;
+  }
+
+  .spand-pickup__status,
+  .spand-pickup__time {
+    margin: 0;
+  }
+
+  .spand-pickup__time {
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--spand-color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 160ms ease;
+  }
+
+  .spand-share-btn:hover {
+    color: var(--spand-color-fg);
+  }
+
   .spand-fit-scale {
     display: flex;
     flex-direction: column;
@@ -2735,6 +2956,12 @@
           "id": "show_dynamic_checkout",
           "label": "t:labels.show_dynamic_checkout",
           "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "label": "t:labels.show_gift_card_recipient",
+          "default": true
         }
       ]
     },
@@ -2907,6 +3134,22 @@
           "default": "Small-batch atelier tailoring & repairs"
         }
       ]
+    },
+    {
+      "type": "share",
+      "name": "t:sections.spand_product.blocks.share",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "t:labels.cta_label",
+          "default": "Share"
+        }
+      ]
+    },
+    {
+      "type": "@app"
     }
   ],
   "disabled_on": {

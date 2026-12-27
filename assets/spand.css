@@ -71,16 +71,20 @@ body {
   border-radius: var(--spand-radius-button);
 }
 
-*:focus,
-*:focus-visible,
-:focus,
+:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
 :focus-visible {
-  outline: none !important;
+  outline: 2px solid var(--spand-color-accent);
+  outline-offset: 2px;
 }
 
 [data-spand-enhanced-focus="true"] :focus-visible {
-  outline: none !important;
-  box-shadow: none;
+  outline: 2px solid var(--spand-color-fg);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--spand-color-bg);
 }
 
 /* ==========================================================================

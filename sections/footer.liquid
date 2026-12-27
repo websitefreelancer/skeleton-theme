@@ -220,6 +220,69 @@
       </div>
 
       <div class="spand-footer__bottom-right">
+        {%- liquid
+          assign show_country_selector = false
+          if section.settings.enable_country_selector and localization.available_countries.size > 1
+            assign show_country_selector = true
+          endif
+          assign show_language_selector = false
+          if section.settings.enable_language_selector and localization.available_languages.size > 1
+            assign show_language_selector = true
+          endif
+        -%}
+        {%- if show_country_selector or show_language_selector -%}
+          {%- form 'localization', id: 'SpandFooterLocalizationForm', class: 'spand-footer__localization' -%}
+            {%- if show_country_selector -%}
+              <div class="spand-footer__locale-field">
+                <label for="SpandFooterCountrySelect" class="visually-hidden">{{ 'localization.country_label' | t }}</label>
+                <select
+                  id="SpandFooterCountrySelect"
+                  name="country_code"
+                  class="spand-footer__locale-select"
+                  data-spand-localization-select
+                >
+                  {%- for country in localization.available_countries -%}
+                    <option
+                      value="{{ country.iso_code }}"
+                      {% if country.iso_code == localization.country.iso_code %}selected{% endif %}
+                    >
+                      {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+
+            {%- if show_language_selector -%}
+              <div class="spand-footer__locale-field">
+                <label for="SpandFooterLanguageSelect" class="visually-hidden">{{ 'localization.language_label' | t }}</label>
+                <select
+                  id="SpandFooterLanguageSelect"
+                  name="locale_code"
+                  class="spand-footer__locale-select"
+                  data-spand-localization-select
+                >
+                  {%- for language in localization.available_languages -%}
+                    <option
+                      value="{{ language.iso_code }}"
+                      lang="{{ language.iso_code }}"
+                      {% if language.iso_code == localization.language.iso_code %}selected{% endif %}
+                    >
+                      {{ language.endonym_name | capitalize }}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+
+            <noscript>
+              <button type="submit" class="spand-btn spand-btn--outline spand-footer__locale-submit">
+                {{ 'localization.update' | t }}
+              </button>
+            </noscript>
+          {%- endform -%}
+        {%- endif -%}
+
         {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
           <div class="spand-footer__payment">
             {%- for type in shop.enabled_payment_types -%}
@@ -442,6 +505,34 @@
     gap: 1.25rem;
   }
 
+  .spand-footer__localization {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .spand-footer__locale-select {
+    min-height: 2.25rem;
+    padding: 0.35rem 1.85rem 0.35rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: var(--spand-radius-input, 0px);
+    background-color: transparent;
+    color: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .spand-footer__locale-select option {
+    background-color: var(--spand-color-surface);
+    color: var(--spand-color-fg);
+  }
+
+  .spand-footer__locale-submit {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
   .spand-footer__back-top {
     color: inherit;
     text-decoration: none;
@@ -500,6 +591,22 @@
       "type": "checkbox",
       "id": "show_large_wordmark",
       "label": "t:labels.show_large_wordmark",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.spand_footer.localization_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "label": "t:labels.enable_country_selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "label": "t:labels.enable_language_selector",
       "default": true
     }
   ],

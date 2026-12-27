@@ -1,0 +1,311 @@
+{%- liquid
+  assign heading_id = 'SpandBlogPosts-' | append: section.id
+  assign surface_tone = section.settings.surface_tone | default: 'background'
+  assign chosen_blog = section.settings.blog
+  if chosen_blog == blank
+    assign chosen_blog = blogs['news']
+  endif
+  assign post_limit = section.settings.posts_to_show | default: 3
+  assign view_all_url = chosen_blog.url | default: '/blogs/news'
+-%}
+
+<section
+  id="SpandBlogPosts-{{ section.id }}"
+  class="spand-section spand-surface--{{ surface_tone }} spand-journal-home full-width"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-container">
+    <header class="spand-journal-home__header" data-spand-reveal>
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="{{ heading_id }}" class="spand-h2">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.show_view_all -%}
+        <a href="{{ view_all_url }}" class="spand-btn spand-btn--underline">
+          {{ section.settings.view_all_label | default: 'All Stories' | escape }}
+        </a>
+      {%- endif -%}
+    </header>
+
+    <div class="spand-journal-home__grid">
+      {%- if chosen_blog != blank and chosen_blog.articles.size > 0 -%}
+        {%- for article in chosen_blog.articles limit: post_limit -%}
+          {%- liquid
+            assign fb_idx = forloop.index0 | modulo: 3
+            assign fb_img = 'spand-journal-flax.jpg'
+            assign fb_w = 1600
+            assign fb_h = 800
+            if fb_idx == 1
+              assign fb_img = 'spand-journal-biella.jpg'
+            elsif fb_idx == 2
+              assign fb_img = 'spand-journal-leather.jpg'
+              assign fb_w = 1200
+              assign fb_h = 600
+            endif
+          -%}
+          <article class="spand-journal-home__card" data-spand-reveal>
+            <a href="{{ article.url }}" class="spand-journal-home__media">
+              {% render 'spand-image',
+                image: article.image,
+                context: 'editorial',
+                ratio: section.settings.desktop_image_ratio,
+                mobile_ratio: section.settings.mobile_image_ratio,
+                fit: section.settings.image_fit,
+                position: section.settings.image_position,
+                widths: '360, 560, 800',
+                sizes: '(min-width: 64rem) 30vw, 100vw',
+                max_width: 800,
+                loading: settings.image_loading_default,
+                alt: article.title,
+                fallback_asset: fb_img,
+                fallback_width: fb_w,
+                fallback_height: fb_h
+              %}
+            </a>
+            <p class="spand-journal-home__meta">{{ article.published_at | date: '%B %d, %Y' }}</p>
+            <h3 class="spand-h4 spand-journal-home__title">
+              <a href="{{ article.url }}">{{ article.title | escape }}</a>
+            </h3>
+            {%- if article.excerpt != blank -%}
+              <p class="spand-journal-home__excerpt">{{ article.excerpt | strip_html | truncatewords: 20 }}</p>
+            {%- endif -%}
+            <a href="{{ article.url }}" class="spand-btn spand-btn--underline">{{ 'blog.read_story' | t }}</a>
+          </article>
+        {%- endfor -%}
+      {%- else -%}
+        {%- assign demo_titles = 'Notes on Belgian Flax|Inside the Biella Wool Mill|Caring for Vegetable-Tanned Leather' | split: '|' -%}
+        {%- assign demo_slugs = 'notes-on-belgian-flax|inside-the-biella-wool-mill|caring-for-vegetable-tanned-leather' | split: '|' -%}
+        {%- assign demo_dates = 'Autumn Issue · 4 Min Read|Material Archive · 5 Min Read|Atelier Care · 3 Min Read' | split: '|' -%}
+        {%- assign demo_excerpts = 'Tracing rain-fed West Flanders flax from harvest retting to breathable, crisp tailoring cloth.|Inside the family-run Piedmont looms where our double-faced virgin wool outerwear is woven.|Natural oils, patination, and seasonal conditioning for full-grain vegetable-tanned objects.' | split: '|' -%}
+        {%- assign demo_assets = 'spand-journal-flax.jpg|spand-journal-biella.jpg|spand-journal-leather.jpg' | split: '|' -%}
+        {%- assign demo_widths = '1600|1600|1200' | split: '|' -%}
+        {%- assign demo_heights = '800|800|600' | split: '|' -%}
+
+        {%- for title in demo_titles limit: post_limit -%}
+          {%- liquid
+            assign story_url = view_all_url | append: '?story=' | append: demo_slugs[forloop.index0]
+            assign asset_w = demo_widths[forloop.index0] | plus: 0
+            assign asset_h = demo_heights[forloop.index0] | plus: 0
+          -%}
+          <article class="spand-journal-home__card" data-spand-reveal>
+            <a href="{{ story_url }}" class="spand-journal-home__media">
+              {% render 'spand-image',
+                context: 'editorial',
+                ratio: section.settings.desktop_image_ratio,
+                mobile_ratio: section.settings.mobile_image_ratio,
+                fit: section.settings.image_fit,
+                position: section.settings.image_position,
+                alt: title,
+                fallback_asset: demo_assets[forloop.index0],
+                fallback_width: asset_w,
+                fallback_height: asset_h
+              %}
+            </a>
+            <p class="spand-journal-home__meta">{{ demo_dates[forloop.index0] }}</p>
+            <h3 class="spand-h4 spand-journal-home__title">
+              <a href="{{ story_url }}">{{ title }}</a>
+            </h3>
+            <p class="spand-journal-home__excerpt">{{ demo_excerpts[forloop.index0] }}</p>
+            <a href="{{ story_url }}" class="spand-btn spand-btn--underline">{{ 'blog.read_story' | t }}</a>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-journal-home__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .spand-journal-home__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @media (min-width: 48rem) {
+    .spand-journal-home__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+  }
+
+  .spand-journal-home__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .spand-journal-home__media {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-journal-home__media .spand-image__img {
+    transition: transform 420ms var(--spand-motion-ease);
+  }
+
+  .spand-journal-home__card:hover .spand-journal-home__media .spand-image__img {
+    transform: scale(1.03);
+  }
+
+  .spand-journal-home__meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--spand-color-muted);
+  }
+
+  .spand-journal-home__title {
+    margin: 0;
+  }
+
+  .spand-journal-home__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spand-journal-home__title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .spand-journal-home__excerpt {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--spand-color-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_blog_posts.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "From the Journal"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Atelier Dispatches"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "t:sections.spand_blog_posts.blog"
+    },
+    {
+      "type": "range",
+      "id": "posts_to_show",
+      "label": "t:sections.spand_blog_posts.posts_to_show",
+      "min": 2,
+      "max": 3,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:labels.show_view_all",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:labels.view_all_label",
+      "default": "Read All Stories"
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "surface", "label": "t:labels.surface" },
+        { "value": "sand", "label": "t:labels.sand" }
+      ],
+      "default": "background"
+    },
+    {
+      "type": "header",
+      "content": "t:general.image_display"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "options": [
+        { "value": "2/1", "label": "Landscape 2:1" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "3/2", "label": "t:options.image_ratio.landscape_3_2" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" }
+      ],
+      "default": "2/1"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "options": [
+        { "value": "2/1", "label": "Landscape 2:1" },
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" }
+      ],
+      "default": "2/1"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:labels.image_fit",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_fit.inherit" },
+        { "value": "cover", "label": "t:options.image_fit.cover" },
+        { "value": "contain", "label": "t:options.image_fit.contain" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_position.inherit" },
+        { "value": "focal", "label": "t:options.image_position.focal" },
+        { "value": "center", "label": "t:options.image_position.center" }
+      ],
+      "default": "focal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog Posts"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

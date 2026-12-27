@@ -45,7 +45,8 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": true
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true
           }
         },
         "delivery_estimate": {
@@ -114,6 +115,12 @@
             "item_3": "Traceable European natural fibers",
             "item_4": "Small-batch atelier tailoring & repairs"
           }
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Share"
+          }
         }
       },
       "block_order": [
@@ -131,7 +138,8 @@
         "tab_fit_care",
         "tab_shipping",
         "complementary_pairs",
-        "trust_notes"
+        "trust_notes",
+        "share"
       ],
       "settings": {
         "show_breadcrumbs": true,

@@ -1,0 +1,268 @@
+{%- liquid
+  assign heading_id = 'SpandVideoHeading-' | append: section.id
+  assign surface_tone = section.settings.surface_tone | default: 'background'
+  assign hosted_video = section.settings.video
+  assign external_video = section.settings.video_url
+  assign poster_img = section.settings.cover_image
+  if poster_img == blank and hosted_video != blank
+    assign poster_img = hosted_video.preview_image
+  endif
+  assign ratio_desktop = section.settings.desktop_image_ratio | default: '16/9'
+  assign ratio_mobile = section.settings.mobile_image_ratio | default: 'inherit'
+  if ratio_mobile == 'inherit' or ratio_mobile == blank
+    assign ratio_mobile = ratio_desktop
+  endif
+-%}
+
+<section
+  id="SpandVideo-{{ section.id }}"
+  class="spand-section spand-surface--{{ surface_tone }} spand-video full-width"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="spand-container">
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank -%}
+      <header class="spand-video__head" data-spand-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="spand-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="{{ heading_id }}" class="spand-h2">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="spand-video__frame" data-spand-video-frame>
+      {%- if hosted_video != blank -%}
+        <div class="spand-video__player" data-spand-pdp-video>
+          {{ hosted_video | video_tag: controls: true, autoplay: section.settings.enable_video_autoplay, loop: section.settings.enable_video_looping, muted: section.settings.enable_video_autoplay, playsinline: true, preload: 'metadata', image_size: '1600x' }}
+        </div>
+      {%- elsif external_video != blank -%}
+        <div class="spand-video__embed spand-video__ratio--{{ ratio_desktop | replace: '/', '-' }}">
+          {%- if external_video.type == 'youtube' -%}
+            <iframe
+              src="https://www.youtube.com/embed/{{ external_video.id }}?rel=0"
+              title="{{ section.settings.description | default: section.settings.heading | escape }}"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          {%- else -%}
+            <iframe
+              src="https://player.vimeo.com/video/{{ external_video.id }}"
+              title="{{ section.settings.description | default: section.settings.heading | escape }}"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        <div class="spand-video__poster">
+          {% render 'spand-image',
+            image: poster_img,
+            context: 'editorial',
+            ratio: ratio_desktop,
+            mobile_ratio: ratio_mobile,
+            fit: 'cover',
+            position: 'focal',
+            widths: '550, 900, 1280, 1600',
+            sizes: '(min-width: 64rem) 1312px, 100vw',
+            max_width: 1600,
+            loading: 'lazy',
+            alt: section.settings.description | default: section.settings.heading | default: 'Campaign Film',
+            fallback_asset: 'spand-banner.jpg',
+            fallback_width: 1600,
+            fallback_height: 900
+          %}
+          <div class="spand-video__badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M8 5.5v13l11-6.5-11-6.5Z"/>
+            </svg>
+            <span>{{ 'sections.spand_video.film_placeholder' | t }}</span>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.caption != blank -%}
+      <p class="spand-video__caption">{{ section.settings.caption | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .spand-video__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .spand-video__head h2 {
+    margin: 0;
+  }
+
+  .spand-video__frame {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--spand-color-sand);
+    border-radius: var(--spand-radius-media, 0px);
+  }
+
+  .spand-video__player video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .spand-video__embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .spand-video__embed.spand-video__ratio--21-9 {
+    aspect-ratio: 21 / 9;
+  }
+
+  .spand-video__embed.spand-video__ratio--4-3 {
+    aspect-ratio: 4 / 3;
+  }
+
+  .spand-video__embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .spand-video__poster {
+    position: relative;
+  }
+
+  .spand-video__badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.75rem 1.35rem;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 92%);
+    backdrop-filter: blur(8px);
+    color: var(--spand-color-fg);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .spand-video__caption {
+    margin: 0.875rem 0 0;
+    font-size: 0.875rem;
+    color: var(--spand-color-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spand_video.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Campaign Film"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Autumn Tailoring in Motion"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:labels.video"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "accept": ["youtube", "vimeo"],
+      "label": "t:sections.spand_video.external_url"
+    },
+    {
+      "type": "image_picker",
+      "id": "cover_image",
+      "label": "t:sections.spand_video.cover_image"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:sections.spand_video.alt_text"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:sections.spand_video.caption",
+      "default": "Shot on 16mm film at our Biella partner mill."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_autoplay",
+      "label": "t:sections.spand_video.autoplay",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "t:sections.spand_video.loop",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "surface_tone",
+      "label": "t:labels.surface_tone",
+      "options": [
+        { "value": "background", "label": "t:labels.background" },
+        { "value": "surface", "label": "t:labels.surface" },
+        { "value": "sand", "label": "t:labels.sand" }
+      ],
+      "default": "background"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_ratio",
+      "label": "t:labels.desktop_image_ratio",
+      "options": [
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "21/9", "label": "t:options.image_ratio.ultra_wide_21_9" },
+        { "value": "4/3", "label": "t:options.image_ratio.landscape_4_3" },
+        { "value": "adapt", "label": "t:options.image_ratio.adapt" }
+      ],
+      "default": "16/9"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "label": "t:labels.mobile_image_ratio",
+      "options": [
+        { "value": "inherit", "label": "t:options.image_ratio.inherit_desktop" },
+        { "value": "16/9", "label": "t:options.image_ratio.wide_16_9" },
+        { "value": "4/5", "label": "t:options.image_ratio.portrait_4_5" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spand_video.name"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}
