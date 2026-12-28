@@ -398,7 +398,7 @@
           "type": "publication",
           "settings": {
             "publication": "Vogue",
-            "quote": "SPAND distills everyday dressing to quiet architectural poise, undyed textiles, and effortless longevity."
+            "quote": "Vibes distills everyday dressing to quiet architectural poise, undyed textiles, and effortless longevity."
           }
         },
         "p_bazaar": {
@@ -521,7 +521,7 @@
       "type": "spand-trust-bar",
       "blocks": {
         "t1": { "type": "guarantee", "settings": { "icon": "exchange", "title": "Size Exchange", "text": "Complimentary exchanges when adjusting your tailored fit." } },
-        "t2": { "type": "guarantee", "settings": { "icon": "repair", "title": "Atelier Repairs", "text": "Hardware and lining restoration on all SPAND outerwear." } },
+        "t2": { "type": "guarantee", "settings": { "icon": "repair", "title": "Atelier Repairs", "text": "Hardware and lining restoration on all Vibes outerwear." } },
         "t3": { "type": "guarantee", "settings": { "icon": "care", "title": "Specialist Care", "text": "Garment care guidance for natural wool, flax, and leather." } },
         "t4": { "type": "guarantee", "settings": { "icon": "returns", "title": "30-Day Returns", "text": "Prepaid courier returns within thirty days of delivery." } }
       },

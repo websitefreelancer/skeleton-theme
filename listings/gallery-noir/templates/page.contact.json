@@ -19,7 +19,7 @@
         "submit_label": "Send Message",
         "atelier_address": "<p>48 Mercer Gallery Row<br>New York, NY 10013</p>",
         "atelier_hours": "<p>Mon – Sat: 10:00 – 19:00<br>Sun: By Appointment</p>",
-        "atelier_email": "concierge@spand-atelier.example",
+        "atelier_email": "concierge@vibes-atelier.example",
         "show_image": true,
         "desktop_image_ratio": "16/9",
         "mobile_image_ratio": "inherit",

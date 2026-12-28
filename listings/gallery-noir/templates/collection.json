@@ -109,7 +109,7 @@
     "collection_statement": {
       "type": "spand-editorial-statement",
       "settings": {
-        "eyebrow": "SPAND Maison",
+        "eyebrow": "Vibes Maison",
         "quote": "Designed for effortless [img1] layering in Belgian flax, [img2] fine cashmere, and sculpted [img3] leather.",
         "show_inline_images": true,
         "caption": "<p>Every garment is produced in small seasonal editions for quiet longevity across years of wear.</p>",
@@ -123,7 +123,7 @@
       "type": "spand-trust-bar",
       "blocks": {
         "t1": { "type": "guarantee", "settings": { "icon": "exchange", "title": "Size Exchange", "text": "Complimentary exchanges when adjusting your tailored fit." } },
-        "t2": { "type": "guarantee", "settings": { "icon": "repair", "title": "Atelier Repairs", "text": "Hardware and lining restoration on all SPAND outerwear." } },
+        "t2": { "type": "guarantee", "settings": { "icon": "repair", "title": "Atelier Repairs", "text": "Hardware and lining restoration on all Vibes outerwear." } },
         "t3": { "type": "guarantee", "settings": { "icon": "care", "title": "Specialist Care", "text": "Garment care guidance for natural wool, flax, and leather." } },
         "t4": { "type": "guarantee", "settings": { "icon": "returns", "title": "30-Day Returns", "text": "Prepaid courier returns within thirty days of delivery." } }
       },

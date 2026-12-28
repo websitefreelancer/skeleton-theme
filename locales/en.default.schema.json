@@ -203,7 +203,7 @@
   },
   "info": {
     "custom_color_swatches": "One pair per line in 'Color Name: #HEXCODE' format. Used across product cards, PDP swatches, and Shop by Color.",
-    "custom_css": "Applied after core SPAND styles. Avoid invalid CSS syntax.",
+    "custom_css": "Applied after core Vibes styles. Avoid invalid CSS syntax.",
     "custom_ratio": "Used when Image ratio is set to Custom (width : height).",
     "custom_scripts": "Optional third-party snippets or verification tags. Use with care to preserve storefront performance.",
     "eager_load": "Enable for the primary above-the-fold hero to load eagerly with high fetch priority.",
